@@ -284,11 +284,46 @@ CREATE INDEX IF NOT EXISTS ix_aplicacion_paciente ON aplicacion (paciente_id, in
 CREATE INDEX IF NOT EXISTS ix_vinculo_usuario ON vinculo_acompanante (usuario_id, estado_vinculo);
 `;
 
-/** Las 22 tablas del modelo (sin contar catálogos). Se usa en pruebas. */
+/**
+ * Versión 3: estado off (spec 009).
+ *  - registro_estado: cada cambio de estado (off / on) es una fila nueva; deshacer = eliminado_en.
+ *  - aviso_acompanante: aviso que recibe un acompañante cuando se registra un off.
+ *  - vinculo_acompanante.avisar_off: el paciente elige a quién avisar.
+ * Se aplica también a las bases que ya existían (ver prepararBase).
+ */
+export const ESQUEMA_V3 = `
+${catalogo('estado_motor')}
+
+ALTER TABLE vinculo_acompanante ADD COLUMN avisar_off INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS registro_estado (
+  id                  TEXT PRIMARY KEY,
+  paciente_id         TEXT NOT NULL REFERENCES paciente(id),
+  estado_motor_codigo TEXT NOT NULL REFERENCES estado_motor(codigo),
+  ocurrido_en         TEXT NOT NULL,                -- 'YYYY-MM-DDTHH:MM'
+  registrado_por      TEXT NOT NULL REFERENCES usuario(id),
+  fuente              TEXT NOT NULL CHECK (fuente IN ('paciente', 'observado')),${comunes}
+);
+
+CREATE TABLE IF NOT EXISTS aviso_acompanante (
+  id                 TEXT PRIMARY KEY,
+  paciente_id        TEXT NOT NULL REFERENCES paciente(id),
+  usuario_id         TEXT NOT NULL REFERENCES usuario(id),   -- quien recibe el aviso
+  registro_estado_id TEXT NOT NULL REFERENCES registro_estado(id),
+  enviado_en         TEXT NOT NULL,
+  visto_en           TEXT,${comunes}
+);
+
+CREATE INDEX IF NOT EXISTS ix_estado_paciente ON registro_estado (paciente_id, ocurrido_en);
+CREATE INDEX IF NOT EXISTS ix_aviso_usuario ON aviso_acompanante (usuario_id, visto_en);
+`;
+
+/** Las 24 tablas del modelo (sin contar catálogos). Se usa en pruebas. */
 export const TABLAS = [
   'usuario', 'paciente', 'vinculo_acompanante', 'invitacion', 'documento_legal', 'consentimiento',
   'medicamento', 'prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita',
   'instrumento', 'pregunta', 'opcion_respuesta', 'aplicacion', 'respuesta',
   'contenido', 'contacto_directorio', 'reporte_contacto',
   'bitacora_acceso', 'exportacion_investigacion',
+  'registro_estado', 'aviso_acompanante',
 ] as const;
