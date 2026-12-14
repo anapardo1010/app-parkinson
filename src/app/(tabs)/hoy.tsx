@@ -4,26 +4,37 @@ import { router } from 'expo-router';
 import { InsigniaQuien } from '@/components/Encabezado';
 import { Icono } from '@/components/Icono';
 import { BarraProgreso } from '@/components/graficas';
+import { SeccionOff, TarjetaAvisoRecibido } from '@/components/off';
 import { Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
 import {
   aplicacionDelDia,
+  avisosPendientes,
   citasProximas,
+  deshacerEstado,
   deshacerRegistro,
+  destinatariosAviso,
   dosisEnRango,
+  estadoActual,
   guardarAplicacion,
   instrumentoActivo,
+  marcarAvisoVisto,
   primerosPasos,
   PrimerosPasos,
+  registrarEstado,
   registrarToma,
+  resumenOff,
 } from '@/data/repositorio';
 import { fueTomada } from '@/features/adherencia/calculo';
+import { ANTICIPACION_MIN } from '@/features/off/patron';
+import { programarAvisoOff } from '@/notifications/recordatorios';
 import { aFecha, fechaHoraISO, fechaISO, fechaLarga, horaLegible, saludo, sumarDias } from '@/lib/fechas';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
 export default function Hoy() {
   const { db, contexto, acceso, refrescar } = useSesion();
-  const [deshacer, setDeshacer] = useState<{ dosisId: string; texto: string } | null>(null);
+  const [deshacer, setDeshacer] = useState<{ texto: string; accion: () => Promise<void> } | null>(null);
+  const [ocupado, setOcupado] = useState(false);
   const ahora = new Date();
   const hoy = fechaISO(ahora);
   const fuente = acceso?.rol === 'paciente' ? 'paciente' : 'observado';
@@ -36,7 +47,12 @@ export default function Hoy() {
       primerosPasos(db, usuarioId, pacienteId),
     ]);
     const animoHoy = await aplicacionDelDia(db, usuarioId, pacienteId, 'animo-diario', hoy, fuente);
-    return { dosis, animo, animoHoy, cita: cita[0] ?? null, pasos };
+    // Estado off (spec 009)
+    const estado = await estadoActual(db, usuarioId, pacienteId);
+    const off = await resumenOff(db, usuarioId, pacienteId, fechaISO(sumarDias(ahora, -29)), fechaISO(sumarDias(ahora, 1)));
+    const destinos = (await destinatariosAviso(db, usuarioId, pacienteId)).map((d) => d.nombre);
+    const avisos = (await avisosPendientes(db, usuarioId)).filter((a) => a.pacienteId === pacienteId);
+    return { dosis, animo, animoHoy, cita: cita[0] ?? null, pasos, estado, off, destinos, avisos };
   }, [fuente]);
 
   useEffect(() => {
@@ -62,9 +78,42 @@ export default function Hoy() {
 
   const yaLaTome = async () => {
     if (!db || !proxima) return;
-    await registrarToma(db, contexto.usuarioId, proxima.id, 'tomada');
-    setDeshacer({ dosisId: proxima.id, texto: `${proxima.medicamento} registrada como tomada` });
+    const dosisId = proxima.id;
+    await registrarToma(db, contexto.usuarioId, dosisId, 'tomada');
+    setDeshacer({ texto: `${proxima.medicamento} registrada como tomada`, accion: () => deshacerRegistro(db, contexto.usuarioId, dosisId) });
+    // Aviso anticipado de off en el celular del paciente, si ya hay un patrón (spec 009).
+    const patron = datos?.off.patron;
+    if (patron && acceso.rol === 'paciente') {
+      programarAvisoOff(new Date(Date.now() + (patron.mediana - ANTICIPACION_MIN) * 60000)).catch(() => {});
+    }
     refrescar();
+  };
+
+  const registrarOff = async () => {
+    if (!db || ocupado) return;
+    setOcupado(true);
+    try {
+      const { id } = await registrarEstado(db, contexto.usuarioId, acceso.pacienteId, 'off');
+      refrescar();
+      router.push(`/off?id=${id}`);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const yaMejor = async () => {
+    if (!db || ocupado) return;
+    setOcupado(true);
+    try {
+      const { id } = await registrarEstado(db, contexto.usuarioId, acceso.pacienteId, 'on');
+      setDeshacer({
+        texto: acceso.rol === 'paciente' ? 'Registramos que ya se siente mejor' : `Registramos que ${acceso.nombre} ya se siente mejor`,
+        accion: () => deshacerEstado(db, contexto.usuarioId, id),
+      });
+      refrescar();
+    } finally {
+      setOcupado(false);
+    }
   };
 
   const elegirAnimo = async (valor: number) => {
@@ -91,7 +140,26 @@ export default function Hoy() {
           <Titulo>{`${saludo(ahora)}, ${nombre}`}</Titulo>
         </View>
 
+        {datos?.avisos.map((a) => (
+          <TarjetaAvisoRecibido
+            key={a.id}
+            aviso={a}
+            onEnterado={async () => {
+              if (db) await marcarAvisoVisto(db, contexto.usuarioId, a.id);
+              refrescar();
+            }}
+          />
+        ))}
+
         {mostrarPasos && pasos && <ListaPrimerosPasos pasos={pasos} esPaciente={acceso.rol === 'paciente'} />}
+
+        {/* Off en curso: va arriba para encontrarlo rápido */}
+        {datos?.estado && (
+          <SeccionOff
+            acceso={acceso} estado={datos.estado} resumen={datos.off} destinos={datos.destinos}
+            ocupado={ocupado} onRegistrarOff={registrarOff} onYaMejor={yaMejor}
+          />
+        )}
 
         {/* Próxima dosis */}
         {!sinTratamiento && (
@@ -131,6 +199,14 @@ export default function Hoy() {
             <Cuerpo>No quedan dosis pendientes por hoy.</Cuerpo>
           )}
         </View>
+        )}
+
+        {/* Estado off (spec 009): botón de un toque y aviso anticipado */}
+        {datos && !datos.estado && !sinTratamiento && (
+          <SeccionOff
+            acceso={acceso} estado={null} resumen={datos.off} destinos={datos.destinos}
+            ocupado={ocupado} onRegistrarOff={registrarOff} onYaMejor={yaMejor}
+          />
         )}
 
         {/* Ánimo del día: lo define el instrumento configurable animo-diario */}
@@ -207,7 +283,7 @@ export default function Hoy() {
           <Pressable
             accessibilityRole="button"
             onPress={async () => {
-              if (db) await deshacerRegistro(db, contexto.usuarioId, deshacer.dosisId);
+              await deshacer.accion();
               setDeshacer(null);
               refrescar();
             }}

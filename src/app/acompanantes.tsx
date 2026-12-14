@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Boton, Enlace, Etiqueta, Pantalla, Secundario, Segmentos, Titulo } from '@/components/ui';
-import { acompanantesDe, crearInvitacion, retirarAcompanante } from '@/data/repositorio';
+import { Icono } from '@/components/Icono';
+import { acompanantesDe, cambiarAvisoOff, crearInvitacion, retirarAcompanante } from '@/data/repositorio';
 import { Permiso } from '@/features/permisos/permisos';
 import { confirmar } from '@/lib/avisar';
 import { useDatos, useSesion } from '@/session/Sesion';
@@ -28,7 +29,8 @@ export default function Acompanantes() {
 
       <View style={{ borderTopWidth: 1, borderColor: colores.borde }}>
         {lista.map((a) => (
-          <View key={a.id} style={{ minHeight: 72, paddingVertical: 10, borderBottomWidth: 1, borderColor: colores.borde, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View key={a.id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: colores.borde, gap: 6 }}>
+          <View style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colores.coralTenue, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontFamily: fuentes.textoFuerte, fontSize: 17, color: colores.coralTexto }}>{a.nombre[0]}</Text>
             </View>
@@ -51,6 +53,36 @@ export default function Acompanantes() {
                 <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.coralTexto }}>Retirar</Text>
               </Pressable>
             )}
+          </View>
+          {/* Aviso de off (spec 009): solo el paciente elige a quién avisar */}
+          {administra ? (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: !!a.avisarOff }}
+              accessibilityLabel={`Avisarle a ${a.nombre} cuando registre un off`}
+              onPress={async () => {
+                if (db) await cambiarAvisoOff(db, contexto.usuarioId, acceso.pacienteId, a.id, !a.avisarOff);
+                refrescar();
+              }}
+              style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 58 }}
+            >
+              <View
+                style={{
+                  width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center',
+                  borderWidth: a.avisarOff ? 0 : 1.5, borderColor: colores.bordeFuerte,
+                  backgroundColor: a.avisarOff ? colores.verde : 'transparent',
+                }}
+              >
+                {!!a.avisarOff && <Icono nombre="check" tamano={18} color={colores.blanco} grosor={2.4} />}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.texto }}>Avisarle cuando registre un off</Text>
+                <Secundario style={{ fontSize: 14 }}>{a.avisarOff ? 'Sí recibe avisos' : 'No recibe avisos'}</Secundario>
+              </View>
+            </Pressable>
+          ) : (
+            !!a.avisarOff && <Secundario style={{ fontSize: 14, paddingLeft: 58 }}>{`Recibe avisos cuando ${acceso.nombre} registra un off`}</Secundario>
+          )}
           </View>
         ))}
         {lista.length === 0 && <Secundario style={{ paddingVertical: espacio.m }}>Todavía no hay acompañantes.</Secundario>}

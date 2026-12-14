@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { InsigniaQuien } from '@/components/Encabezado';
-import { Tendencia } from '@/components/graficas';
-import { Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Segmentos, Titulo } from '@/components/ui';
-import { DosisDetalle, dosisEnRango, serieAnimo, ultimaAplicacion } from '@/data/repositorio';
+import { Barras, Tendencia } from '@/components/graficas';
+import { Aviso, Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Segmentos, Titulo } from '@/components/ui';
+import { DosisDetalle, dosisEnRango, resumenOff, serieAnimo, ultimaAplicacion } from '@/data/repositorio';
 import { calcularAdherencia, ETIQUETA_CLASIFICACION } from '@/features/adherencia/calculo';
+import { duracionLegible, MAXIMO_MINUTOS_DESDE_TOMA, MINIMO_REGISTROS_PATRON } from '@/features/off/patron';
 import { avisar } from '@/lib/avisar';
 import { aFecha, fechaCorta, fechaHoraISO, fechaISO, sumarDias } from '@/lib/fechas';
 import { useDatos, useSesion } from '@/session/Sesion';
@@ -13,6 +14,13 @@ import { colores, espacio, fuentes } from '@/theme';
 
 type Periodo = 'semana' | 'mes';
 const DIAS: Record<Periodo, number> = { semana: 7, mes: 30 };
+
+/** Off por tramos de 30 minutos después de la toma, de 0 a 6 horas. */
+function tramosOff(minutos: number[]) {
+  const tramos = Array.from({ length: MAXIMO_MINUTOS_DESDE_TOMA / 30 }, () => 0);
+  for (const m of minutos) tramos[Math.min(tramos.length - 1, Math.floor(m / 30))]++;
+  return tramos;
+}
 
 function promedio(v: number[]) {
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
@@ -30,6 +38,7 @@ export default function Evolucion() {
       dosis: await dosisEnRango(db, u, p, desde, hasta),
       animo: await serieAnimo(db, u, p, desde, hasta),
       sintomas: await ultimaAplicacion(db, u, p, 'sintomas-semanal'),
+      off: await resumenOff(db, u, p, desde, hasta),
     }),
     [periodo],
   );
@@ -120,6 +129,36 @@ export default function Evolucion() {
           <Secundario style={{ marginBottom: 6 }}>{`${resumen.puntualidad}% a tiempo (±30 minutos)`}</Secundario>
         )}
         <Tendencia valores={serieAdherencia} minimo={0} maximo={100} etiqueta={`Adherencia diaria entre ${inicio} y ${fin}`} />
+      </View>
+
+      {/* Estado off (spec 009): solo muestra el patrón; la app no cambia ni recomienda dosis */}
+      <View style={{ gap: 6, marginTop: espacio.l, paddingTop: espacio.l, borderTopWidth: 1, borderColor: colores.borde }}>
+        <Etiqueta>Estado off</Etiqueta>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <Text style={{ fontFamily: fuentes.titulo, fontSize: 38, color: colores.texto }}>{datos ? String(datos.off.offs.length) : '—'}</Text>
+          <Secundario>{datos?.off.offs.length === 1 ? 'off registrado' : 'off registrados'}</Secundario>
+        </View>
+        {datos?.off.patron ? (
+          <>
+            <Cuerpo style={{ fontSize: 17 }}>
+              {`Suelen llegar unas ${duracionLegible(datos.off.patron.mediana)} después de tomar el medicamento.`}
+            </Cuerpo>
+            <Secundario style={{ marginBottom: 6 }}>
+              {`La mitad, entre ${duracionLegible(datos.off.patron.p25)} y ${duracionLegible(datos.off.patron.p75)}.`}
+            </Secundario>
+            <Barras
+              valores={tramosOff(datos.off.patron.minutos)}
+              etiquetas={tramosOff([]).map((_, i) => (i % 4 === 0 ? `${i / 2} h` : ''))}
+              etiqueta={`Off según las horas después de la toma. La mayoría llega entre ${duracionLegible(datos.off.patron.p25)} y ${duracionLegible(datos.off.patron.p75)}.`}
+            />
+            <Secundario style={{ fontSize: 13 }}>Horas después de tomar el medicamento</Secundario>
+            <Aviso>Lleve este patrón a su neurólogo. La app no cambia ni recomienda dosis.</Aviso>
+          </>
+        ) : (
+          <Secundario>
+            {`Cuando haya ${MINIMO_REGISTROS_PATRON} registros o más, aquí verá cuánto tiempo después del medicamento suelen llegar.`}
+          </Secundario>
+        )}
       </View>
 
       <View style={{ gap: 6, marginTop: espacio.l, paddingTop: espacio.l, borderTopWidth: 1, borderColor: colores.borde }}>

@@ -16,7 +16,12 @@ export type NombreIcono =
   | 'play'
   | 'telefono'
   | 'documento'
-  | 'equis';
+  | 'equis'
+  | 'pausa'
+  | 'audifonos'
+  | 'viento'
+  | 'pelicula'
+  | 'juego';
 
 type Props = { nombre: NombreIcono; tamano?: number; color?: string; grosor?: number };
 
@@ -80,6 +85,26 @@ export function Icono({ nombre, tamano = 24, color = 'currentColor', grosor = 1.
           d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"
           {...comun}
         />
+      )}
+      {nombre === 'pausa' && <Path d="M9 6v12M15 6v12" {...comun} />}
+      {nombre === 'audifonos' && (
+        <>
+          <Path d="M4 15v-3a8 8 0 0 1 16 0v3" {...comun} />
+          <Path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z" {...comun} />
+        </>
+      )}
+      {nombre === 'viento' && <Path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7" {...comun} />}
+      {nombre === 'pelicula' && (
+        <>
+          <Path d="M4 5h16v14H4z" {...comun} />
+          <Path d="M8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4" {...comun} />
+        </>
+      )}
+      {nombre === 'juego' && (
+        <>
+          <Path d="M4 6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" {...comun} />
+          <Path d="M14 7l4.5 1.2a2 2 0 0 1 1.4 2.4l-2.3 8.6a2 2 0 0 1-2.4 1.4L12 19.5" {...comun} />
+        </>
       )}
       {nombre === 'documento' && (
         <>

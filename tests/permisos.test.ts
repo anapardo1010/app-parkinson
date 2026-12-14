@@ -53,7 +53,7 @@ describe('base de datos con datos ficticios', () => {
     await prepararBase(db);
   });
 
-  it('crea las 22 tablas del modelo', async () => {
+  it('crea las 24 tablas del modelo', async () => {
     const filas = await db.todos<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table'");
     const nombres = filas.map((f) => f.name);
     for (const t of TABLAS) expect(nombres).toContain(t);
