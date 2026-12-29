@@ -25,9 +25,8 @@ El equipo pidió verlo en la demo (observaciones de diciembre de 2026).
    se crea un aviso para cada acompañante elegido (menos quien lo registró). En la demo no hay
    servidor: el aviso se ve en la pantalla de calma ("así le llega a Juan") y en "Hoy" cuando se
    entra como ese acompañante.
-3. **Calma en ese momento.** Después de registrar, una pantalla con cosas para relajarse. Primero
-   lo que no requiere manos: respiración guiada, meditación, música y podcast. Después película,
-   libro y un juego de memoria con tarjetas grandes y sin tiempo.
+3. **Calma en ese momento.** Después de registrar, una pantalla con relajación (sin usar las manos) y
+   juegos. El detalle está en el spec 010.
 4. **Terminar el off.** "Ya me siento mejor" registra el fin. Todo se puede deshacer.
 5. **Patrón con el tiempo.** Con los off registrados y las horas reales de las tomas, calcula cuánto
    tiempo después de la última toma suelen llegar los off. Se muestra en "Mi evolución" para llevarlo
@@ -67,5 +66,5 @@ El equipo pidió verlo en la demo (observaciones de diciembre de 2026).
 
 - Si el registro distingue off motor y no motor, y qué síntomas pregunta (opcional, sin escribir).
 - Ventana del aviso anticipado y número mínimo de registros para mostrar el patrón.
-- Contenido real de calma (audios, películas, libros) y quién lo revisa.
+- Texto final de la meditación (ver spec 010).
 - Aviso real al acompañante con notificaciones push (requiere el spec 005, Supabase).

@@ -21,7 +21,9 @@ export type NombreIcono =
   | 'audifonos'
   | 'viento'
   | 'pelicula'
-  | 'juego';
+  | 'juego'
+  | 'bocina'
+  | 'bocinaApagada';
 
 type Props = { nombre: NombreIcono; tamano?: number; color?: string; grosor?: number };
 
@@ -104,6 +106,18 @@ export function Icono({ nombre, tamano = 24, color = 'currentColor', grosor = 1.
         <>
           <Path d="M4 6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" {...comun} />
           <Path d="M14 7l4.5 1.2a2 2 0 0 1 1.4 2.4l-2.3 8.6a2 2 0 0 1-2.4 1.4L12 19.5" {...comun} />
+        </>
+      )}
+      {nombre === 'bocina' && (
+        <>
+          <Path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" {...comun} />
+          <Path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" {...comun} />
+        </>
+      )}
+      {nombre === 'bocinaApagada' && (
+        <>
+          <Path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" {...comun} />
+          <Path d="M16 9.5l5 5M21 9.5l-5 5" {...comun} />
         </>
       )}
       {nombre === 'documento' && (

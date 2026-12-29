@@ -178,7 +178,7 @@ describe('migración de una base que ya existía (versión 2)', () => {
     await db.ejecutar('PRAGMA user_version = 2');
     await prepararBase(db);
     const version = await db.primero<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(3);
+    expect(version?.user_version).toBe(5);
     expect((await resumenOff(db, 'usr-maria', 'pac-maria', fechaISO(sumarDias(new Date(), -29)), fechaISO(sumarDias(new Date(), 1)))).patron).not.toBeNull();
   });
 });
