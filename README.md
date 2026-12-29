@@ -91,13 +91,14 @@ También puedes verla en el navegador con `npx expo start --web`.
 | --- | --- |
 | Bienvenida → Entrar | Selector con dos historias: **primer uso** (Rosa, recién instalada: cuestionario inicial, app casi vacía y formularios prellenados para agregar medicamentos y citas) y **30 días de uso** (María, paciente; Juan, acompañante que ve y registra; Laura, acompañante que solo ve) |
 | Consentimiento | Aviso de privacidad y, por separado, la participación opcional en investigación |
-| Hoy | Próxima dosis, "Ya la tomé" con deshacer, ánimo del día y avance |
+| Hoy | Próxima dosis, "Ya la tomé" con deshacer, botón "Estoy en off", ánimo del día y avance |
+| Estado off | Registro de un toque, aviso simulado al acompañante elegido, pantalla de calma (respiración guiada, meditación, música, podcast, película, libro y juego de memoria) |
 | Registro de dosis | Tomada, tomada tarde o no tomada con motivo |
 | Tratamiento | Medicamentos con horarios y citas |
-| Mi evolución | Ánimo, adherencia y puntualidad, síntomas (provisional) |
+| Mi evolución | Ánimo, adherencia y puntualidad, patrón de off después de la toma (provisional), síntomas (provisional) |
 | Calendario | Adherencia por día con color, marca y texto |
 | Aprende y Directorio | Contenido de ejemplo y directorio con espacios para teléfonos |
-| Perfil y Acompañantes | Invitar con código, retirar acompañantes, recordatorios, investigación, reiniciar demo |
+| Perfil y Acompañantes | Invitar con código, retirar acompañantes, elegir a quién avisar en un off, recordatorios, investigación, reiniciar demo |
 
 ## Estructura
 
@@ -107,7 +108,7 @@ src/
 ├── components/             Botones, textos, íconos y gráficas reutilizables
 ├── config/cuestionarios/   Cuestionarios en JSON (ánimo, síntomas, perfil inicial)
 ├── data/
-│   ├── esquema.ts          Las 22 tablas del modelo + catálogos
+│   ├── esquema.ts          Las 24 tablas del modelo + catálogos
 │   ├── semilla.ts          Datos ficticios de la demo
 │   ├── repositorio.ts      Consultas; cada una verifica permisos
 │   └── db/                 Conexión: expo-sqlite (celular) y sql.js (web)

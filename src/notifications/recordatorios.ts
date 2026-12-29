@@ -57,4 +57,29 @@ export async function posponer(contenido: Notifications.NotificationContent) {
   });
 }
 
+const ID_AVISO_OFF = 'aviso-off';
+
+/**
+ * Aviso anticipado de off (spec 009): un solo aviso local a la hora indicada. Reemplaza al anterior.
+ * No pide permiso: solo se programa si el paciente ya permitió las notificaciones.
+ * Por privacidad, no menciona el medicamento ni la enfermedad.
+ */
+export async function programarAvisoOff(cuando: Date): Promise<boolean> {
+  if (!disponible) return false;
+  const permiso = await Notifications.getPermissionsAsync();
+  if (!permiso.granted) return false;
+  await Notifications.cancelScheduledNotificationAsync(ID_AVISO_OFF).catch(() => {});
+  if (cuando.getTime() <= Date.now()) return false;
+  await Notifications.scheduleNotificationAsync({
+    identifier: ID_AVISO_OFF,
+    content: {
+      title: 'Un momento para usted',
+      body: 'Es buena hora para buscar un lugar seguro y cómodo.',
+      data: { tipo: 'aviso_off' },
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: cuando },
+  });
+  return true;
+}
+
 export const notificacionesDisponibles = disponible;
