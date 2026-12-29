@@ -15,7 +15,7 @@ import { aFecha, fechaISO, sumarDias } from '@/lib/fechas';
 import { huella, nuevoId } from '@/lib/id';
 import type { Db } from './db/tipos';
 import { ESQUEMA_V1, ESQUEMA_V3 } from './esquema';
-import { cargarInstrumentos, DEMO, insertar, sembrarDatosDemo, sembrarEstadoOff, sembrarPrimerUso } from './semilla';
+import { actualizarCalma, cargarInstrumentos, DEMO, insertar, sembrarDatosDemo, sembrarEstadoOff, sembrarPrimerUso } from './semilla';
 
 /**
  * Acceso a datos. Cada función que toca datos de salud verifica primero los permisos,
@@ -47,6 +47,11 @@ export async function prepararBase(db: Db) {
     await db.ejecutar(ESQUEMA_V3);
     await db.transaccion(() => sembrarEstadoOff(db));
     await db.ejecutar('PRAGMA user_version = 3');
+  }
+  if (version < 5) {
+    // Versiones 4 y 5: calma con solo relajación y juegos (spec 010). La 5 quita también la meditación.
+    await db.transaccion(() => actualizarCalma(db));
+    await db.ejecutar('PRAGMA user_version = 5');
   }
   const pacientes = await db.todos<{ id: string }>('SELECT id FROM paciente WHERE eliminado_en IS NULL');
   for (const p of pacientes) await asegurarDosis(db, p.id, new Date(), 2);
@@ -691,7 +696,7 @@ export async function marcarAvisoVisto(db: Db, usuarioId: string, avisoId: strin
 export type Contenido = { id: string; tipo: string; titulo: string; resumen: string | null; fuente: string | null; duracion_min: number | null };
 
 /** Tipos de contenido para un momento de calma (spec 009). No aparecen en "Aprende". */
-export const TIPOS_CALMA = ['respiracion', 'meditacion', 'musica', 'podcast', 'pelicula', 'libro', 'juego'] as const;
+export const TIPOS_CALMA = ['respiracion', 'musica', 'juego'] as const;
 
 export type ContenidoCalma = Contenido & { enlace: string | null };
 

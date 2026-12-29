@@ -19,3 +19,4 @@ Todo spec respeta `docs/constitucion.md`.
 | 007 Exportación para investigación | Fase futura |
 | 008 Primer uso | Implementado en la demo |
 | 009 Estado off | Implementado en la demo (aviso simulado; patrón y ventana provisionales) |
+| 010 Calma en un off: relajación y juegos | Implementado en la demo (tiempos de respiración provisionales) |

@@ -92,7 +92,7 @@ También puedes verla en el navegador con `npx expo start --web`.
 | Bienvenida → Entrar | Selector con dos historias: **primer uso** (Rosa, recién instalada: cuestionario inicial, app casi vacía y formularios prellenados para agregar medicamentos y citas) y **30 días de uso** (María, paciente; Juan, acompañante que ve y registra; Laura, acompañante que solo ve) |
 | Consentimiento | Aviso de privacidad y, por separado, la participación opcional en investigación |
 | Hoy | Próxima dosis, "Ya la tomé" con deshacer, botón "Estoy en off", ánimo del día y avance |
-| Estado off | Registro de un toque, aviso simulado al acompañante elegido, pantalla de calma (respiración guiada, meditación, música, podcast, película, libro y juego de memoria) |
+| Estado off | Registro de un toque, aviso simulado al acompañante elegido, pantalla de calma: respiración guiada con música de fondo, sonidos generados en el celular, y juegos con niveles (memoria, sudoku, ordena las letras) |
 | Registro de dosis | Tomada, tomada tarde o no tomada con motivo |
 | Tratamiento | Medicamentos con horarios y citas |
 | Mi evolución | Ánimo, adherencia y puntualidad, patrón de off después de la toma (provisional), síntomas (provisional) |

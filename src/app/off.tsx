@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icono, NombreIcono } from '@/components/Icono';
 import { listaNombres } from '@/components/off';
 import { Boton, Cuerpo, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
 import { avisadosDeRegistro, ContenidoCalma, contenidoCalma, deshacerEstado, estadoActual } from '@/data/repositorio';
-import { avisar } from '@/lib/avisar';
+import { precargarSonido } from '@/features/calma/reproductor';
 import { horaLegible } from '@/lib/fechas';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes, radio } from '@/theme';
@@ -17,28 +17,26 @@ import { colores, espacio, fuentes, radio } from '@/theme';
 
 const ICONO: Record<string, NombreIcono> = {
   respiracion: 'viento',
-  meditacion: 'audifonos',
   musica: 'audifonos',
-  podcast: 'audifonos',
-  pelicula: 'pelicula',
-  libro: 'aprende',
   juego: 'juego',
 };
 
-const SIN_MANOS = ['respiracion', 'meditacion', 'musica', 'podcast'];
+const SIN_MANOS = ['respiracion', 'musica'];
 
+/** Todo el contenido de calma abre una pantalla de la propia app (spec 010). */
 function abrir(c: ContenidoCalma) {
-  if (c.enlace?.startsWith('app:')) {
-    router.push(c.enlace.slice(4) as never);
-    return;
-  }
-  avisar(c.titulo, `${c.resumen ?? ''}\n\nContenido de ejemplo: lo elegirá y revisará el equipo.`);
+  if (c.enlace?.startsWith('app:')) router.push(c.enlace.slice(4) as never);
 }
 
 export default function Off() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { db, contexto, acceso, refrescar } = useSesion();
   const [deshaciendo, setDeshaciendo] = useState(false);
+  // Prepara la música de la respiración mientras la persona lee esta pantalla (spec 010).
+  useEffect(() => {
+    const t = setTimeout(() => precargarSonido('acordes'), 400);
+    return () => clearTimeout(t);
+  }, []);
   const datos = useDatos(
     async (db, u, p) => ({
       estado: await estadoActual(db, u, p),
@@ -53,7 +51,7 @@ export default function Off() {
   const estado = datos?.estado ?? null;
   const esEsteRegistro = !!id && estado?.id === id;
   const sinManos = (datos?.contenido ?? []).filter((c) => SIN_MANOS.includes(c.tipo));
-  const otros = (datos?.contenido ?? []).filter((c) => !SIN_MANOS.includes(c.tipo));
+  const juegos = (datos?.contenido ?? []).filter((c) => !SIN_MANOS.includes(c.tipo));
   const avisados = datos?.avisados ?? [];
 
   const fueError = async () => {
@@ -97,15 +95,15 @@ export default function Off() {
                 </Text>
               </View>
               <View style={{ backgroundColor: colores.coralTenue, borderRadius: 12, padding: 12, gap: 2 }}>
-                <Secundario style={{ fontSize: 14 }}>{`Así le llega a ${listaNombres(avisados)}:`}</Secundario>
+                <Secundario style={{ fontSize: 16 }}>{`Así le llega a ${listaNombres(avisados)}:`}</Secundario>
                 <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.texto }}>
                   {`${acceso.nombre} registró que está en off (${horaLegible(estado!.ocurridoEn)}).`}
                 </Text>
               </View>
-              <Secundario style={{ fontSize: 14 }}>En esta demo, el aviso se ve al entrar como esa persona.</Secundario>
+              <Secundario style={{ fontSize: 16 }}>En esta demo, el aviso se ve al entrar como esa persona.</Secundario>
             </>
           ) : (
-            <Secundario style={{ fontSize: 15 }}>
+            <Secundario style={{ fontSize: 16 }}>
               {acceso.puedeAdministrar
                 ? 'No eligió a quién avisar. Puede hacerlo en Perfil, Acompañantes.'
                 : `${acceso.nombre} no eligió a nadie más para recibir avisos.`}
@@ -114,10 +112,10 @@ export default function Off() {
         </View>
       )}
 
-      {sinManos.length > 0 && <Grupo titulo="Para escuchar o seguir sin usar las manos" elementos={sinManos} />}
-      {otros.length > 0 && <Grupo titulo="Si tiene ganas" elementos={otros} />}
+      {sinManos.length > 0 && <Grupo titulo="Para relajarse, sin usar las manos" elementos={sinManos} />}
+      {juegos.length > 0 && <Grupo titulo="Juegos, si tiene ganas" elementos={juegos} />}
 
-      <Secundario style={{ marginTop: espacio.l, fontSize: 15 }}>
+      <Secundario style={{ marginTop: espacio.l, fontSize: 16 }}>
         Si hay una caída o se siente mal de otra forma, llame al 911 o a su médico.
       </Secundario>
 
@@ -133,7 +131,6 @@ export default function Off() {
             <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.coralTexto }}>Lo registré por error</Text>
           </Pressable>
         )}
-        <Secundario style={{ textAlign: 'center', fontSize: 13 }}>Contenido de ejemplo: lo elegirá y revisará el equipo.</Secundario>
       </View>
     </Pantalla>
   );
@@ -142,7 +139,7 @@ export default function Off() {
 function Grupo({ titulo, elementos }: { titulo: string; elementos: ContenidoCalma[] }) {
   return (
     <View style={{ marginTop: espacio.l }}>
-      <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 15, color: colores.textoSecundario, marginBottom: 4 }}>{titulo}</Text>
+      <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.textoSecundario, marginBottom: 4 }}>{titulo}</Text>
       {elementos.map((c) => (
         <Pressable
           key={c.id}
@@ -159,7 +156,7 @@ function Grupo({ titulo, elementos }: { titulo: string; elementos: ContenidoCalm
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 18, color: colores.texto }}>{c.titulo}</Text>
-            <Secundario style={{ fontSize: 15 }}>{c.duracion_min ? `${c.resumen ?? ''} · ${c.duracion_min} min` : c.resumen ?? ''}</Secundario>
+            <Secundario style={{ fontSize: 16 }}>{c.duracion_min ? `${c.resumen ?? ''} · ${c.duracion_min} min` : c.resumen ?? ''}</Secundario>
           </View>
           <Icono nombre="adelante" tamano={20} color={colores.coralTexto} />
         </Pressable>
