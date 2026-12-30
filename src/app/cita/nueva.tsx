@@ -62,7 +62,7 @@ export default function NuevaCita() {
       <Enlace texto="Cancelar" icono="atras" onPress={() => router.back()} />
       <View style={{ gap: 8, marginTop: espacio.s }}>
         <Titulo>Agregar cita</Titulo>
-        <Secundario>La verá en "Hoy" y en su tratamiento, para tenerla a la mano.</Secundario>
+        <Secundario>La verá en &quot;Hoy&quot; y en su tratamiento, para tenerla a la mano.</Secundario>
       </View>
 
       <Seccion titulo="Especialidad">
