@@ -13,8 +13,8 @@ y así se marca en los documentos y en la app.
   el DOF el 20 de marzo de 2025 (abrogó la de 2010), con su última reforma del 14 de noviembre de 2025. La
   autoridad ya no es el INAI: sus funciones pasaron a la **Secretaría Anticorrupción y Buen Gobierno**.
   Texto vigente: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf
-- **Responsable de los datos (provisional): Araliz López Pintor.** Ella ya usa un aviso de privacidad con
-  pacientes; se parte de ese documento si el equipo lo comparte en `docs/legal/fuente/`.
+- **Responsable de los datos (provisional): Araliz López Pintor.** Los documentos se redactan **desde cero**
+  para esta app (no hay un aviso previo del que partir).
 - Proveedores que tratan datos por encargo: Supabase (base de datos, servidores en EE. UU.), Resend (correos),
   Expo (avisos push), servicio de reporte de errores (spec 017). Ninguno recibe datos para fines propios.
 - La constitución prohíbe borrar físicamente; la ley da derecho de cancelación. Hay que reconciliarlos.
