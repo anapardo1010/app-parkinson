@@ -1,0 +1,104 @@
+import { fechaISO } from '@/lib/fechas';
+import { nuevoId } from '@/lib/id';
+import type { Db } from '../db/tipos';
+import { insertar } from '../semilla';
+import { asegurarDosis } from './dosis';
+import { bitacora, exigir } from './permisos';
+import { localAhora } from './utilidades';
+
+/* ============ Tratamiento y citas ============ */
+
+export type Tratamiento = { id: string; medicamentoId: string; medicamento: string; presentacion: string | null; cantidad: number; unidad: string; horas: string[] };
+
+export async function tratamientoActual(db: Db, usuarioId: string, pacienteId: string): Promise<Tratamiento[]> {
+  await exigir(db, usuarioId, pacienteId, 'ver');
+  const hoy = fechaISO(new Date());
+  const prescripciones = await db.todos<Omit<Tratamiento, 'horas'>>(
+    `SELECT p.id, p.medicamento_id AS medicamentoId, m.nombre_generico AS medicamento, m.presentacion, p.dosis_cantidad AS cantidad, p.unidad_codigo AS unidad
+       FROM prescripcion p JOIN medicamento m ON m.id = p.medicamento_id
+      WHERE p.paciente_id = ? AND p.eliminado_en IS NULL AND (p.fecha_fin IS NULL OR p.fecha_fin >= ?)
+      ORDER BY m.nombre_generico`,
+    [pacienteId, hoy],
+  );
+  const horarios = await db.todos<{ prescripcion_id: string; hora: string }>(
+    'SELECT prescripcion_id, hora FROM horario_toma WHERE paciente_id = ? AND eliminado_en IS NULL ORDER BY hora',
+    [pacienteId],
+  );
+  return prescripciones.map((p) => ({ ...p, horas: horarios.filter((h) => h.prescripcion_id === p.id).map((h) => h.hora) }));
+}
+
+export type Cita = { id: string; especialidadCodigo: string | null; especialidad: string; medico: string | null; lugar: string | null; fecha_hora: string };
+
+export async function citasProximas(db: Db, usuarioId: string, pacienteId: string): Promise<Cita[]> {
+  await exigir(db, usuarioId, pacienteId, 'ver');
+  return db.todos<Cita>(
+    `SELECT c.id, c.especialidad_codigo AS especialidadCodigo, e.etiqueta AS especialidad, c.medico, c.lugar, c.fecha_hora
+       FROM cita c LEFT JOIN especialidad e ON e.codigo = c.especialidad_codigo
+      WHERE c.paciente_id = ? AND c.eliminado_en IS NULL AND c.fecha_hora >= ?
+      ORDER BY c.fecha_hora`,
+    [pacienteId, fechaISO(new Date())],
+  );
+}
+
+export type Opcion = { codigo: string; etiqueta: string };
+export type MedicamentoCatalogo = { id: string; nombre: string; presentacion: string | null };
+
+export async function catalogoMedicamentos(db: Db) {
+  return db.todos<MedicamentoCatalogo>(
+    'SELECT id, nombre_generico AS nombre, presentacion FROM medicamento WHERE eliminado_en IS NULL ORDER BY nombre_generico',
+  );
+}
+
+export async function opcionesDe(db: Db, catalogo: 'unidad_dosis' | 'especialidad') {
+  return db.todos<Opcion>(`SELECT codigo, etiqueta FROM ${catalogo} WHERE activo = 1 ORDER BY orden`);
+}
+
+export type PrescripcionNueva = { medicamentoId: string; cantidad: number; unidad: string; horas: string[] };
+
+/** Agrega un medicamento con sus horarios. Las dosis empiezan a contar desde este momento. */
+export async function agregarPrescripcion(db: Db, usuarioId: string, pacienteId: string, p: PrescripcionNueva) {
+  await exigir(db, usuarioId, pacienteId, 'registrar');
+  if (!p.horas.length) throw new Error('Elija al menos un horario');
+  const id = nuevoId();
+  await db.transaccion(async () => {
+    await insertar(db, 'prescripcion', {
+      id, paciente_id: pacienteId, medicamento_id: p.medicamentoId, dosis_cantidad: p.cantidad, unidad_codigo: p.unidad,
+      fecha_inicio: localAhora(), registrado_por: usuarioId,
+    });
+    for (const hora of Array.from(new Set(p.horas)).sort()) {
+      await insertar(db, 'horario_toma', { id: nuevoId(), paciente_id: pacienteId, prescripcion_id: id, hora });
+    }
+    await bitacora(db, usuarioId, pacienteId, 'crear', 'prescripcion', id);
+  });
+  await asegurarDosis(db, pacienteId, new Date(), 2);
+  return id;
+}
+
+export type CitaNueva = { especialidad: string; fechaHora: string; medico: string | null; lugar: string | null };
+
+export async function agregarCita(db: Db, usuarioId: string, pacienteId: string, c: CitaNueva) {
+  await exigir(db, usuarioId, pacienteId, 'registrar');
+  const id = nuevoId();
+  await insertar(db, 'cita', {
+    id, paciente_id: pacienteId, especialidad_codigo: c.especialidad, medico: c.medico || null, lugar: c.lugar || null,
+    fecha_hora: c.fechaHora, recordatorio_minutos: 1440, registrado_por: usuarioId,
+  });
+  await bitacora(db, usuarioId, pacienteId, 'crear', 'cita', id);
+  return id;
+}
+
+export type PrimerosPasos = { perfil: boolean; medicamentos: boolean; cita: boolean };
+
+/** Lo que falta para que la app le sea útil a una persona que acaba de instalarla. */
+export async function primerosPasos(db: Db, usuarioId: string, pacienteId: string): Promise<PrimerosPasos> {
+  await exigir(db, usuarioId, pacienteId, 'ver');
+  const cuenta = async (sql: string) => ((await db.primero<{ n: number }>(sql, [pacienteId]))?.n ?? 0) > 0;
+  return {
+    perfil: await cuenta(
+      `SELECT COUNT(*) AS n FROM aplicacion a JOIN instrumento i ON i.id = a.instrumento_id
+        WHERE a.paciente_id = ? AND i.codigo = 'perfil-inicial' AND a.eliminado_en IS NULL`,
+    ),
+    medicamentos: await cuenta('SELECT COUNT(*) AS n FROM prescripcion WHERE paciente_id = ? AND eliminado_en IS NULL'),
+    cita: await cuenta('SELECT COUNT(*) AS n FROM cita WHERE paciente_id = ? AND eliminado_en IS NULL'),
+  };
+}
