@@ -8,6 +8,32 @@ Cada funcionalidad tiene una carpeta `NNN-nombre/` con:
 
 Todo spec respeta `docs/constitucion.md`.
 
+Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
+
+## Tablero de la 1.0
+
+| Ola | Spec | Estado | Depende de | Paralelo con |
+| --- | --- | --- | --- | --- |
+| 0 | 011 Preparación para agentes | Spec listo | — | — |
+| 0 | 012 Identidad (Tulipán) | Spec listo | 011 | — |
+| 1 | 005a Supabase: esquema y seguridad | Por escribir | 012 | 013 (investigación) |
+| 1 | 005b Registro con correo y fin de la demo | Por escribir | 005a | 013 (investigación) |
+| 1 | 005c Sin internet y sincronización | Por escribir | 005b | 013 (investigación) |
+| 2 | 013 Legal (aviso de privacidad, ARCO) | Por escribir | 005c para integrar | 002, 003, 014, 006, 020 |
+| 2 | 002 Ánimo (diario, GDS-15, PAS) | Por escribir | 005c | 013, 014, 006, 020 |
+| 2 | 003 Síntomas (WOQ y cuidadores, ocultos) | Por escribir | 002 | 013, 014, 006, 020 |
+| 2 | 014 Directorio de Puebla | Por escribir | 005c | 013, 002, 006, 020 |
+| 2 | 015 Avisos reales al acompañante | Por escribir | 005c | 013, 014, 020 |
+| 2 | 006 Resumen para consulta | Por escribir | 002 | 013, 014, 020 |
+| 2 | 020 Aprende (podcast) | Por escribir | 005c | 013, 002, 014, 006 |
+| 3 | 007 Exportación anónima | Por escribir | ola 2 | 016a/b/c, 017 |
+| 3 | 016a/b/c Diseño | Por escribir | ola 2 | entre sí, 007, 017 |
+| 3 | 017 Errores y monitoreo | Por escribir | ola 2 | 007, 016 |
+| 4 | 018 Distribución (APK) | Por escribir | ola 3 | — |
+| 4 | 019 Piloto | Por escribir | 018 | — |
+
+## Specs anteriores
+
 | Spec | Estado |
 | --- | --- |
 | 001 Registro de dosis y adherencia | Implementado en la demo |
