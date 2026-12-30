@@ -54,6 +54,9 @@ Puedes tener 2 o 3 terminales así al mismo tiempo, **solo con specs que el tabl
   mencionados en el PR.
 - Todo lo que deba definir un especialista o el abogado se marca **provisional**.
 - Nunca datos reales de personas en pruebas, capturas ni commits.
+- **Supabase:** el conector de Supabase sirve para **consultar y verificar**. Ningún cambio de esquema, reglas o
+  datos se hace directo en el proyecto: todo va como migración en `supabase/migrations` y se aplica con
+  `supabase db push` después de un PR aprobado. Para experimentar, usar Supabase local (Docker).
 
 ## 4. Después del PR (para la persona)
 
