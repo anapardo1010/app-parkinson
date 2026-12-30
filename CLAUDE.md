@@ -2,6 +2,7 @@
 
 App de seguimiento y divulgación sobre Parkinson (proyecto de investigación doctoral, México).
 Lee también `AGENTS.md` (reglas de Expo SDK 58) y `docs/constitucion.md` (reglas del proyecto).
+Plan de la versión 1.0 (Tulipán): `docs/mvp-1.0.md`. Cómo trabajan las sesiones por spec: `docs/agentes.md`.
 
 ## Reglas que no se negocian
 
