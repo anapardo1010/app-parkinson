@@ -19,7 +19,7 @@ export default function Rol() {
 
   return (
     <Pantalla sinPestanas>
-      {router.canGoBack() && <Enlace texto="Atrás" icono="atras" onPress={() => router.back()} />}
+      <Enlace texto="Atrás" icono="atras" onPress={() => (router.canGoBack() ? router.back() : router.replace('/bienvenida'))} />
       <View style={{ gap: 10, marginTop: espacio.l, marginBottom: espacio.xl }}>
         <Titulo>¿Quién va a usar la app?</Titulo>
         <Cuerpo style={{ color: colores.textoSecundario }}>Elija una opción. Cada persona usa su propia cuenta.</Cuerpo>

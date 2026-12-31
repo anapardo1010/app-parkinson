@@ -2,6 +2,7 @@ import { idInstrumento, idOpcion, idPregunta, puntajeSimple } from '@/features/c
 import { aFecha, fechaHoraISO, fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db, Valor } from '../db/tipos';
 import { sembrarDatosBase } from './base';
+import { DEMO } from './personasDemo';
 import { sembrarEstadoOff } from './off';
 import { crearAzar, insertar } from './utilidades';
 
@@ -12,15 +13,8 @@ import { crearAzar, insertar } from './utilidades';
 
 /* ---------- Personas, tratamiento y registros ficticios ---------- */
 
-export const DEMO = {
-  maria: 'usr-maria',
-  juan: 'usr-juan',
-  laura: 'usr-laura',
-  paciente: 'pac-maria',
-  /** Persona que estrena la app: sin tratamiento, citas ni consentimientos. */
-  rosa: 'usr-rosa',
-  pacienteNuevo: 'pac-rosa',
-} as const;
+export { DEMO };
+
 
 const HORARIOS: { prescripcion: string; horas: string[] }[] = [
   { prescripcion: 'presc-levodopa', horas: ['08:00', '14:00', '20:00'] },
