@@ -1,6 +1,6 @@
 # Spec 012 — Identidad: Tulipán
 
-Estado: **pendiente** · Ola 0 · Depende de: 011 · Bloquea: 018 (distribución)
+Estado: **implementado** · Ola 0 · Depende de: 011 · Bloquea: 018 (distribución)
 
 Parte de `docs/mvp-1.0.md`.
 
@@ -34,12 +34,12 @@ Parte de `docs/mvp-1.0.md`.
 
 ## Criterios de aceptación
 
-- [ ] Ningún texto visible dice "App Parkinson" ni "[Nombre de la app]".
-- [ ] `app.json` tiene el nombre, `slug`, `scheme` y los identificadores de arriba.
-- [ ] Los íconos se ven bien en la vista web y en una captura de 48 px (adjuntar captura en el PR).
-- [ ] "Acerca de" muestra la versión real.
-- [ ] La consola del navegador ya no muestra el aviso "does not recognize the … prop" en la bienvenida.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` pasan.
+- [x] Ningún texto visible dice "App Parkinson" ni "[Nombre de la app]".
+- [x] `app.json` tiene el nombre, `slug`, `scheme` y los identificadores de arriba.
+- [x] Los íconos se ven bien en la vista web y en una captura de 48 px (adjuntar captura en el PR).
+- [x] "Acerca de" muestra la versión real.
+- [x] La consola del navegador ya no muestra el aviso "does not recognize the … prop" en la bienvenida.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` pasan.
 
 ## Pendiente
 

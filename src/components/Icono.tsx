@@ -1,4 +1,9 @@
+import { Platform } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { propsDecorativo } from '@/lib/decorativo';
+import { colores } from '@/theme';
+
+const decorativo = propsDecorativo(Platform.OS);
 
 export type NombreIcono =
   | 'hoy'
@@ -37,7 +42,7 @@ export function Icono({ nombre, tamano = 24, color = 'currentColor', grosor = 1.
     strokeLinejoin: 'round' as const,
   };
   return (
-    <Svg width={tamano} height={tamano} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={tamano} height={tamano} viewBox="0 0 24 24" {...decorativo}>
       {nombre === 'hoy' && (
         <>
           <Circle cx={12} cy={12} r={4} {...comun} />
@@ -133,10 +138,10 @@ export function Icono({ nombre, tamano = 24, color = 'currentColor', grosor = 1.
 /** Tulipán, símbolo internacional del Parkinson. */
 export function Tulipan({ tamano = 72 }: { tamano?: number }) {
   return (
-    <Svg width={tamano} height={tamano} viewBox="0 0 64 64" accessibilityElementsHidden importantForAccessibility="no">
-      <Path d="M20 12c0 13 4 21 12 21s12-8 12-21l-6 5-6-10-6 10z" fill="none" stroke="#EA5455" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M32 33v25" fill="none" stroke="#4C8C6A" strokeWidth={2} strokeLinecap="round" />
-      <Path d="M32 50c-7-1-12-6-13-13 7 0 12 5 13 13z" fill="none" stroke="#4C8C6A" strokeWidth={2} strokeLinejoin="round" />
+    <Svg width={tamano} height={tamano} viewBox="0 0 64 64" {...decorativo}>
+      <Path d="M20 12c0 13 4 21 12 21s12-8 12-21l-6 5-6-10-6 10z" fill="none" stroke={colores.coral} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M32 33v25" fill="none" stroke={colores.verde} strokeWidth={2} strokeLinecap="round" />
+      <Path d="M32 50c-7-1-12-6-13-13 7 0 12 5 13 13z" fill="none" stroke={colores.verde} strokeWidth={2} strokeLinejoin="round" />
     </Svg>
   );
 }

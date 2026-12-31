@@ -1,4 +1,4 @@
-# App Parkinson — demo
+# Tulipán — Parkinson día a día
 
 Demo de la app de seguimiento y divulgación sobre Parkinson. Funciona **solo en el celular**, con
 **datos ficticios** y sin servicios en la nube.

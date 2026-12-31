@@ -101,6 +101,7 @@ export default function Perfil() {
             />
           )}
         </View>
+        <Fila titulo="Acerca de" detalle="Versión, responsable de los datos y privacidad" onPress={() => router.push('/acerca')} />
       </View>
 
       <View style={{ marginTop: espacio.xl, gap: 4 }}>
