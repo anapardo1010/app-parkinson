@@ -77,6 +77,14 @@ Correo → código → Hoy. (Bajar los datos anteriores al celular es 005c; aqu�
 - [ ] `grep -ri "demo" src/app src/components` no encuentra textos visibles para el usuario.
 - [ ] `npm run typecheck`, `npm run lint`, `npm test` pasan; capturas de cada pantalla del registro en el PR.
 
+## Configuración de acceso en el proyecto real
+
+`supabase/config.jsonc` (005a) solo aplica a la base local. En el panel del proyecto "tulipan"
+(Authentication) dejar: código de 6 dígitos que vence en **10 minutos**, reenvío como mínimo cada **60 s**,
+registro con correo activado, ingreso anónimo desactivado, y la plantilla del correo **en español** con trato de
+"usted" ("Su código para entrar a Tulipán es 123456. Vence en 10 minutos. Si usted no lo pidió, ignore este
+correo."). Documentarlo en `supabase/README.md` y reflejarlo en `config.jsonc` para que local y real coincidan.
+
 ## Envío de correos (decidido por etapas)
 
 | Etapa | Remitente | Cómo |
