@@ -19,3 +19,14 @@ export function confirmar(titulo: string, mensaje: string, accion: string, alCon
     ]);
   }
 }
+
+/** Pregunta y espera la respuesta. Cierto si la persona aceptó. */
+export function preguntar(titulo: string, mensaje: string, aceptar: string, rechazar: string): Promise<boolean> {
+  if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${titulo}\n\n${mensaje}`));
+  return new Promise((listo) => {
+    Alert.alert(titulo, mensaje, [
+      { text: rechazar, style: 'cancel', onPress: () => listo(false) },
+      { text: aceptar, onPress: () => listo(true) },
+    ]);
+  });
+}

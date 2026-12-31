@@ -10,36 +10,42 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProveedorRegistro } from '@/features/registro/borrador';
 import { ProveedorSesion, useSesion } from '@/session/Sesion';
 import { colores, fuentes } from '@/theme';
-import { ACCION_POSPONER, ACCION_TOMADA, configurarNotificaciones, posponer } from '@/notifications/recordatorios';
-import { dosisEnRango, registrarToma } from '@/data/repositorio';
-import { fechaISO, sumarDias } from '@/lib/fechas';
+import { avisar } from '@/lib/avisar';
+import { configurarNotificaciones } from '@/notifications/recordatorios';
+import { atenderRespuesta } from '@/notifications/respuesta';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-function Contenido() {
-  const { db, error, contexto, refrescar } = useSesion();
+/**
+ * Atiende lo que la persona tocó en una notificación. Si la app estaba cerrada, la respuesta espera aquí hasta que la
+ * base esté abierta y se sepa quién entró (spec 018a).
+ */
+function RespuestaNotificacion() {
+  const { db, lista, contexto, refrescar } = useSesion();
+  const respuesta = Notifications.useLastNotificationResponse();
 
-  // Respuesta a las notificaciones: "Tomada" registra sin abrir la app; tocarla abre "Hoy".
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (!respuesta || !db || !lista) return;
+    Notifications.clearLastNotificationResponse(); // cada respuesta se atiende una sola vez
+    atenderRespuesta(db, contexto, respuesta)
+      .then((r) => {
+        if (r === 'nada') return;
+        if (r === 'registrada') refrescar();
+        router.navigate('/hoy');
+        if (r === 'pospuesta') avisar('Recordatorio', 'Le recordaremos otra vez en 15 minutos.');
+      })
+      .catch(() => avisar('No se pudo guardar', 'Registre su medicamento en la pantalla Hoy.'));
+  }, [respuesta, db, lista, contexto, refrescar]);
+
+  return null;
+}
+
+function Contenido() {
+  const { db, error } = useSesion();
+
+  useEffect(() => {
     configurarNotificaciones().catch(() => {});
-    const sub = Notifications.addNotificationResponseReceivedListener(async (r) => {
-      const { pacienteId, hora } = (r.notification.request.content.data ?? {}) as { pacienteId?: string; hora?: string };
-      if (r.actionIdentifier === ACCION_POSPONER) return posponer(r.notification.request.content);
-      const propio = !!pacienteId && !!contexto?.pacientes.some((p) => p.pacienteId === pacienteId && p.puedeRegistrar);
-      if (r.actionIdentifier === ACCION_TOMADA && db && contexto && pacienteId && hora && propio) {
-        const hoy = new Date();
-        const dosis = await dosisEnRango(db, contexto.usuarioId, pacienteId, fechaISO(hoy), fechaISO(sumarDias(hoy, 1)));
-        for (const d of dosis.filter((x) => x.programada.endsWith(hora) && !x.estado)) {
-          await registrarToma(db, contexto.usuarioId, d.id, 'tomada');
-        }
-        refrescar();
-        return;
-      }
-      router.push('/hoy');
-    });
-    return () => sub.remove();
-  }, [db, contexto, refrescar]);
+  }, []);
 
   if (error) {
     return (
@@ -59,9 +65,12 @@ function Contenido() {
     );
   }
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}>
-      <Stack.Screen name="dosis/[id]" options={{ presentation: 'modal' }} />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}>
+        <Stack.Screen name="dosis/[id]" options={{ presentation: 'modal' }} />
+      </Stack>
+      {Platform.OS !== 'web' && <RespuestaNotificacion />}
+    </>
   );
 }
 

@@ -55,7 +55,7 @@ export default function Perfil() {
       return avisar('Recordatorios', 'Los recordatorios funcionan en el celular. En la vista web solo se muestran las pantallas.');
     }
     const horas = (await tratamientoActual(db, contexto.usuarioId, acceso.pacienteId)).flatMap((t) => t.horas);
-    const ok = await programarRecordatorios(acceso.pacienteId, horas);
+    const ok = await programarRecordatorios(acceso.pacienteId, horas, true);
     setRecordatorios(ok);
     avisar('Recordatorios', ok ? 'Listo: recibirá un aviso a cada hora de medicamento.' : 'Para recibir avisos, permita las notificaciones en la configuración del celular.');
   };
@@ -152,6 +152,7 @@ export default function Perfil() {
               {...({ activeThumbColor: colores.blanco } as object)}
           />
         </View>
+        <Fila titulo="Si los recordatorios no suenan…" detalle="Pasos para su celular y una prueba" onPress={() => router.push('/recordatorios')} />
         {/* Apagado hasta el texto aprobado de la fase B del 013 (src/config/investigacion.ts). */}
         {CONSENTIMIENTO_INVESTIGACION_ACTIVO && (
         <View style={{ minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: colores.borde, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

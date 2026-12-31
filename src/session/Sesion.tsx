@@ -17,7 +17,7 @@ import {
 import { escucharCola } from '@/data/repositorio/cola';
 import { irSinRegreso } from '@/features/registro/navegar';
 import { avisar } from '@/lib/avisar';
-import { actualizarRecordatorios, quitarRecordatorios } from '@/notifications/recordatorios';
+import { actualizarRecordatorios, quitarRecordatorios, rearmarRecordatorios } from '@/notifications/recordatorios';
 import { abrirSesion } from './abrirSesion';
 import { guardarUsuarioActivo, leerUsuarioActivo } from './usuarioActivo';
 
@@ -88,6 +88,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         setCorreoSesion(s.correo);
         if (s.usuarioId) {
           await prepararDosis(conexion, s.usuarioId);
+          await rearmarRecordatorios().catch(() => {});
           const ctx = await contextoDeUsuario(conexion, s.usuarioId);
           setContexto(ctx);
           setPacienteId(ctx.pacientes[0]?.pacienteId ?? null);
