@@ -1,3 +1,6 @@
+import { almacenamiento } from '@/data/nube/almacenamiento';
+import { guardarUsuarioActivo, leerUsuarioActivo } from '@/session/usuarioActivo';
+
 const mockGuardado = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
   getItemAsync: async (k: string) => mockGuardado.get(k) ?? null,
@@ -5,8 +8,6 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: async (k: string) => void mockGuardado.delete(k),
 }));
 
-import { almacenamiento } from '@/data/nube/almacenamiento';
-import { guardarUsuarioActivo, leerUsuarioActivo } from '@/session/usuarioActivo';
 
 beforeEach(() => mockGuardado.clear());
 

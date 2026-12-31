@@ -2,33 +2,54 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { useFocusEffect } from 'expo-router';
 import { abrirConexion } from '@/data/db/conexion';
 import type { Db } from '@/data/db/tipos';
-import { AccesoPaciente, contextoDeUsuario, ContextoUsuario, prepararBase } from '@/data/repositorio';
+import { nubeConfigurada, obtenerNube } from '@/data/nube/cliente';
+import { CuentaNube, cerrarSesionNube } from '@/data/nube/cuenta';
+import { AccesoPaciente, contextoDeUsuario, ContextoUsuario, guardarCuentaLocal, prepararBase } from '@/data/repositorio';
+import { abrirSesion } from './abrirSesion';
+import { guardarUsuarioActivo, leerUsuarioActivo } from './usuarioActivo';
 
 /**
- * Sesión de la DEMO: no hay inicio de sesión real. Se elige "Entrar como María / Juan / Laura"
- * para enseñar cómo cambian los permisos. En producción, aquí entra Supabase Auth.
+ * Sesión real (spec 005b). La persona entra con su correo y un código (Supabase Auth); su usuario local tiene
+ * el mismo id que su cuenta. La pantalla siempre lee la base local, así que la app abre sin internet.
  */
 
 type ValorSesion = {
   db: Db | null;
   error: string | null;
+  /** Ya se sabe si hay alguien dentro (base abierta y sesión revisada). */
+  lista: boolean;
   contexto: ContextoUsuario | null;
   acceso: AccesoPaciente | null; // paciente que se está viendo
   version: number;
-  entrar: (usuarioId: string) => Promise<void>;
-  salir: () => void;
+  /** Cuenta de Supabase con el correo confirmado (puede no haber terminado el registro). */
+  authId: string | null;
+  correoSesion: string | null;
+  /** Marca el correo confirmado mientras la persona termina su registro. */
+  confirmarCorreo: (authId: string, correo: string) => void;
+  /** Copia la cuenta a la base local y entra. */
+  activar: (cuenta: CuentaNube) => Promise<ContextoUsuario | null>;
+  /** Cierra la sesión en este celular. Los datos se quedan en la nube y en la base local. */
+  salir: () => Promise<void>;
   elegirPaciente: (pacienteId: string) => void;
   refrescar: () => void;
-  reiniciarDemo: () => Promise<void>;
 };
 
 const Contexto = createContext<ValorSesion | null>(null);
 
+async function sesionDeNube() {
+  if (!nubeConfigurada()) return null;
+  const { data } = await obtenerNube().auth.getSession();
+  return data.session?.user ?? null;
+}
+
 export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<Db | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [lista, setLista] = useState(false);
   const [contexto, setContexto] = useState<ContextoUsuario | null>(null);
   const [pacienteId, setPacienteId] = useState<string | null>(null);
+  const [authId, setAuthId] = useState<string | null>(null);
+  const [correoSesion, setCorreoSesion] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -36,51 +57,64 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       try {
         const conexion = await abrirConexion();
         await prepararBase(conexion);
+        const s = await abrirSesion(conexion, { leerUsuarioActivo, sesionNube: sesionDeNube });
+        setAuthId(s.authId);
+        setCorreoSesion(s.correo);
+        if (s.usuarioId) {
+          const ctx = await contextoDeUsuario(conexion, s.usuarioId);
+          setContexto(ctx);
+          setPacienteId(ctx.pacientes[0]?.pacienteId ?? null);
+        }
         setDb(conexion);
+        setLista(true);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
     })();
   }, []);
 
-  const entrar = useCallback(
-    async (usuarioId: string) => {
-      if (!db) return;
-      const ctx = await contextoDeUsuario(db, usuarioId);
+  const activar = useCallback(
+    async (cuenta: CuentaNube) => {
+      if (!db) return null;
+      await guardarCuentaLocal(db, cuenta);
+      await guardarUsuarioActivo(cuenta.usuario.id);
+      const ctx = await contextoDeUsuario(db, cuenta.usuario.id);
       setContexto(ctx);
-      setPacienteId(ctx.pacientes[0]?.pacienteId ?? null);
+      setPacienteId((actual) => ctx.pacientes.find((p) => p.pacienteId === actual)?.pacienteId ?? ctx.pacientes[0]?.pacienteId ?? null);
+      setAuthId(cuenta.usuario.id);
+      setVersion((v) => v + 1);
+      return ctx;
     },
     [db],
   );
+
+  const salir = useCallback(async () => {
+    if (nubeConfigurada()) await cerrarSesionNube(obtenerNube());
+    await guardarUsuarioActivo(null);
+    setContexto(null);
+    setPacienteId(null);
+    setAuthId(null);
+    setCorreoSesion(null);
+  }, []);
+
+  const confirmarCorreo = useCallback((id: string, correo: string) => {
+    setAuthId(id);
+    setCorreoSesion(correo);
+  }, []);
 
   const refrescar = useCallback(() => {
     setVersion((v) => v + 1);
     if (db && contexto) contextoDeUsuario(db, contexto.usuarioId).then(setContexto);
   }, [db, contexto]);
 
-  const reiniciarDemo = useCallback(async () => {
-    if (!db) return;
-    await db.destruir();
-    setContexto(null);
-    setPacienteId(null);
-    const conexion = await abrirConexion();
-    await prepararBase(conexion);
-    setDb(conexion);
-    setVersion((v) => v + 1);
-  }, [db]);
-
   const acceso = contexto?.pacientes.find((p) => p.pacienteId === pacienteId) ?? null;
 
   const valor = useMemo<ValorSesion>(
     () => ({
-      db, error, contexto, acceso, version, entrar, refrescar, reiniciarDemo,
-      salir: () => {
-        setContexto(null);
-        setPacienteId(null);
-      },
+      db, error, lista, contexto, acceso, version, authId, correoSesion, confirmarCorreo, activar, salir, refrescar,
       elegirPaciente: setPacienteId,
     }),
-    [db, error, contexto, acceso, version, entrar, refrescar, reiniciarDemo],
+    [db, error, lista, contexto, acceso, version, authId, correoSesion, confirmarCorreo, activar, salir, refrescar],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

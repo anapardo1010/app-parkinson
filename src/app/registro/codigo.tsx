@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { Redirect, router } from 'expo-router';
+import { Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
+import { CampoCodigo, MensajeError } from '@/components/registro';
+import { confirmarCodigo, ESPERA_REENVIO_S, pedirCodigo } from '@/data/nube/acceso';
+import { obtenerNube } from '@/data/nube/cliente';
+import { buscarCuenta } from '@/data/nube/cuenta';
+import { ErrorAcceso, ErrorNube, MENSAJES } from '@/data/nube/errores';
+import { useRegistro } from '@/features/registro/borrador';
+import { useSesion } from '@/session/Sesion';
+import { colores, espacio } from '@/theme';
+
+/** Paso 4: el código que llegó por correo. Si la cuenta ya existe, entra; si no, sigue el registro. */
+export default function Codigo() {
+  const { activar, confirmarCorreo } = useSesion();
+  const { correo, enviadoEn, rol, cambiar } = useRegistro();
+  const [codigo, setCodigo] = useState('');
+  const [error, setError] = useState<ErrorAcceso | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [ahora, setAhora] = useState(Date.now());
+
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  if (!correo || !enviadoEn) return <Redirect href="/bienvenida" />;
+  const espera = Math.max(0, ESPERA_REENVIO_S - Math.floor((ahora - enviadoEn) / 1000));
+
+  const entrar = async () => {
+    if (ocupado || codigo.length < 6) return;
+    setOcupado(true);
+    setError(null);
+    try {
+      const nube = obtenerNube();
+      const r = await confirmarCodigo(nube, correo, codigo, enviadoEn);
+      if (!r.ok) return setError(r.error);
+      confirmarCorreo(r.authId, r.correo);
+      const cuenta = await buscarCuenta(nube, r.authId);
+      if (cuenta) {
+        const ctx = await activar(cuenta);
+        router.replace(ctx?.pacientes.length ? '/hoy' : '/unirse');
+      } else {
+        // Correo nuevo (o registro a medias): falta elegir quién usa la app, el aviso y el nombre.
+        router.replace(rol ? '/consentimiento' : '/registro/rol');
+      }
+    } catch (e) {
+      setError(e instanceof ErrorNube ? e.tipo : 'desconocido');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const reenviar = async () => {
+    setError(null);
+    setCodigo('');
+    const r = await pedirCodigo(obtenerNube(), correo);
+    if (!r.ok) return setError(r.error);
+    cambiar({ enviadoEn: Date.now() });
+  };
+
+  return (
+    <Pantalla sinPestanas>
+      <Enlace texto="Cambiar correo" icono="atras" onPress={() => router.back()} />
+      <View style={{ gap: 10, marginTop: espacio.l }}>
+        <Titulo>Escriba el código</Titulo>
+        <Cuerpo style={{ color: colores.textoSecundario }}>
+          {`Le enviamos un código de 6 números a ${correo}. Vence en 10 minutos.`}
+        </Cuerpo>
+      </View>
+      <View style={{ gap: 8, marginTop: espacio.xl }}>
+        <Etiqueta nativeID="etiqueta-codigo">Código</Etiqueta>
+        <CampoCodigo nativeID="campo-codigo" valor={codigo} onCambio={(c) => { setCodigo(c); setError(null); }} />
+        <Secundario style={{ fontSize: 16 }}>Si no lo ve, revise la carpeta de correo no deseado.</Secundario>
+      </View>
+      {error && (
+        <View style={{ marginTop: espacio.l }}>
+          <MensajeError {...MENSAJES[error]} />
+        </View>
+      )}
+      <View style={{ marginTop: 'auto', paddingTop: espacio.xl, gap: espacio.s }}>
+        <Boton texto={ocupado ? 'Revisando…' : 'Entrar'} onPress={entrar} deshabilitado={ocupado || codigo.length < 6} />
+        <Boton
+          texto={espera > 0 ? `Reenviar código en ${espera} s` : 'Reenviar código'}
+          variante="texto"
+          onPress={reenviar}
+          deshabilitado={espera > 0}
+        />
+      </View>
+    </Pantalla>
+  );
+}

@@ -3,7 +3,11 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Boton, Enlace, Etiqueta, Pantalla, Secundario, Segmentos, Titulo } from '@/components/ui';
 import { Icono } from '@/components/Icono';
-import { acompanantesDe, cambiarAvisoOff, crearInvitacion, retirarAcompanante } from '@/data/repositorio';
+import { MensajeError } from '@/components/registro';
+import { obtenerNube } from '@/data/nube/cliente';
+import { crearInvitacionNube } from '@/data/nube/cuenta';
+import { ErrorAcceso, ErrorNube, MENSAJES } from '@/data/nube/errores';
+import { acompanantesDe, cambiarAvisoOff, retirarAcompanante } from '@/data/repositorio';
 import { Permiso } from '@/features/permisos/permisos';
 import { confirmar } from '@/lib/avisar';
 import { useDatos, useSesion } from '@/session/Sesion';
@@ -13,6 +17,7 @@ export default function Acompanantes() {
   const { db, contexto, acceso, refrescar } = useSesion();
   const [permiso, setPermiso] = useState<Permiso>('solo_ver');
   const [invitacion, setInvitacion] = useState<{ codigo: string } | null>(null);
+  const [errorCodigo, setErrorCodigo] = useState<ErrorAcceso | null>(null);
   const lista = useDatos((db, u, p) => acompanantesDe(db, u, p)) ?? [];
   if (!contexto || !acceso) return null;
   const administra = acceso.puedeAdministrar;
@@ -110,11 +115,19 @@ export default function Acompanantes() {
               <Secundario style={{ fontSize: 15 }}>Válido por 48 horas · un solo uso</Secundario>
             </View>
           ) : null}
+          {errorCodigo && <MensajeError {...MENSAJES[errorCodigo]} />}
           <Boton
             texto={invitacion ? 'Generar otro código' : 'Generar código de invitación'}
             deshabilitado={lista.length >= 3}
             onPress={async () => {
-              if (db) setInvitacion(await crearInvitacion(db, contexto.usuarioId, acceso.pacienteId, permiso));
+              // El código vive en la nube (solo su huella): así quien lo recibe puede canjearlo desde su celular.
+              setErrorCodigo(null);
+              try {
+                setInvitacion(await crearInvitacionNube(obtenerNube(), acceso.pacienteId, permiso));
+              } catch (e) {
+                setInvitacion(null);
+                setErrorCodigo(e instanceof ErrorNube ? e.tipo : 'desconocido');
+              }
             }}
           />
         </View>

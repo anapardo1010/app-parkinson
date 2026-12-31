@@ -7,6 +7,7 @@ import * as Notifications from 'expo-notifications';
 import { useFonts, Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import { Inter_300Light, Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ProveedorRegistro } from '@/features/registro/borrador';
 import { ProveedorSesion, useSesion } from '@/session/Sesion';
 import { colores, fuentes } from '@/theme';
 import { ACCION_POSPONER, ACCION_TOMADA, configurarNotificaciones, posponer } from '@/notifications/recordatorios';
@@ -82,8 +83,10 @@ export default function Raiz() {
   return (
     <SafeAreaProvider>
       <ProveedorSesion>
-        <StatusBar style="dark" />
-        <Contenido />
+        <ProveedorRegistro>
+          <StatusBar style="dark" />
+          <Contenido />
+        </ProveedorRegistro>
       </ProveedorSesion>
     </SafeAreaProvider>
   );

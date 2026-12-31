@@ -3,29 +3,30 @@ import { Pressable, Switch, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { Icono } from '@/components/Icono';
 import { Boton, Cuerpo, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
-import { primerosPasos, registrarConsentimiento } from '@/data/repositorio';
+import { useRegistro } from '@/features/registro/borrador';
 import { useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
+/**
+ * Aviso de privacidad y consentimiento de uso (pantalla provisional hasta la fase B del spec 013).
+ * Va después de confirmar el correo: el "Acepto" queda ligado a una cuenta verificada. Se guarda en la nube,
+ * con documento, fecha y cuenta, al crear la cuenta en la pantalla siguiente.
+ */
 export default function Consentimiento() {
-  const { db, contexto, acceso } = useSesion();
-  const [acepta, setAcepta] = useState(false);
-  const [investigacion, setInvestigacion] = useState(false);
+  const { contexto, authId } = useSesion();
+  const registro = useRegistro();
+  const [acepta, setAcepta] = useState(registro.aviso);
+  const [investigacion, setInvestigacion] = useState(registro.investigacion);
 
-  if (!contexto) return <Redirect href="/bienvenida" />;
-  const esPaciente = acceso?.rol === 'paciente';
+  if (contexto) return <Redirect href="/hoy" />;
+  if (!authId) return <Redirect href="/bienvenida" />;
+  if (!registro.rol) return <Redirect href="/registro/rol" />;
+  const esPaciente = registro.rol === 'paciente';
 
-  const continuar = async () => {
-    if (!db) return;
-    await registrarConsentimiento(db, contexto.usuarioId, null, 'aviso_privacidad', true);
-    // La participación en investigación la decide solo el paciente, y siempre por separado.
-    if (esPaciente && acceso) await registrarConsentimiento(db, contexto.usuarioId, acceso.pacienteId, 'investigacion', investigacion);
-    // Primer uso: antes de entrar, el cuestionario para conocer a la persona (se puede omitir).
-    if (esPaciente && acceso && !(await primerosPasos(db, contexto.usuarioId, acceso.pacienteId)).perfil) {
-      router.replace('/cuestionario/perfil-inicial?inicio=1');
-      return;
-    }
-    router.replace('/hoy');
+  const continuar = () => {
+    // La participación en investigación la decide solo la persona con Parkinson, y siempre por separado.
+    registro.cambiar({ aviso: acepta, investigacion: esPaciente && investigacion, aceptadoEn: new Date().toISOString() });
+    router.push('/registro/nombre');
   };
 
   return (
@@ -87,7 +88,7 @@ export default function Consentimiento() {
       {!esPaciente && (
         <View style={{ marginTop: espacio.l }}>
           <Secundario style={{ fontSize: 15 }}>
-            Usted entra como acompañante. La participación en investigación la decide la persona a quien acompaña.
+            Usted se registra como acompañante. La participación en investigación la decide la persona a quien acompaña.
           </Secundario>
         </View>
       )}
