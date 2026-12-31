@@ -1,25 +1,30 @@
 import type { Db } from '../db/tipos';
-import { ESQUEMA_V1, ESQUEMA_V3 } from '../esquema';
+import { ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8 } from '../esquema';
 import { cargarInstrumentos, sembrarDatosBase } from '../semilla';
-import { asegurarDosis } from './dosis';
+import { anotarLoAnterior } from './cola';
 
 /* ============ Arranque ============ */
 
-/** Versión 6 (spec 005b): la base ya no siembra personas ficticias. */
-const VERSION_ACTUAL = 6;
+/** Versiones 7 y 8 (spec 005c): cola de envío, estado de la sincronización y descarte de lo rechazado. */
+const VERSION_ACTUAL = 8;
 
 export async function prepararBase(db: Db) {
   const version = (await db.primero<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
   if (version < VERSION_ACTUAL) {
-    // Base nueva: esquema completo. Una base anterior (1 a 5) solo recibe lo estructural que le falte.
+    // Base nueva: esquema completo. Una base anterior (1 a 7) solo recibe lo estructural que le falte.
     if (version < 1) await db.ejecutar(ESQUEMA_V1);
     if (version < 3) await db.ejecutar(ESQUEMA_V3);
-    await db.transaccion(() => sembrarDatosBase(db));
+    if (version < 7) await db.ejecutar(ESQUEMA_V7);
+    // SQLite no tiene ADD COLUMN IF NOT EXISTS, y la app pudo cerrarse a medio cambio de versión.
+    if (!(await db.primero("SELECT name FROM pragma_table_info('cola_envio') WHERE name = 'descartado_en'"))) await db.ejecutar(ESQUEMA_V8);
+    await db.transaccion(async () => {
+      await sembrarDatosBase(db);
+      // En la versión 6 ya se registraba, pero nada se subía. Antes de la 6 solo había datos ficticios.
+      if (version === 6) await anotarLoAnterior(db);
+    });
     await db.ejecutar(`PRAGMA user_version = ${VERSION_ACTUAL}`);
   } else {
     // Los cuestionarios se recargan siempre: si un especialista sube una versión nueva, entra sola.
     await db.transaccion(() => cargarInstrumentos(db));
   }
-  const pacientes = await db.todos<{ id: string }>('SELECT id FROM paciente WHERE eliminado_en IS NULL');
-  for (const p of pacientes) await asegurarDosis(db, p.id, new Date(), 2);
 }

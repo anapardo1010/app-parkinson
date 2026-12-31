@@ -1,6 +1,6 @@
 import { nuevoId } from '@/lib/id';
 import type { Db } from '../db/tipos';
-import { insertar } from '../semilla';
+import { registrarFila } from './cola';
 import { exigir } from './permisos';
 
 /* ============ Consentimientos ============ */
@@ -28,8 +28,8 @@ export async function registrarConsentimiento(
     'SELECT id FROM documento_legal WHERE tipo_consentimiento_codigo = ? ORDER BY vigente_desde DESC LIMIT 1',
     [tipo],
   );
-  await insertar(db, 'consentimiento', {
+  await db.transaccion(() => registrarFila(db, usuarioId, 'consentimiento', {
     id: nuevoId(), usuario_id: usuarioId, paciente_id: pacienteId, tipo_consentimiento_codigo: tipo,
     documento_legal_id: doc?.id ?? null, otorgado, registrado_en: new Date().toISOString(),
-  });
+  }));
 }

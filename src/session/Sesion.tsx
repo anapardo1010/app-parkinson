@@ -1,12 +1,23 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import * as Network from 'expo-network';
 import * as Notifications from 'expo-notifications';
 import { abrirConexion } from '@/data/db/conexion';
 import type { Db } from '@/data/db/tipos';
 import { nubeConfigurada, obtenerNube } from '@/data/nube/cliente';
+import type { Avance } from '@/data/nube/bajar';
 import { CuentaNube, cerrarSesionNube } from '@/data/nube/cuenta';
-import { AccesoPaciente, contextoDeUsuario, ContextoUsuario, guardarCuentaLocal, prepararBase } from '@/data/repositorio';
+import { nubeSupabase } from '@/data/nube/datos';
+import { crearMotor, Motor } from '@/data/nube/motor';
+import { recordatoriosAlDia, Resultado, sincronizar } from '@/data/nube/sincronizar';
+import {
+  AccesoPaciente, contextoDeUsuario, ContextoUsuario, entrarConCuenta, prepararBase, prepararDosis, tratamientoActual, vaciarDatos,
+} from '@/data/repositorio';
+import { escucharCola } from '@/data/repositorio/cola';
+import { irSinRegreso } from '@/features/registro/navegar';
+import { avisar } from '@/lib/avisar';
+import { actualizarRecordatorios, quitarRecordatorios } from '@/notifications/recordatorios';
 import { abrirSesion } from './abrirSesion';
 import { guardarUsuarioActivo, leerUsuarioActivo } from './usuarioActivo';
 
@@ -30,10 +41,16 @@ type ValorSesion = {
   confirmarCorreo: (authId: string, correo: string) => void;
   /** Copia la cuenta a la base local y entra. */
   activar: (cuenta: CuentaNube) => Promise<ContextoUsuario | null>;
-  /** Cierra la sesión en este celular. Los datos se quedan en la nube y en la base local. */
+  /** Cierra la sesión y vacía los datos de este celular (siguen en la nube). Antes, avisar si falta algo por enviar. */
   salir: () => Promise<void>;
   elegirPaciente: (pacienteId: string) => void;
   refrescar: () => void;
+  /** Sincroniza ya (spec 005c). Null mientras nadie ha entrado. */
+  sincronizarAhora: (() => Promise<Resultado>) | null;
+  /** En qué va la bajada, para la pantalla de espera. */
+  avance: Avance | null;
+  /** La sesión de Supabase venció: hay que volver a entrar con el correo. Lo registrado se conserva. */
+  sesionVencida: boolean;
 };
 
 const Contexto = createContext<ValorSesion | null>(null);
@@ -53,6 +70,13 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [authId, setAuthId] = useState<string | null>(null);
   const [correoSesion, setCorreoSesion] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const [motor, setMotor] = useState<Motor | null>(null);
+  const [avance, setAvance] = useState<Avance | null>(null);
+  const [sesionVencida, setSesionVencida] = useState(false);
+  /** Detiene la sincronización de inmediato: después de llamarla no se escribe nada más en la base local. */
+  const cerrarSincronizacion = useRef(() => {});
+  /** Lo que se hace al terminar una vuelta (recordatorios, avisos). Al salir hay que esperarlo. */
+  const alTerminarEnCurso = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     (async () => {
@@ -63,6 +87,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         setAuthId(s.authId);
         setCorreoSesion(s.correo);
         if (s.usuarioId) {
+          await prepararDosis(conexion, s.usuarioId);
           const ctx = await contextoDeUsuario(conexion, s.usuarioId);
           setContexto(ctx);
           setPacienteId(ctx.pacientes[0]?.pacienteId ?? null);
@@ -78,28 +103,37 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const activar = useCallback(
     async (cuenta: CuentaNube) => {
       if (!db) return null;
-      await guardarCuentaLocal(db, cuenta);
+      if (contexto && contexto.usuarioId !== cuenta.usuario.id) cerrarSincronizacion.current();
+      await entrarConCuenta(db, cuenta);
+      await prepararDosis(db, cuenta.usuario.id);
       await guardarUsuarioActivo(cuenta.usuario.id);
       const ctx = await contextoDeUsuario(db, cuenta.usuario.id);
       setContexto(ctx);
       setPacienteId((actual) => ctx.pacientes.find((p) => p.pacienteId === actual)?.pacienteId ?? ctx.pacientes[0]?.pacienteId ?? null);
       setAuthId(cuenta.usuario.id);
+      setSesionVencida(false);
       setVersion((v) => v + 1);
       return ctx;
     },
-    [db],
+    [db, contexto],
   );
 
   const salir = useCallback(async () => {
+    // Primero se detiene la sincronización: podría estar programando recordatorios.
+    cerrarSincronizacion.current();
+    await alTerminarEnCurso.current.catch(() => {});
     // Los recordatorios son de esta persona: no deben seguir sonando para quien entre después.
     if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    // Primero se vacía: cerrar la sesión en la nube puede tardar sin internet.
+    if (db) await vaciarDatos(db);
     if (nubeConfigurada()) await cerrarSesionNube(obtenerNube());
     await guardarUsuarioActivo(null);
     setContexto(null);
     setPacienteId(null);
     setAuthId(null);
     setCorreoSesion(null);
-  }, []);
+    setSesionVencida(false);
+  }, [db]);
 
   const confirmarCorreo = useCallback((id: string, correo: string) => {
     setAuthId(id);
@@ -108,17 +142,106 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   const refrescar = useCallback(() => {
     setVersion((v) => v + 1);
-    if (db && contexto) contextoDeUsuario(db, contexto.usuarioId).then(setContexto);
+    if (db && contexto) {
+      // Si mientras tanto cerró la sesión, no hay que volver a abrirla.
+      contextoDeUsuario(db, contexto.usuarioId).then((ctx) => setContexto((actual) => (actual?.usuarioId === ctx.usuarioId ? ctx : actual)));
+    }
   }, [db, contexto]);
+
+  const usuarioId = contexto?.usuarioId ?? null;
+  useEffect(() => {
+    if (!db || !usuarioId || !nubeConfigurada()) return;
+    let dentro = true;
+    const nube = nubeSupabase(obtenerNube());
+
+    const alTerminar = async (r: Resultado) => {
+      if (r.estado === 'cancelada') return;
+      setAvance(null);
+      setSesionVencida(r.estado === 'sin_sesion');
+      if (r.estado === 'sin_sesion') {
+        // Para que el código que reciba se verifique de verdad y no se dé por confirmado.
+        setAuthId(null);
+        setCorreoSesion(null);
+      }
+      if (r.estado === 'bloqueada') {
+        if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+        await guardarUsuarioActivo(null);
+        setAuthId(usuarioId);
+        setPacienteId(null);
+        setContexto(null);
+        irSinRegreso('/'); // sin cuenta en el celular: "continuar" le dice que está bloqueada
+        return;
+      }
+      const antes = await contextoDeUsuario(db, usuarioId);
+      for (const id of r.horariosDe) {
+        const p = antes.pacientes.find((x) => x.pacienteId === id);
+        const horas = (await tratamientoActual(db, usuarioId, id)).flatMap((t) => t.horas);
+        if (!dentro) return;
+        try {
+          await actualizarRecordatorios(id, horas, p?.rol === 'paciente', () => dentro);
+        } catch {
+          continue; // la siguiente vuelta lo intenta otra vez
+        }
+        if (!dentro) return;
+        await recordatoriosAlDia(db, id);
+      }
+      if (!dentro) return;
+      setContexto(antes);
+      setPacienteId((actual) => antes.pacientes.find((p) => p.pacienteId === actual)?.pacienteId ?? antes.pacientes[0]?.pacienteId ?? null);
+      setVersion((v) => v + 1);
+      for (const p of r.retirados) {
+        await quitarRecordatorios(p.pacienteId).catch(() => {});
+        avisar(`Ya no acompaña a ${p.nombre}`, 'Sus datos se quitaron de este celular. Si es un error, pídale un código nuevo.');
+      }
+      if (r.retirados.length && !antes.pacientes.length) irSinRegreso('/unirse');
+    };
+
+    const nuevo = crearMotor({
+      ejecutar: async () => {
+        const r = await sincronizar(db, nube, usuarioId, { seguir: () => dentro, avanzar: (a) => dentro && setAvance(a) });
+        if (dentro) {
+          alTerminarEnCurso.current = alTerminar(r);
+          await alTerminarEnCurso.current;
+        }
+        return r;
+      },
+    });
+    const dejarDeEscuchar = escucharCola(nuevo.pronto);
+    const estadoApp = AppState.addEventListener('change', (e) => {
+      if (e === 'active') void nuevo.ahora();
+      else if (e === 'background') nuevo.pausar();
+    });
+    let habiaRed = false;
+    const red = Network.addNetworkStateListener((e) => {
+      const hay = !!(e.isInternetReachable ?? e.isConnected);
+      if (hay && !habiaRed && AppState.currentState !== 'background') void nuevo.ahora();
+      habiaRed = hay;
+    });
+    const cerrar = () => {
+      dentro = false;
+      nuevo.detener();
+      dejarDeEscuchar();
+      estadoApp.remove();
+      red.remove();
+    };
+    cerrarSincronizacion.current = cerrar;
+    void nuevo.ahora();
+    void Promise.resolve().then(() => dentro && setMotor(nuevo));
+    return () => {
+      cerrar();
+      setMotor(null);
+    };
+  }, [db, usuarioId]);
 
   const acceso = contexto?.pacientes.find((p) => p.pacienteId === pacienteId) ?? null;
 
   const valor = useMemo<ValorSesion>(
     () => ({
-      db, error, lista, contexto, acceso, version, authId, correoSesion, confirmarCorreo, activar, salir, refrescar,
+      db, error, lista, contexto, acceso, version, authId, correoSesion, confirmarCorreo, activar, salir, refrescar, avance, sesionVencida,
+      sincronizarAhora: motor?.ahora ?? null,
       elegirPaciente: setPacienteId,
     }),
-    [db, error, lista, contexto, acceso, version, authId, correoSesion, confirmarCorreo, activar, salir, refrescar],
+    [db, error, lista, contexto, acceso, version, authId, correoSesion, confirmarCorreo, activar, salir, refrescar, avance, sesionVencida, motor],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

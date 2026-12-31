@@ -13,6 +13,12 @@ export function fechaHoraISO(d: Date): string {
   return `${fechaISO(d)}T${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
 
+/** Con segundos, como las marcas de tiempo de la base local. */
+export const momentoLocal = (d: Date) => `${fechaHoraISO(d)}:${dos(d.getSeconds())}`;
+
+/** Marca de tiempo local (sin zona) a ISO con zona, como la pide la nube. Si ya trae zona, la respeta. */
+export const aISOConZona = (marca: string) => new Date(marca).toISOString();
+
 /** Convierte 'YYYY-MM-DD' o 'YYYY-MM-DDTHH:MM[:SS]' a Date en hora local. */
 export function aFecha(iso: string): Date {
   const [fecha, hora = '00:00'] = iso.split('T');

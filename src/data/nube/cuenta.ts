@@ -28,7 +28,11 @@ const vigente = (f: Fila) => f.eliminado_en == null;
 export async function buscarCuenta(c: SupabaseClient, authId: string): Promise<CuentaNube | null> {
   try {
     const usuario = datosOError(await c.from('usuario').select('id, nombre, correo').eq('id', authId).maybeSingle()) as CuentaNube['usuario'] | null;
-    if (!usuario) return null;
+    if (!usuario) {
+      // Una cuenta bloqueada responde vacío, igual que una a medio registrar.
+      if (datosOError(await c.rpc('cuenta_bloqueada')) === true) throw new ErrorNube('cuenta_bloqueada');
+      return null;
+    }
     const propios = (datosOError(await c.from('paciente').select('id, nombre_preferido, eliminado_en').eq('usuario_id', authId)) ?? []) as Fila[];
     const propio = propios.find(vigente);
     const vinculos = ((datosOError(
@@ -144,15 +148,6 @@ export async function crearInvitacionNube(
     const fila = (datosOError(await c.rpc('crear_invitacion', { paciente_id: pacienteId, permiso })) as { codigo: string; expira_en: string }[])[0];
     if (!fila) throw new ErrorNube('desconocido');
     return { codigo: `${fila.codigo.slice(0, 3)} ${fila.codigo.slice(3)}`, expira: fila.expira_en };
-  } catch (e) {
-    throw e instanceof ErrorNube ? e : new ErrorNube(clasificarError(e));
-  }
-}
-
-/** La paciente retira a un acompañante: también en la nube, para que deje de ver sus datos en su celular. */
-export async function retirarVinculoNube(c: SupabaseClient, vinculoId: string) {
-  try {
-    datosOError(await c.from('vinculo_acompanante').update({ estado_vinculo: 'retirado' }).eq('id', vinculoId));
   } catch (e) {
     throw e instanceof ErrorNube ? e : new ErrorNube(clasificarError(e));
   }

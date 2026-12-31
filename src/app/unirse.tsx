@@ -58,7 +58,7 @@ export default function Unirse() {
             {`${unido} decide qué puede ver y registrar usted, y puede cambiarlo cuando quiera.`}
           </Cuerpo>
         </View>
-        <Boton texto="Ir a Hoy" onPress={() => irSinRegreso('/hoy')} />
+        <Boton texto="Continuar" onPress={() => irSinRegreso('/registro/bajando')} />
       </Pantalla>
     );
   }

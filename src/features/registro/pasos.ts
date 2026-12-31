@@ -2,7 +2,7 @@
 
 /** A dónde va la persona cuando ya se sabe si su cuenta existe en la nube. */
 export function siguientePaso(e: { hayCuenta: boolean; pacientes: number; rol: 'paciente' | 'acompanante' | null }) {
-  if (e.hayCuenta) return e.pacientes > 0 ? '/hoy' : '/unirse';
+  if (e.hayCuenta) return e.pacientes > 0 ? '/registro/bajando' : '/unirse';
   return e.rol ? '/consentimiento' : '/registro/rol';
 }
 

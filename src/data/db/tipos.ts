@@ -11,7 +11,8 @@ export interface Db {
   correr(sql: string, parametros?: Valor[]): Promise<void>;
   todos<T>(sql: string, parametros?: Valor[]): Promise<T[]>;
   primero<T>(sql: string, parametros?: Valor[]): Promise<T | null>;
+  /** Toda escritura va aquí dentro, nunca una dentro de otra (ver serializar.ts). */
   transaccion(tarea: () => Promise<void>): Promise<void>;
-  /** Borra la base local por completo (pruebas; el vaciado al bloquear una cuenta es del spec 005c). */
+  /** Borra la base local por completo (pruebas). Al salir o bloquear la cuenta se usa vaciarDatos. */
   destruir(): Promise<void>;
 }

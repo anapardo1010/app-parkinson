@@ -51,11 +51,11 @@ export default function Continuar() {
   return (
     <Pantalla sinPestanas>
       <View style={{ flex: 1, justifyContent: 'center', gap: espacio.l }}>
-        <Titulo>Buscando su cuenta</Titulo>
+        <Titulo>{error ? 'No pudimos entrar' : 'Buscando su cuenta'}</Titulo>
         {error ? (
           <>
             <MensajeError {...MENSAJES[error]} />
-            <Boton texto="Intentar de nuevo" onPress={intentar} />
+            {error !== 'cuenta_bloqueada' && <Boton texto="Intentar de nuevo" onPress={intentar} />}
             <Boton texto="Cerrar sesión" variante="texto" onPress={async () => { await salir(); irSinRegreso('/bienvenida'); }} />
           </>
         ) : (

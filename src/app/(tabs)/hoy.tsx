@@ -5,6 +5,7 @@ import { InsigniaQuien } from '@/components/Encabezado';
 import { Icono } from '@/components/Icono';
 import { BarraProgreso } from '@/components/graficas';
 import { SeccionOff, TarjetaAvisoRecibido } from '@/components/off';
+import { AvisoSinEnviar } from '@/components/sincronizacion';
 import { Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
 import {
   aplicacionDelDia,
@@ -22,9 +23,11 @@ import {
   PrimerosPasos,
   registrarEstado,
   registrarToma,
+  resumenCola,
   resumenOff,
 } from '@/data/repositorio';
 import { fueTomada } from '@/features/adherencia/calculo';
+import { avisoEnHoy } from '@/features/sincronizacion/texto';
 import { ANTICIPACION_MIN } from '@/features/off/patron';
 import { programarAvisoOff } from '@/notifications/recordatorios';
 import { aFecha, fechaHoraISO, fechaISO, fechaLarga, horaLegible, saludo, sumarDias } from '@/lib/fechas';
@@ -32,7 +35,7 @@ import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
 export default function Hoy() {
-  const { db, contexto, acceso, refrescar } = useSesion();
+  const { db, contexto, acceso, refrescar, sesionVencida } = useSesion();
   const [deshacer, setDeshacer] = useState<{ texto: string; accion: () => Promise<void> } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const ahora = new Date();
@@ -52,7 +55,7 @@ export default function Hoy() {
     const off = await resumenOff(db, usuarioId, pacienteId, fechaISO(sumarDias(ahora, -29)), fechaISO(sumarDias(ahora, 1)));
     const destinos = (await destinatariosAviso(db, usuarioId, pacienteId)).map((d) => d.nombre);
     const avisos = (await avisosPendientes(db, usuarioId)).filter((a) => a.pacienteId === pacienteId);
-    return { dosis, animo, animoHoy, cita: cita[0] ?? null, pasos, estado, off, destinos, avisos };
+    return { dosis, animo, animoHoy, cita: cita[0] ?? null, pasos, estado, off, destinos, avisos, sinEnviar: avisoEnHoy(await resumenCola(db), new Date(), sesionVencida) };
   }, [fuente]);
 
   useEffect(() => {
@@ -139,6 +142,8 @@ export default function Hoy() {
           <Etiqueta style={{ marginTop: 8 }}>{fechaLarga(ahora)}</Etiqueta>
           <Titulo>{`${saludo(ahora)}, ${nombre}`}</Titulo>
         </View>
+
+        {datos?.sinEnviar && <AvisoSinEnviar texto={datos.sinEnviar} />}
 
         {datos?.avisos.map((a) => (
           <TarjetaAvisoRecibido

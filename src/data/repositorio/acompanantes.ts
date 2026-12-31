@@ -2,8 +2,8 @@ import { Permiso } from '@/features/permisos/permisos';
 import { huella, nuevoId } from '@/lib/id';
 import type { Db } from '../db/tipos';
 import { insertar } from '../semilla';
+import { cambiarFila } from './cola';
 import { bitacora, exigir } from './permisos';
-import { AHORA_SQL } from './utilidades';
 
 /* ============ Acompañantes ============ */
 
@@ -28,28 +28,34 @@ export async function crearInvitacion(db: Db, usuarioId: string, pacienteId: str
   await exigir(db, usuarioId, pacienteId, 'administrar');
   const codigo = Array.from({ length: 6 }, () => ALFABETO[Math.floor(Math.random() * ALFABETO.length)]).join('');
   const expira = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
-  await insertar(db, 'invitacion', {
-    id: nuevoId(), paciente_id: pacienteId, codigo_hash: await huella(codigo), permiso_codigo: permiso, expira_en: expira,
-  });
+  const codigo_hash = await huella(codigo);
+  await db.transaccion(() => insertar(db, 'invitacion', {
+    id: nuevoId(), paciente_id: pacienteId, codigo_hash, permiso_codigo: permiso, expira_en: expira,
+  }));
   return { codigo: `${codigo.slice(0, 3)} ${codigo.slice(3)}`, expira };
+}
+
+/** El permiso se revisó para este paciente: el vínculo tiene que ser suyo. */
+async function exigirVinculo(db: Db, pacienteId: string, vinculoId: string) {
+  const v = await db.primero('SELECT id FROM vinculo_acompanante WHERE id = ? AND paciente_id = ?', [vinculoId, pacienteId]);
+  if (!v) throw new Error('Acompañante no encontrado');
 }
 
 export async function retirarAcompanante(db: Db, usuarioId: string, pacienteId: string, vinculoId: string) {
   await exigir(db, usuarioId, pacienteId, 'administrar');
-  await db.correr(
-    `UPDATE vinculo_acompanante SET estado_vinculo = 'retirado', revocado_en = ${AHORA_SQL}, actualizado_en = ${AHORA_SQL}
-      WHERE id = ? AND paciente_id = ?`,
-    [vinculoId, pacienteId],
-  );
-  await bitacora(db, usuarioId, pacienteId, 'retirar', 'vinculo_acompanante', vinculoId);
+  await exigirVinculo(db, pacienteId, vinculoId);
+  await db.transaccion(async () => {
+    await cambiarFila(db, usuarioId, 'vinculo_acompanante', vinculoId, { estado_vinculo: 'retirado', revocado_en: new Date() });
+    await bitacora(db, usuarioId, pacienteId, 'retirar', 'vinculo_acompanante', vinculoId);
+  });
 }
 
 /** Solo el paciente elige qué acompañantes reciben aviso cuando registra un off. */
 export async function cambiarAvisoOff(db: Db, usuarioId: string, pacienteId: string, vinculoId: string, avisar: boolean) {
   await exigir(db, usuarioId, pacienteId, 'administrar');
-  await db.correr(
-    `UPDATE vinculo_acompanante SET avisar_off = ?, actualizado_en = ${AHORA_SQL} WHERE id = ? AND paciente_id = ?`,
-    [avisar ? 1 : 0, vinculoId, pacienteId],
-  );
-  await bitacora(db, usuarioId, pacienteId, avisar ? 'activar_aviso_off' : 'quitar_aviso_off', 'vinculo_acompanante', vinculoId);
+  await exigirVinculo(db, pacienteId, vinculoId);
+  await db.transaccion(async () => {
+    await cambiarFila(db, usuarioId, 'vinculo_acompanante', vinculoId, { avisar_off: avisar });
+    await bitacora(db, usuarioId, pacienteId, avisar ? 'activar_aviso_off' : 'quitar_aviso_off', 'vinculo_acompanante', vinculoId);
+  });
 }

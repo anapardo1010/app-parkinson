@@ -1,4 +1,5 @@
 import initSqlJs from 'sql.js';
+import { serializar } from '@/data/db/serializar';
 import type { Db, Valor } from '@/data/db/tipos';
 
 /** Base de datos en memoria para pruebas (SQLite en Node con sql.js). */
@@ -34,5 +35,5 @@ export async function crearDbPrueba(): Promise<Db> {
     },
     destruir: async () => db.close(),
   };
-  return conexion;
+  return serializar(conexion);
 }
