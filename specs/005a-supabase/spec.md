@@ -25,6 +25,8 @@ Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app tod
      persona como `text` ISO sin zona (igual que `src/lib/fechas.ts`); marcas del sistema como `timestamptz`;
    - columnas comunes (`creado_en`, `actualizado_en`, `eliminado_en`) con disparador que actualiza `actualizado_en`;
    - `usuario.id` = `auth.users.id`.
+   - `dosis_programada`: restricción única en (`horario_toma_id`, `fecha_hora_programada`). El celular genera su id
+     con UUID v5 a partir de esa pareja (ver 005c), para que dos celulares no dupliquen la misma dosis.
 3. **Funciones de acceso** `puede_ver(paciente_id uuid)` y `puede_registrar(paciente_id uuid)` (`security definer`,
    `stable`), con la misma lógica que `permisos.ts`: el propio paciente, o un acompañante con vínculo **activo** y
    el permiso adecuado. Una solicitud de cancelación en bloqueo (spec 013) niega el acceso a acompañantes.
