@@ -1,6 +1,7 @@
 import { aISOConZona, momentoLocal } from '@/lib/fechas';
 import { idDosis } from '@/lib/id';
 import type { Db, Valor } from '../db/tipos';
+import { exigir } from './permisos';
 
 /* ============ Cola de envío (spec 005c) ============ */
 
@@ -126,17 +127,66 @@ const NO_SE_CUENTAN = "('dosis_programada', 'horario_toma', 'respuesta', 'aviso_
 export async function resumenCola(db: Db): Promise<ResumenCola> {
   const contar = (filtro: string) => db.primero<{ n: number; masAntiguo: string | null }>(
     `SELECT COUNT(DISTINCT tabla || registro_id) AS n, MIN(creado_en) AS masAntiguo FROM cola_envio
-      WHERE enviado_en IS NULL AND tabla NOT IN ${NO_SE_CUENTAN} AND ${filtro}`,
+      WHERE enviado_en IS NULL AND descartado_en IS NULL AND tabla NOT IN ${NO_SE_CUENTAN} AND ${filtro}`,
   );
   const pendientes = await contar('fallido_en IS NULL');
   const fallidos = await contar('fallido_en IS NOT NULL');
   // Si solo se rechazó una parte (una hora, una respuesta), cuenta como un registro: no todo está guardado.
-  const partes = await db.primero('SELECT id FROM cola_envio WHERE fallido_en IS NOT NULL AND enviado_en IS NULL LIMIT 1');
+  const partes = await db.primero('SELECT id FROM cola_envio WHERE fallido_en IS NOT NULL AND enviado_en IS NULL AND descartado_en IS NULL LIMIT 1');
   const ultima = await db.primero<{ completa_en: string | null }>("SELECT completa_en FROM estado_sincronizacion WHERE tabla = '*'");
   return { pendientes: pendientes?.n ?? 0, fallidos: fallidos?.n || (partes ? 1 : 0), masAntiguo: pendientes?.masAntiguo ?? null, ultima: ultima?.completa_en ?? null };
 }
 
 /** Vuelve a poner en la cola lo que la nube no aceptó, por si ya tiene permiso. */
 export async function reintentarFallidos(db: Db) {
-  await db.transaccion(() => db.correr('UPDATE cola_envio SET fallido_en = NULL, intentos = 0 WHERE fallido_en IS NOT NULL'));
+  await db.transaccion(() => db.correr('UPDATE cola_envio SET fallido_en = NULL, intentos = 0 WHERE fallido_en IS NOT NULL AND descartado_en IS NULL'));
+}
+
+/** Lo que solo tiene sentido junto con su registro: si se quita el registro, se quita con él. */
+const DEPENDEN: Record<string, [tabla: string, columna: string][]> = {
+  prescripcion: [['horario_toma', 'prescripcion_id']],
+  horario_toma: [['dosis_programada', 'horario_toma_id']],
+  dosis_programada: [['registro_toma', 'dosis_programada_id']],
+  registro_estado: [['aviso_acompanante', 'registro_estado_id']],
+  aplicacion: [['respuesta', 'aplicacion_id']],
+};
+
+/**
+ * Quita de este celular lo que la nube no aceptó de esta cuenta (la pantalla confirma antes). Es un descarte, no un
+ * borrado: el registro queda con `eliminado_en` y su renglón con `descartado_en`; no se muestra ni se reintenta.
+ * Devuelve los pacientes cuyos horarios cambiaron, para poner al día sus recordatorios.
+ */
+export async function quitarRechazados(db: Db, usuarioId: string): Promise<{ horariosDe: string[] }> {
+  const horariosDe = new Set<string>();
+  await db.transaccion(async () => {
+    const rechazados = await db.todos<{ id: number; tabla: string; registro_id: string; operacion: string; paciente_id: string | null }>(
+      `SELECT id, tabla, registro_id, operacion, paciente_id FROM cola_envio
+        WHERE usuario_id = ? AND fallido_en IS NOT NULL AND enviado_en IS NULL AND descartado_en IS NULL ORDER BY id`,
+      [usuarioId],
+    );
+    for (const p of new Set(rechazados.map((r) => r.paciente_id))) if (p) await exigir(db, usuarioId, p, 'ver');
+    const ahora = new Date();
+
+    const quitar = async (tabla: string, id: string) => {
+      await db.correr(`UPDATE ${tabla} SET eliminado_en = COALESCE(eliminado_en, ?), actualizado_en = ? WHERE id = ?`, [momentoLocal(ahora), momentoLocal(ahora), id]);
+      // También lo que aún esperaba turno: sin su registro, la nube lo rechazaría.
+      await db.correr(
+        `UPDATE cola_envio SET descartado_en = ?, fallido_en = COALESCE(fallido_en, ?)
+          WHERE tabla = ? AND registro_id = ? AND enviado_en IS NULL AND descartado_en IS NULL`,
+        [ahora.toISOString(), ahora.toISOString(), tabla, id],
+      );
+      for (const [hija, columna] of DEPENDEN[tabla] ?? []) {
+        for (const h of await db.todos<{ id: string }>(`SELECT id FROM ${hija} WHERE ${columna} = ?`, [id])) await quitar(hija, h.id);
+      }
+    };
+
+    for (const r of rechazados) {
+      // Un cambio rechazado: el registro sí está en la nube y la bajada ya devolvió su valor. Una dosis la genera la
+      // app a partir de su horario: nadie la registró y sigue haciendo falta en pantalla. Solo se descarta el envío.
+      if (r.operacion === 'insertar' && r.tabla !== 'dosis_programada') await quitar(r.tabla, r.registro_id);
+      else await db.correr('UPDATE cola_envio SET descartado_en = ? WHERE id = ? AND descartado_en IS NULL', [ahora.toISOString(), r.id]);
+      if (r.operacion === 'insertar' && r.paciente_id && ['prescripcion', 'horario_toma'].includes(r.tabla)) horariosDe.add(r.paciente_id);
+    }
+  });
+  return { horariosDe: [...horariosDe] };
 }

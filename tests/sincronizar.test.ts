@@ -3,7 +3,7 @@ import { recordatoriosAlDia, sincronizar } from '@/data/nube/sincronizar';
 import type { NubeDatos } from '@/data/nube/datos';
 import {
   acompanantesDe, agregarPrescripcion, contextoDeUsuario, deshacerRegistro, dosisEnRango, entrarConCuenta, prepararBase, registrarEstado, registrarToma,
-  reintentarFallidos, resumenCola, retirarAcompanante, vaciarDatos,
+  quitarRechazados, reintentarFallidos, resumenCola, retirarAcompanante, vaciarDatos,
 } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
 import { fechaISO, sumarDias } from '@/lib/fechas';
@@ -112,6 +112,55 @@ describe('sincronizar (spec 005c)', () => {
     await sincronizar(luis, nubeLuis, LUIS);
     expect(await resumenCola(luis)).toMatchObject({ pendientes: 0, fallidos: 0 });
     expect(s.tablas.registro_toma).toHaveLength(1);
+  });
+
+  it('quitar un registro rechazado lo descarta sin borrarlo: no se ve, no se cuenta ni se reintenta', async () => {
+    await agregarPrescripcion(ana, ANA, PACIENTE, receta);
+    await sincronizar(ana, nubeAna, ANA);
+    await sincronizar(luis, nubeLuis, LUIS);
+    const [dosis] = await dosisDe(luis, LUIS);
+    s.cambiar('vinculo_acompanante', VINCULO, { permiso_codigo: 'solo_ver' });
+    const toma = (await registrarToma(luis, LUIS, dosis.id, 'tomada')) as string;
+    await sincronizar(luis, nubeLuis, LUIS);
+    expect(await resumenCola(luis)).toMatchObject({ fallidos: 1 });
+    expect(await quitarRechazados(luis, LUIS)).toEqual({ horariosDe: [] });
+    expect(await resumenCola(luis)).toMatchObject({ pendientes: 0, fallidos: 0 });
+    expect((await dosisDe(luis, LUIS))[0]).toMatchObject({ id: dosis.id, estado: null });
+    // Sigue en el celular, marcado.
+    expect((await luis.primero<{ eliminado_en: string }>('SELECT eliminado_en FROM registro_toma WHERE id = ?', [toma]))!.eliminado_en).not.toBeNull();
+    expect((await luis.primero<{ descartado_en: string }>('SELECT descartado_en FROM cola_envio WHERE registro_id = ?', [toma]))!.descartado_en).toMatch(/Z$/);
+    // Aunque recupere el permiso, no se envía.
+    s.cambiar('vinculo_acompanante', VINCULO, { permiso_codigo: 'ver_registrar' });
+    await reintentarFallidos(luis);
+    await sincronizar(luis, nubeLuis, LUIS);
+    expect(s.tablas.registro_toma ?? []).toHaveLength(0);
+    expect((await dosisDe(luis, LUIS))[0].estado).toBeNull();
+  });
+
+  it('quitar un medicamento rechazado quita también sus horarios y dosis, y pide reprogramar', async () => {
+    await sincronizar(luis, nubeLuis, LUIS);
+    await agregarPrescripcion(luis, LUIS, PACIENTE, receta);
+    s.cambiar('vinculo_acompanante', VINCULO, { permiso_codigo: 'solo_ver' });
+    await sincronizar(luis, nubeLuis, LUIS);
+    expect(await dosisDe(luis, LUIS)).not.toHaveLength(0);
+    expect(await quitarRechazados(luis, LUIS)).toEqual({ horariosDe: [PACIENTE] });
+    expect(await dosisDe(luis, LUIS)).toHaveLength(0);
+    expect(await resumenCola(luis)).toMatchObject({ pendientes: 0, fallidos: 0 });
+    expect(await n(luis, 'prescripcion')).toBe(1);
+  });
+
+  it('quitar un cambio rechazado conserva el registro que sí está en la nube', async () => {
+    await agregarPrescripcion(ana, ANA, PACIENTE, receta);
+    const [dosis] = await dosisDe(ana, ANA);
+    await registrarToma(ana, ANA, dosis.id, 'tomada');
+    await sincronizar(ana, nubeAna, ANA);
+    await sincronizar(luis, nubeLuis, LUIS);
+    await deshacerRegistro(luis, LUIS, dosis.id);
+    s.cambiar('vinculo_acompanante', VINCULO, { permiso_codigo: 'solo_ver' });
+    await sincronizar(luis, nubeLuis, LUIS);
+    await quitarRechazados(luis, LUIS);
+    expect(await resumenCola(luis)).toMatchObject({ fallidos: 0 });
+    expect((await dosisDe(luis, LUIS))[0].estado).toBe('tomada');
   });
 
   it('un cambio que la nube no aceptó (0 filas) queda como fallido y vuelve el valor de la nube', async () => {

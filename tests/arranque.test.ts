@@ -23,7 +23,7 @@ describe('arranque de la base local (spec 005b)', () => {
     expect(await contar(db, 'usuario')).toBe(0);
     expect(await contar(db, 'paciente')).toBe(0);
     expect(await contar(db, 'registro_toma')).toBe(0);
-    expect(await version(db)).toBe(7);
+    expect(await version(db)).toBe(8);
     expect(await db.primero('SELECT id FROM documento_legal WHERE id = ?', ['doc-aviso-v1'])).not.toBeNull();
     expect(await contar(db, 'medicamento')).toBeGreaterThan(0);
     expect(await contar(db, 'instrumento')).toBeGreaterThan(0);
@@ -36,7 +36,7 @@ describe('arranque de la base local (spec 005b)', () => {
     const antes = await contar(db, 'medicamento');
     await prepararBase(db);
     expect(await contar(db, 'medicamento')).toBe(antes);
-    expect(await version(db)).toBe(7);
+    expect(await version(db)).toBe(8);
   });
 
   it('una base de la versión 5 no recibe personas nuevas', async () => {
@@ -46,7 +46,7 @@ describe('arranque de la base local (spec 005b)', () => {
     await db.ejecutar('PRAGMA user_version = 5');
     await prepararBase(db);
     expect(await contar(db, 'usuario')).toBe(0);
-    expect(await version(db)).toBe(7);
+    expect(await version(db)).toBe(8);
   });
 
   it('una base de la versión 6 anota en la cola lo que ya se había registrado, con el id nuevo de la dosis (spec 005c)', async () => {
@@ -73,5 +73,15 @@ describe('arranque de la base local (spec 005b)', () => {
     expect(JSON.parse(cola[3].carga).dosis_programada_id).toBe(id);
     await prepararBase(db);
     expect(await contar(db, 'cola_envio')).toBe(4);
+  });
+
+  it('de la versión 7 a la 8 conserva la cola y agrega el descarte', async () => {
+    const db = await crearDbPrueba();
+    await prepararBase(db);
+    await db.ejecutar('ALTER TABLE cola_envio DROP COLUMN descartado_en; PRAGMA user_version = 7');
+    await db.correr("INSERT INTO cola_envio (usuario_id, tabla, registro_id, operacion, carga, creado_en) VALUES ('u', 'cita', 'c', 'insertar', '{}', 'x')");
+    await prepararBase(db);
+    expect(await version(db)).toBe(8);
+    expect(await db.todos('SELECT registro_id, descartado_en FROM cola_envio')).toEqual([{ registro_id: 'c', descartado_en: null }]);
   });
 });

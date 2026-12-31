@@ -178,7 +178,7 @@ describe('migración de una base que ya existía (versión 2)', () => {
     const usuarios = (await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM usuario'))!.n;
     await prepararBase(db);
     const version = await db.primero<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(7);
+    expect(version?.user_version).toBe(8);
     expect((await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM registro_toma'))!.n).toBe(tomas);
     expect((await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM usuario'))!.n).toBe(usuarios);
     expect(await resumenOff(db, 'usr-maria', 'pac-maria', fechaISO(sumarDias(new Date(), -29)), fechaISO(sumarDias(new Date(), 1)))).toBeTruthy();

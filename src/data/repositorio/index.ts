@@ -9,7 +9,7 @@ export * from './acompanantes';
 export * from './arranque';
 export * from './consentimientos';
 export * from './cuenta';
-export { reintentarFallidos, resumenCola } from './cola';
+export { quitarRechazados, reintentarFallidos, resumenCola } from './cola';
 export type { ResumenCola } from './cola';
 export * from './contenido';
 export * from './cuestionarios';

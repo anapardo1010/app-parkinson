@@ -69,6 +69,8 @@ registrando a la vez producen dos filas, no una pelea por la misma fila.
 - [x] Registrar sin conexión → se ve al instante; al volver la conexión se sube en orden.
 - [x] Subir dos veces el mismo renglón no duplica.
 - [x] Un rechazo por permiso marca el renglón como fallido y el resto de la cola sigue.
+- [x] "Quitar de este celular" descarta lo rechazado, con confirmación: marca `eliminado_en` en el registro y `descartado_en`
+      en la cola. No se borra, no se muestra y no se reintenta.
 - [x] La bajada trae lo que registró el acompañante y no pisa un cambio local pendiente.
 - [x] Dos "celulares" generan las dosis del mismo día con el mismo id (UUID v5).
 - [x] Cerrar sesión vacía los datos de salud locales; con pendientes, avisa antes.

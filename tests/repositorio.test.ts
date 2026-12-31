@@ -10,7 +10,7 @@ const PUBLICO_REPOSITORIO = [
   'estadoConsentimiento', 'guardarAplicacion', 'instrumentoActivo', 'marcarAvisoVisto', 'motivosOmision',
   'obtenerDosis', 'opcionesDe', 'prepararBase', 'primerosPasos', 'registrarConsentimiento', 'registrarEstado',
   'registrarToma', 'resumenOff', 'retirarAcompanante', 'serieAnimo', 'tratamientoActual', 'ultimaAplicacion',
-  'guardarCuentaLocal', 'entrarConCuenta', 'vaciarDatos', 'vaciarPaciente', 'prepararDosis', 'resumenCola', 'reintentarFallidos',
+  'guardarCuentaLocal', 'entrarConCuenta', 'vaciarDatos', 'vaciarPaciente', 'prepararDosis', 'resumenCola', 'reintentarFallidos', 'quitarRechazados',
 ];
 
 const PUBLICO_SEMILLA = [

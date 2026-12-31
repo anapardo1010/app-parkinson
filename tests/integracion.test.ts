@@ -4,7 +4,7 @@ import { FilaNube, Marca, nubeSupabase } from '@/data/nube/datos';
 import { sincronizar } from '@/data/nube/sincronizar';
 import {
   acompanantesDe, agregarCita, agregarPrescripcion, avisosPendientes, cambiarAvisoOff, contextoDeUsuario, deshacerRegistro, dosisEnRango,
-  entrarConCuenta, estadoActual, guardarAplicacion, instrumentoActivo, marcarAvisoVisto, prepararBase, registrarEstado, registrarToma, resumenCola, retirarAcompanante,
+  entrarConCuenta, estadoActual, guardarAplicacion, instrumentoActivo, marcarAvisoVisto, prepararBase, quitarRechazados, registrarEstado, registrarToma, resumenCola, retirarAcompanante,
   ultimaAplicacion,
 } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
@@ -64,7 +64,7 @@ const rango = [fechaISO(new Date()), fechaISO(sumarDias(new Date(), 3))] as cons
   }
   const bien = async (p: { db: Db; nube: ReturnType<typeof nubeSupabase>; id: string }) => {
     const r = await sincronizar(p.db, p.nube, p.id);
-    expect(await p.db.todos('SELECT tabla, operacion, ultimo_error FROM cola_envio WHERE enviado_en IS NULL')).toEqual([]);
+    expect(await p.db.todos('SELECT tabla, operacion, ultimo_error FROM cola_envio WHERE enviado_en IS NULL AND descartado_en IS NULL')).toEqual([]);
     expect(r.estado).toBe('ok');
     return r;
   };
@@ -146,6 +146,10 @@ const rango = [fechaISO(new Date()), fechaISO(sumarDias(new Date(), 3))] as cons
     await registrarToma(luis.db, luis.id, d1.id, 'tarde');
     expect((await sincronizar(luis.db, luis.nube, luis.id)).estado).toBe('ok');
     expect(await resumenCola(luis.db)).toMatchObject({ pendientes: 0, fallidos: 1 });
+    await quitarRechazados(luis.db, luis.id);
+    await bien(luis);
+    expect(await resumenCola(luis.db)).toMatchObject({ pendientes: 0, fallidos: 0 });
+    expect(await ver(luis)).toEqual(await ver(ana));
     await retirarAcompanante(ana.db, ana.id, pac, vinculo.id);
     await bien(ana);
     expect((await sincronizar(luis.db, luis.nube, luis.id)).retirados).toEqual([{ pacienteId: pac, nombre: 'Ana' }]);

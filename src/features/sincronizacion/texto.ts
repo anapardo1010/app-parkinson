@@ -41,6 +41,10 @@ export function avisoEnHoy(r: ResumenCola, ahora: Date, sesionVencida = false): 
   return `Hay ${registros(r.pendientes)} sin enviar desde ayer o antes. Conecte su celular a internet para guardarlos.`;
 }
 
+export const preguntaAlQuitar = (n: number) => (n === 1
+  ? 'Este registro no se pudo guardar en la nube. ¿Quitarlo de este celular?'
+  : `Estos ${n} registros no se pudieron guardar en la nube. ¿Quitarlos de este celular?`);
+
 export function avisoAlSalir(r: ResumenCola): string | null {
   const n = r.pendientes + r.fallidos;
   if (!n) return null;

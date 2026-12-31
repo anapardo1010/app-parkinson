@@ -3,14 +3,14 @@ import { Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icono } from '@/components/Icono';
 import { FilaSincronizacion } from '@/components/sincronizacion';
-import { Pantalla, Secundario, Titulo } from '@/components/ui';
-import { estadoConsentimiento, reintentarFallidos, registrarConsentimiento, resumenCola, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
+import { Boton, Pantalla, Secundario, Titulo } from '@/components/ui';
+import { estadoConsentimiento, quitarRechazados, reintentarFallidos, registrarConsentimiento, resumenCola, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
 import { avisar, confirmar } from '@/lib/avisar';
-import { notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
+import { actualizarRecordatorios, notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
 import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
 import { useRegistro } from '@/features/registro/borrador';
 import { irSinRegreso } from '@/features/registro/navegar';
-import { avisoAlSalir, estadoEnPerfil } from '@/features/sincronizacion/texto';
+import { avisoAlSalir, estadoEnPerfil, preguntaAlQuitar } from '@/features/sincronizacion/texto';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -76,6 +76,23 @@ export default function Perfil() {
     }
   };
 
+  const quitar = (cuantos: number) =>
+    confirmar('Quitar de este celular', preguntaAlQuitar(cuantos), 'Quitar', async () => {
+      if (!db) return;
+      try {
+        const { horariosDe } = await quitarRechazados(db, contexto.usuarioId);
+        for (const id of horariosDe) {
+          const horas = (await tratamientoActual(db, contexto.usuarioId, id)).flatMap((t) => t.horas);
+          const suyo = contexto.pacientes.some((p) => p.pacienteId === id && p.rol === 'paciente');
+          await actualizarRecordatorios(id, horas, suyo, () => true).catch(() => {});
+        }
+      } catch {
+        avisar('No se pudo quitar', 'Intente de nuevo en un momento.');
+      } finally {
+        refrescar();
+      }
+    });
+
   const cerrarSesion = async () => {
     if (!db || saliendo) return;
     setSaliendo(true);
@@ -110,6 +127,11 @@ export default function Perfil() {
 
       <View style={{ borderTopWidth: 1, borderColor: colores.borde }}>
         {datos && <FilaSincronizacion estado={estadoEnPerfil(datos.cola, sesionVencida, new Date())} ocupado={enviando} onPress={enviarAhora} />}
+        {!!datos?.cola.fallidos && !enviando && (
+          <View style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: colores.borde }}>
+            <Boton texto="Quitar de este celular" variante="contorno" onPress={() => quitar(datos.cola.fallidos)} />
+          </View>
+        )}
         <Fila titulo="Acompañantes" detalle={esPaciente ? 'Quién le ayuda con su seguimiento' : `Quién acompaña a ${acceso.nombre}`} onPress={() => router.push('/acompanantes')} />
         <Fila
           titulo="Conocerle mejor"

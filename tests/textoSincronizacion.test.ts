@@ -1,4 +1,4 @@
-import { avisoAlSalir, avisoEnHoy, estadoEnPerfil, hace } from '@/features/sincronizacion/texto';
+import { preguntaAlQuitar, avisoAlSalir, avisoEnHoy, estadoEnPerfil, hace } from '@/features/sincronizacion/texto';
 
 const AHORA = new Date('2027-01-04T12:00:00Z');
 const hoy = { pendientes: 0, fallidos: 0, masAntiguo: null, ultima: '2027-01-04T11:58:00.000Z' };
@@ -23,6 +23,10 @@ describe('lo que se le dice a la persona sobre sus registros (spec 005c)', () =>
   });
   it('Perfil: si la sesión venció, pide volver a entrar y dice que no se pierde nada', () => {
     expect(estadoEnPerfil({ ...hoy, pendientes: 3 }, true, AHORA)).toMatchObject({ icono: 'equis', titulo: 'Vuelva a entrar con su correo' });
+  });
+  it('antes de quitar un registro rechazado, pregunta', () => {
+    expect(preguntaAlQuitar(1)).toBe('Este registro no se pudo guardar en la nube. ¿Quitarlo de este celular?');
+    expect(preguntaAlQuitar(3)).toBe('Estos 3 registros no se pudieron guardar en la nube. ¿Quitarlos de este celular?');
   });
   it('Hoy: solo avisa con pendientes de más de 24 horas', () => {
     expect(avisoEnHoy(hoy, AHORA)).toBeNull();

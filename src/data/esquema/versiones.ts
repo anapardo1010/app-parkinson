@@ -65,3 +65,8 @@ CREATE TABLE IF NOT EXISTS estado_sincronizacion (
   PRIMARY KEY (tabla, paciente_id)
 );
 `;
+
+/** Versión 8 (spec 005c): la persona quitó de su celular un registro que la nube no aceptó. Se marca, no se borra. */
+export const ESQUEMA_V8 = `
+ALTER TABLE cola_envio ADD COLUMN descartado_en TEXT;
+`;
