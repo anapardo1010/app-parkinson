@@ -1,6 +1,6 @@
 # Spec 011 — Preparación para trabajar con varios agentes
 
-Estado: **pendiente** · Ola 0 · Depende de: nada · Bloquea: todos los demás
+Estado: **implementado** (falta confirmar GitHub Actions en el PR) · Ola 0 · Depende de: nada · Bloquea: todos los demás
 
 Parte de `docs/mvp-1.0.md`. Cambio de estructura sin cambiar lo que hace la app.
 
@@ -26,6 +26,7 @@ archivos. Si dos sesiones los editan a la vez, chocan. Además no hay revisión 
    o desactivar reglas con justificación en el archivo de configuración.
 5. **GitHub Actions** (`.github/workflows/revision.yml`): en cada PR y en cada push a `main`, con Node 20:
    `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`.
+   *Se usa Node 22: Expo 58 y React Native 0.88 piden Node 22.13 o más nuevo (decisión de la persona, 30 dic 2026).*
 6. **`docs/agentes.md`** ya existe (lo escribió la sesión central): revisar que los comandos que menciona funcionen.
 7. **Plantilla de PR** (`.github/pull_request_template.md`): spec, qué cambia, cómo se probó, casillas de
    constitución (accesibilidad, privacidad, sin borrar, sin internet, provisional), capturas si cambia una pantalla.
@@ -41,11 +42,11 @@ archivos. Si dos sesiones los editan a la vez, chocan. Además no hay revisión 
 
 ## Criterios de aceptación
 
-- [ ] `npm run typecheck`, `npm run lint` y `npm test` pasan en local.
+- [x] `npm run typecheck`, `npm run lint` y `npm test` pasan en local.
 - [ ] El flujo de GitHub Actions corre y pasa en el PR.
-- [ ] Una prueba nueva compara `ESQUEMA_V1` y `ESQUEMA_V3` con una copia de los textos actuales (no cambiaron).
-- [ ] La app abre en el navegador (`npx expo start --web`): bienvenida, entrar como María, Hoy, off y calma funcionan.
-- [ ] `specs/README.md` marca 011 como implementado.
+- [x] Una prueba nueva compara `ESQUEMA_V1` y `ESQUEMA_V3` con una copia de los textos actuales (no cambiaron).
+- [x] La app abre en el navegador (`npx expo start --web`): bienvenida, entrar como María, Hoy, off y calma funcionan.
+- [x] `specs/README.md` marca 011 como implementado.
 
 ## Fuera de alcance
 

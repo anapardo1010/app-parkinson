@@ -1,7 +1,7 @@
 # Supabase (después de la demo)
 
 Aquí vivirán las migraciones de la base en la nube y las funciones del servidor.
-El esquema parte de `src/data/esquema.ts`, traducido a PostgreSQL, más:
+El esquema parte de `src/data/esquema/`, traducido a PostgreSQL, más:
 
 - Funciones `puede_ver(paciente_id)` y `puede_registrar(paciente_id)`.
 - Reglas Row Level Security en cada tabla de salud.

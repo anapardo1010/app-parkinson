@@ -14,7 +14,7 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 
 | Ola | Spec | Estado | Depende de | Paralelo con |
 | --- | --- | --- | --- | --- |
-| 0 | 011 Preparación para agentes | Spec listo | — | — |
+| 0 | 011 Preparación para agentes | Implementado (CI en el PR) | — | — |
 | 0 | 012 Identidad (Tulipán) | Spec listo | 011 | — |
 | 1 | 005a Supabase: esquema y seguridad | Spec listo | 012 | 013 (investigación) |
 | 1 | 005b Registro con correo y fin de la demo | Por escribir | 005a | 013 (investigación) |
