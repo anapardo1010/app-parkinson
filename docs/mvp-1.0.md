@@ -143,7 +143,8 @@ Supabase). Sin nombre de medicamento ni la palabra Parkinson. Requiere build pro
 
 **Comité de ética: estudio aprobado** (informado el 31 de diciembre de 2026). Faltan, para integrarlo: nombre del
 comité, folio y fecha; el consentimiento aprobado (la app debe mostrar ese texto); título del estudio e investigador
-principal; contacto del comité; qué dice sobre testigos o firma; qué datos aprobó exportar. Con eso, el
+principal; contacto del comité; qué dice sobre testigos o firma; qué datos aprobó exportar. Se pidieron a Araliz el 31 de diciembre de 2026, junto con los textos
+legales en Word para su revisión (13 preguntas). Con eso, el
 consentimiento entra en la fase B del 013 y el 007 se enciende. Mientras tanto, el interruptor sigue oculto (005b).
 
 **007 Exportación seudonimizada** — solo participantes con consentimiento de investigación vigente; código
