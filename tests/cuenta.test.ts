@@ -1,5 +1,6 @@
 import { buscarCuenta, canjearCodigo, crearCuenta, crearInvitacionNube, MENSAJES_CANJE, retirarVinculoNube } from '@/data/nube/cuenta';
 import { ErrorNube } from '@/data/nube/errores';
+import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
 import { contextoDeUsuario, estadoConsentimiento, guardarCuentaLocal, prepararBase } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
 import { crearDbPrueba } from './dbPrueba';
@@ -25,20 +26,34 @@ describe('cuenta en la nube', () => {
     expect(await buscarCuenta(cliente, ANA)).toBeNull();
   });
 
-  it('crear la cuenta de una persona con Parkinson crea usuario, paciente y sus dos consentimientos', async () => {
+  it('crear la cuenta de una persona con Parkinson crea usuario, paciente y el consentimiento del aviso', async () => {
     const { cliente, tablas } = crearNubeSimulada();
     const cuenta = await crearCuenta(cliente, datosAna);
     expect(tablas.usuario).toEqual([{ id: ANA, nombre: 'Ana', correo: 'ana@ejemplo.test' }]);
     expect(tablas.paciente).toHaveLength(1);
     expect(tablas.paciente[0]).toMatchObject({ usuario_id: ANA, nombre_preferido: 'Ana' });
-    expect(tablas.consentimiento.map((c) => [c.tipo_consentimiento_codigo, c.documento_legal_id, c.otorgado, c.registrado_en])).toEqual([
-      ['aviso_privacidad', 'doc-aviso-v1', true, ACEPTADO],
-      ['investigacion', 'doc-investigacion-v1', false, ACEPTADO],
+    expect(tablas.consentimiento.map((c) => [c.tipo_consentimiento_codigo, c.documento_legal_id, c.otorgado, c.registrado_en, c.paciente_id])).toEqual([
+      ['aviso_privacidad', 'doc-aviso-v1', true, ACEPTADO, null],
     ]);
-    expect(tablas.consentimiento[0].paciente_id).toBeNull();
-    expect(tablas.consentimiento[1].paciente_id).toBe(tablas.paciente[0].id);
     expect(cuenta.pacientePropio?.nombre_preferido).toBe('Ana');
-    expect(cuenta.consentimientos).toHaveLength(2);
+    expect(cuenta.consentimientos).toHaveLength(1);
+  });
+
+  it('mientras el consentimiento de investigación está apagado, no se guarda aunque llegue en true (fase B del 013)', async () => {
+    expect(CONSENTIMIENTO_INVESTIGACION_ACTIVO).toBe(false);
+    const { cliente, tablas } = crearNubeSimulada();
+    await crearCuenta(cliente, { ...datosAna, investigacion: true });
+    expect(tablas.consentimiento.map((c) => c.tipo_consentimiento_codigo)).toEqual(['aviso_privacidad']);
+  });
+
+  it('al encenderlo, la persona con Parkinson guarda su decisión de investigación ligada a su paciente', async () => {
+    const { cliente, tablas } = crearNubeSimulada();
+    await crearCuenta(cliente, { ...datosAna, investigacion: true }, { investigacion: true });
+    expect(tablas.consentimiento.map((c) => [c.tipo_consentimiento_codigo, c.documento_legal_id, c.otorgado])).toEqual([
+      ['aviso_privacidad', 'doc-aviso-v1', true],
+      ['investigacion', 'doc-investigacion-v1', true],
+    ]);
+    expect(tablas.consentimiento[1].paciente_id).toBe(tablas.paciente[0].id);
   });
 
   it('un acompañante no crea paciente ni consentimiento de investigación', async () => {
@@ -102,7 +117,7 @@ describe('copia local de la cuenta', () => {
     expect(ctx.nombre).toBe('Ana');
     expect(ctx.pacientes).toEqual([expect.objectContaining({ rol: 'paciente', nombre: 'Ana', puedeAdministrar: true })]);
     expect((await db.todos('SELECT id FROM usuario'))).toHaveLength(1);
-    expect((await db.todos('SELECT id FROM consentimiento'))).toHaveLength(2);
+    expect((await db.todos('SELECT id FROM consentimiento'))).toHaveLength(1);
     expect((await estadoConsentimiento(db, ANA)).aviso).toBe(true);
   });
 

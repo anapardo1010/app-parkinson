@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
 import { nuevoId } from '@/lib/id';
 import { clasificarError, datosOError, ErrorNube } from './errores';
 
@@ -71,9 +72,11 @@ export type DatosRegistro = {
 
 /**
  * Crea la cuenta al terminar el registro: usuario, paciente (si tiene Parkinson) y los consentimientos con su
- * documento y la hora en que tocó "Acepto". Si se repite (se perdió la respuesta), no duplica usuario ni paciente.
+ * documento y la hora en que tocó "Acepto". El de investigación solo con CONSENTIMIENTO_INVESTIGACION_ACTIVO. Si se repite (se perdió la respuesta), no duplica usuario ni paciente.
  */
-export async function crearCuenta(c: SupabaseClient, d: DatosRegistro): Promise<CuentaNube> {
+export async function crearCuenta(
+  c: SupabaseClient, d: DatosRegistro, opciones = { investigacion: CONSENTIMIENTO_INVESTIGACION_ACTIVO },
+): Promise<CuentaNube> {
   try {
     const previa = await buscarCuenta(c, d.authId);
     if (!previa) datosOError(await c.from('usuario').insert({ id: d.authId, nombre: d.nombre, correo: d.correo }));
@@ -88,8 +91,9 @@ export async function crearCuenta(c: SupabaseClient, d: DatosRegistro): Promise<
         documento_legal_id: DOCUMENTO[tipo], otorgado, registrado_en: d.aceptadoEn,
       });
       const filas = [fila('aviso_privacidad', d.aviso, null)];
-      // La participación en investigación la decide solo la persona con Parkinson.
-      if (d.rol === 'paciente') filas.push(fila('investigacion', d.investigacion, pacienteId));
+      // La participación en investigación la decide solo la persona con Parkinson, y solo cuando la app ya muestra
+      // el texto aprobado (src/config/investigacion.ts).
+      if (opciones.investigacion && d.rol === 'paciente') filas.push(fila('investigacion', d.investigacion, pacienteId));
       datosOError(await c.from('consentimiento').insert(filas));
     }
     const cuenta = await buscarCuenta(c, d.authId);

@@ -108,6 +108,10 @@ que canjea un código creado por la paciente, "Ya tengo cuenta" en otro navegado
 incorrecto y sin internet. El código vencido se prueba con el cliente simulado (`tests/nubeAcceso.test.ts`).
 Capturas en `capturas/`.
 
+**Consentimiento de investigación apagado** hasta la fase B del 013 (`src/config/investigacion.ts`): la pantalla de
+consentimiento y Perfil no lo muestran y `crearCuenta` no guarda esa fila. El comité de ética ya aprobó el estudio;
+falta que la app muestre el texto aprobado.
+
 ## Fuera de alcance
 
 Bajar y subir datos (005c), avisos push (015), textos legales definitivos (013).

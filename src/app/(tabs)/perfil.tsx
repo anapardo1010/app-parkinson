@@ -6,6 +6,7 @@ import { Pantalla, Secundario, Titulo } from '@/components/ui';
 import { estadoConsentimiento, registrarConsentimiento, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
 import { avisar, confirmar } from '@/lib/avisar';
 import { notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
+import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
 import { irSinRegreso } from '@/features/registro/navegar';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
@@ -80,6 +81,8 @@ export default function Perfil() {
               {...({ activeThumbColor: colores.blanco } as object)}
           />
         </View>
+        {/* Apagado hasta el texto aprobado de la fase B del 013 (src/config/investigacion.ts). */}
+        {CONSENTIMIENTO_INVESTIGACION_ACTIVO && (
         <View style={{ minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: colores.borde, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 18, color: colores.texto }}>Participar en investigación</Text>
@@ -102,6 +105,7 @@ export default function Perfil() {
             />
           )}
         </View>
+        )}
         <Fila titulo="Acerca de" detalle="Versión, responsable de los datos y privacidad" onPress={() => router.push('/acerca')} />
       </View>
 
