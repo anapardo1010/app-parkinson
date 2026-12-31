@@ -23,6 +23,7 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | 2 | 013 Legal (aviso de privacidad, ARCO) | **Fase A implementada** (falta revisión del abogado) · fase B: spec listo | Fase B: 005c | Fase A: todo · Fase B: 002, 003, 014, 006, 020 |
 | 2 | 002 Ánimo (diario, GDS-15, PAS) | Por escribir | 005c | 013, 014, 006, 020 |
 | 2 | 003 Síntomas (WOQ y cuidadores, ocultos) | Por escribir | 002 | 013, 014, 006, 020 |
+| 2 | 022 Medicamentos y especialidades propios | Por escribir | 005c | 013, 002, 014, 020 |
 | 2 | 014 Directorio de Puebla | Por escribir | 005c | 013, 002, 006, 020 |
 | 2 | 015 Avisos reales al acompañante | Por escribir | 005c | 013, 014, 020 |
 | 2 | 006 Resumen para consulta | Por escribir | 002 | 013, 014, 020 |

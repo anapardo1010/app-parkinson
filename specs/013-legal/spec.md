@@ -57,6 +57,9 @@ domicilio para oír notificaciones, correo para solicitudes ARCO, nombre de la i
    consentimiento de uso con un toque explícito ("Acepto"), con enlace al aviso integral. El consentimiento de
    investigación se ofrece **aparte**, después, con "Sí, quiero participar" y "Ahora no" del mismo tamaño.
    Cada aceptación se guarda en `consentimiento` con versión, fecha y usuario.
+   **Observación de la prueba en Android (31 dic 2026):** hoy "Leer aviso completo" no hace nada. La persona debe
+   poder **leer el aviso** al entrar: el simplificado en la misma pantalla, legible sin tocar nada, y el integral
+   completo con un toque, sin salir de la app y sin internet.
 6. **Nueva versión del aviso:** si cambia la versión de un documento, la app lo muestra al abrir y pide aceptar de nuevo.
 7. **Pantalla "Mis datos y privacidad"** en Perfil:
    - ver el aviso integral, los términos y lo que aceptó (con fecha);

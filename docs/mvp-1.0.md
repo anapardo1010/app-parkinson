@@ -113,8 +113,18 @@ con citas a las fuentes; cálculo del puntaje; mensaje "coméntelo con su médic
 
 **003 Síntomas** — WOQ-19 y espacio para un cuestionario de cuidadores preparados y ocultos (bandera).
 
+**022 Medicamentos y especialidades propios** (observación de la prueba en Android) — hoy solo se pueden
+elegir medicamentos y especialidades del catálogo, y al terminarse la lista ya no se puede agregar nada. La persona
+debe poder escribir un medicamento que no esté (incluidos los que no son de Parkinson) y una especialidad o médico
+que no estén. Primero ampliar el catálogo con los medicamentos de Parkinson comunes en México (búsqueda por nombre
+genérico o comercial); "Otro" con texto libre como salida. Lo escrito queda ligado al paciente, no al catálogo
+general, y se marca para que el 007 lo trate aparte (texto libre puede llevar nombres). Requiere una migración
+nueva en Supabase y la versión local del esquema.
+
 **014 Directorio** — contactos iniciales dados por el equipo (abajo), investigación en fuentes oficiales de
-Puebla y verificación por teléfono de cada número (fecha en `verificado_en`).
+Puebla y verificación por teléfono de cada número (fecha en `verificado_en`). **Observación de la prueba en
+Android:** el estado hoy es un texto fijo ("Ciudad de México") que parece una lista y no se despliega. Debe ser un
+selector real que empiece en Puebla.
 
 | Contacto | Teléfono / sitio |
 | --- | --- |
