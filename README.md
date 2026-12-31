@@ -5,7 +5,7 @@ Demo de la app de seguimiento y divulgación sobre Parkinson. Funciona **solo en
 
 > Ningún dato de esta demo corresponde a una persona real.
 
-## Instalar Node 20
+## Instalar Node 22
 
 Primero revisa si ya lo tienes. Abre la terminal y escribe:
 
@@ -13,7 +13,7 @@ Primero revisa si ya lo tienes. Abre la terminal y escribe:
 node -v
 ```
 
-Si aparece `v20.x.x` o un número mayor, ya puedes pasar a la siguiente sección.
+Si aparece `v22.13.0` o un número mayor (lo piden Expo 58 y React Native 0.88), ya puedes pasar a la siguiente sección.
 
 ### En Mac (con nvm)
 
@@ -25,12 +25,12 @@ Si aparece `v20.x.x` o un número mayor, ya puedes pasar a la siguiente sección
    ```
 
 3. Cierra la terminal y ábrela de nuevo.
-4. Instala y activa Node 20:
+4. Instala y activa Node 22:
 
    ```bash
-   nvm install 20
-   nvm use 20
-   nvm alias default 20
+   nvm install 22
+   nvm use 22
+   nvm alias default 22
    ```
 
 5. Comprueba la instalación:
@@ -40,19 +40,19 @@ Si aparece `v20.x.x` o un número mayor, ya puedes pasar a la siguiente sección
    npm -v
    ```
 
-> Si ya usas Homebrew, otra opción es: `brew install node@20` y luego
-> `brew link --overwrite --force node@20`.
+> Si ya usas Homebrew, otra opción es: `brew install node@22` y luego
+> `brew link --overwrite --force node@22`.
 
 ### En Windows (con winget)
 
 1. Abre **PowerShell** (búscalo en el menú Inicio).
-2. Instala Node 20:
+2. Instala Node 22:
 
    ```powershell
-   winget install OpenJS.NodeJS --version 20.18.0
+   winget install OpenJS.NodeJS.LTS
    ```
 
-   Si quieres la versión 20 más reciente, revisa las disponibles con
+   Si quieres una versión 22 específica, revisa las disponibles con
    `winget show OpenJS.NodeJS --versions`.
 
 3. Cierra PowerShell y ábrelo de nuevo.
@@ -65,7 +65,7 @@ Si aparece `v20.x.x` o un número mayor, ya puedes pasar a la siguiente sección
 
 > Si necesitas cambiar entre versiones de Node, usa **nvm-windows**:
 > `winget install CoreyButler.NVMforWindows`, cierra y abre PowerShell, y luego
-> `nvm install 20` y `nvm use 20`.
+> `nvm install 22` y `nvm use 22`.
 
 > Si PowerShell bloquea `npm` o `npx` con un error de "ejecución de scripts", ejecuta
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y responde `S`.
@@ -73,7 +73,7 @@ Si aparece `v20.x.x` o un número mayor, ya puedes pasar a la siguiente sección
 ## Cómo verla en tu celular
 
 1. Instala **Expo Go** desde App Store o Google Play (versión para SDK 58).
-2. En tu computadora, con Node 20 o superior (ver la sección anterior):
+2. En tu computadora, con Node 22.13 o superior (ver la sección anterior):
 
    ```bash
    npm install

@@ -150,6 +150,8 @@ cargando, textos, tamaños, contraste. (a) Hoy y dosis · (b) Tratamiento, calen
 (c) Perfil, acompañantes, registro y primer uso.
 
 **017 Errores y monitoreo** — reporte de fallas (p. ej. Sentry) sin datos de salud ni identificadores.
+Incluye una regla de lint que impide a las pantallas (`src/app`, `src/components`) importar
+`src/data/repositorio/permisos.ts` o consultar tablas de salud sin pasar por el repositorio (refuerzo de CLAUDE.md, regla 2).
 
 ### Ola 4 — Entrega
 

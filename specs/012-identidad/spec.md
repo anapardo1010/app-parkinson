@@ -16,6 +16,9 @@ Parte de `docs/mvp-1.0.md`.
    - Generar `assets/icon.png` (1024×1024), `android-icon-foreground.png`, `android-icon-background.png`,
      `android-icon-monochrome.png`, `splash-icon.png` y `favicon.png`.
    - Colores solo de `src/theme` (fondo `colores.fondo`, tulipán `colores.coral`).
+   - Corregir el aviso de React en el navegador "React does not recognize the `i…` prop", que viene del
+     componente `Tulipan` (react-native-svg en web, visto en `bienvenida.tsx`). Confirmar en la consola del
+     navegador que ya no aparece.
    - Guardar el SVG fuente en `assets/fuente/tulipan.svg` y el script que genera los PNG en
      `scripts/generar-iconos.mjs` (para poder regenerarlos).
 3. **Página de "Acerca de"** en Perfil: nombre, subtítulo, versión (de `app.json` vía `expo-constants`),
@@ -35,6 +38,7 @@ Parte de `docs/mvp-1.0.md`.
 - [ ] `app.json` tiene el nombre, `slug`, `scheme` y los identificadores de arriba.
 - [ ] Los íconos se ven bien en la vista web y en una captura de 48 px (adjuntar captura en el PR).
 - [ ] "Acerca de" muestra la versión real.
+- [ ] La consola del navegador ya no muestra el aviso "does not recognize the … prop" en la bienvenida.
 - [ ] `npm run typecheck`, `npm run lint`, `npm test` pasan.
 
 ## Pendiente
