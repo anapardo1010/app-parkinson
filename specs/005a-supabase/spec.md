@@ -1,6 +1,6 @@
 # Spec 005a — Supabase: esquema y seguridad
 
-Estado: **pendiente** · Ola 1 · Depende de: 011 (puede ir en paralelo con 012: solo toca `supabase/`, `.github/workflows/` y `.env.example`) · Bloquea: 005b, 005c y todo lo que guarda en la nube
+Estado: **implementado en local** (faltan latido y respaldo en GitHub, y aplicar las migraciones al proyecto real) · Ola 1 · Depende de: 011 (puede ir en paralelo con 012: solo toca `supabase/`, `.github/workflows/` y `.env.example`) · Bloquea: 005b, 005c y todo lo que guarda en la nube
 
 Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app todavía no se conecta (eso es 005b y 005c).
 
@@ -77,13 +77,14 @@ Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app tod
 
 ## Criterios de aceptación
 
-- [ ] `supabase db reset` en local crea todo sin errores; `supabase test db` pasa.
-- [ ] GitHub Actions corre las pruebas de la base en cada PR.
-- [ ] Ninguna tabla queda sin RLS (prueba que lo revisa en `pg_tables`).
-- [ ] Las situaciones de `tests/permisos.test.ts` dan el mismo resultado en la base.
+- [x] `supabase db reset` en local crea todo sin errores; `supabase test db` pasa.
+- [x] GitHub Actions corre las pruebas de la base en cada PR.
+- [x] Ninguna tabla queda sin RLS (prueba que lo revisa en `pg_tables`).
+- [x] Las situaciones de `tests/permisos.test.ts` dan el mismo resultado en la base.
 - [ ] El latido y el respaldo corren manualmente (`workflow_dispatch`) con éxito; la restauración se probó en un
       proyecto local y está documentada.
-- [ ] Ningún secreto en el repositorio (revisar el diff).
+      *(Restauración probada en local. Falta correr ambos en GitHub: necesitan los secretos, el destino y las migraciones.)*
+- [x] Ningún secreto en el repositorio (revisar el diff).
 - [ ] Migraciones aplicadas al proyecto "tulipan" (lo confirma la persona que tiene acceso).
 
 ## Pendiente (decide el equipo)

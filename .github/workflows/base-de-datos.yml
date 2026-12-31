@@ -1,0 +1,23 @@
+# Pruebas de la base (spec 005a): levanta Supabase local, aplica las migraciones y corre supabase/tests.
+# No usa secretos ni toca el proyecto real.
+name: Base de datos
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+      - run: supabase db start
+      - run: supabase test db

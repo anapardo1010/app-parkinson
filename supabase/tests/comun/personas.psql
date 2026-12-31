@@ -1,0 +1,43 @@
+-- Preparación común de las pruebas. DATOS FICTICIOS: todo se deshace con el rollback de cada archivo.
+-- Ana (paciente) tiene a Beto (ver y registrar), Carla (solo ver) y Dora (vínculo retirado).
+-- Elsa es paciente de otra familia. Fabio tiene cuenta y ningún vínculo.
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+
+create schema prueba;
+grant usage on schema prueba to anon, authenticated, service_role;
+
+create function prueba.id(nombre text) returns uuid language sql immutable as $$ select md5('tulipan-' || nombre)::uuid $$;
+-- Actúa como esa persona, igual que lo haría la API con su sesión.
+create function prueba.entrar(nombre text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', md5('tulipan-' || nombre)::uuid, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+-- Vuelve a ser el servidor.
+create function prueba.servidor() returns void language plpgsql as $$
+begin
+  perform set_config('role', 'postgres', true);
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+grant execute on all functions in schema prueba to anon, authenticated, service_role;
+
+insert into auth.users (id, email)
+select prueba.id(n), n || '@ejemplo.invalid' from unnest(array['ana', 'beto', 'carla', 'dora', 'elsa', 'fabio']) n;
+insert into usuario (id, nombre, correo)
+select prueba.id(n), initcap(n), n || '@ejemplo.invalid' from unnest(array['ana', 'beto', 'carla', 'dora', 'elsa', 'fabio']) n;
+
+insert into paciente (id, usuario_id, nombre_preferido) values
+  (prueba.id('pac-ana'), prueba.id('ana'), 'Ana'),
+  (prueba.id('pac-elsa'), prueba.id('elsa'), 'Elsa');
+insert into vinculo_acompanante (id, paciente_id, usuario_id, permiso_codigo, estado_vinculo, avisar_off) values
+  (prueba.id('vin-beto'), prueba.id('pac-ana'), prueba.id('beto'), 'ver_registrar', 'activo', true),
+  (prueba.id('vin-carla'), prueba.id('pac-ana'), prueba.id('carla'), 'solo_ver', 'activo', false),
+  (prueba.id('vin-dora'), prueba.id('pac-ana'), prueba.id('dora'), 'ver_registrar', 'retirado', false);
+
+insert into prescripcion (id, paciente_id, medicamento_id, dosis_cantidad, unidad_codigo, fecha_inicio)
+select prueba.id('presc-' || n), prueba.id('pac-' || n), 'med-levodopa', 1, 'tableta', '2026-01-01' from unnest(array['ana', 'elsa']) n;
+insert into horario_toma (id, paciente_id, prescripcion_id, hora)
+select prueba.id('hor-' || n), prueba.id('pac-' || n), prueba.id('presc-' || n), '08:00' from unnest(array['ana', 'elsa']) n;
+insert into dosis_programada (id, paciente_id, horario_toma_id, fecha_hora_programada)
+select prueba.id('dos-' || n), prueba.id('pac-' || n), prueba.id('hor-' || n), '2026-01-02T08:00' from unnest(array['ana', 'elsa']) n;
