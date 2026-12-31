@@ -60,6 +60,12 @@
     "backgroundColor": "#F9F5EB",
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a647691b-e032-41d6-be7b-fb48e0262da6"
+      }
+    },
+    "owner": "anagabrielapardorendon"
   }
 }
