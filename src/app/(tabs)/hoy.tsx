@@ -55,7 +55,7 @@ export default function Hoy() {
     const off = await resumenOff(db, usuarioId, pacienteId, fechaISO(sumarDias(ahora, -29)), fechaISO(sumarDias(ahora, 1)));
     const destinos = (await destinatariosAviso(db, usuarioId, pacienteId)).map((d) => d.nombre);
     const avisos = (await avisosPendientes(db, usuarioId)).filter((a) => a.pacienteId === pacienteId);
-    return { dosis, animo, animoHoy, cita: cita[0] ?? null, pasos, estado, off, destinos, avisos, sinEnviar: avisoEnHoy(await resumenCola(db), ahora) };
+    return { dosis, animo, animoHoy, cita: cita[0] ?? null, pasos, estado, off, destinos, avisos, sinEnviar: avisoEnHoy(await resumenCola(db), new Date()) };
   }, [fuente]);
 
   useEffect(() => {
