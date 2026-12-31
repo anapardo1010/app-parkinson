@@ -265,11 +265,12 @@
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      // Spec 005b: 10 minutos, igual que en el proyecto real.
+      "otp_expiry": 600,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -282,13 +283,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Spec 005b: el código llega con la plantilla en español. Supabase usa "magic_link" para cuentas que ya
+      // existen y "confirmation" para cuentas nuevas; las dos llevan el mismo correo.
+      "template": {
+        "magic_link": {
+          "subject": "Su código para entrar a Tulipán",
+          "content_path": "./supabase/plantillas/codigo.html"
+        },
+        "confirmation": {
+          "subject": "Su código para entrar a Tulipán",
+          "content_path": "./supabase/plantillas/codigo.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

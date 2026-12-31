@@ -1,7 +1,7 @@
 # Supabase: el servidor de Tulipán
 
 Aquí vive la base en la nube: esquema, reglas de acceso, invitaciones y sus pruebas (spec 005a).
-La app todavía no se conecta; eso llega en 005b (registro) y 005c (sincronización).
+La app entra con correo y código desde el spec 005b; subir y bajar los registros llega con el 005c.
 
 | Carpeta | Qué tiene |
 | --- | --- |
@@ -9,6 +9,7 @@ La app todavía no se conecta; eso llega en 005b (registro) y 005c (sincronizaci
 | `tests/` | Pruebas pgTAP con personas ficticias que se deshacen al terminar |
 | `scripts/` | Respaldar y restaurar |
 | `config.jsonc` | Configuración de Supabase **local** |
+| `plantillas/` | Correo con el código para entrar (spec 005b) |
 
 ## Trabajar en local
 
@@ -86,10 +87,57 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
 - `interno.marcas_de_tiempo` no deja cambiar `creado_en` y pone `actualizado_en`. El 021 tendrá que desactivar ese
   disparador durante su operación. No use `session_replication_role = replica`: también apaga la cascada.
 
+## Registro con correo (005b)
+
+La persona escribe su correo, recibe un código de 6 números y lo escribe en la app. No hay contraseña.
+La app usa `signInWithOtp` y `verifyOtp` (`src/data/nube/acceso.ts`).
+
+### Configuración del proyecto real
+
+`config.jsonc` solo aplica a la base local; en el proyecto "tulipan" se configura en el panel. Los valores deben
+coincidir con `config.jsonc`:
+
+| Dónde (panel de Supabase) | Qué dejar |
+| --- | --- |
+| Authentication → Sign In / Providers → Email | Activado. "Confirm email" puede quedar como esté: el código ya confirma el correo |
+| Authentication → Sign In / Providers → Email OTP Length | 6 |
+| Authentication → Sign In / Providers → Email OTP Expiration | 600 segundos (10 minutos) |
+| Authentication → Sign In / Providers | "Allow new users to sign up" activado; "Allow anonymous sign-ins" desactivado |
+| Authentication → Rate Limits | Reenvío como mínimo cada 60 s |
+| Authentication → Emails → Templates → **Magic Link** y **Confirm signup** | Asunto "Su código para entrar a Tulipán"; cuerpo: el contenido de `plantillas/codigo.html` |
+
+La plantilla muestra `{{ .Token }}` (el código), no un enlace. Supabase manda "Confirm signup" a un correo nuevo y
+"Magic Link" a uno que ya tiene cuenta: por eso las dos llevan el mismo texto.
+
+### Envío de correos por etapas
+
+Cambiar de etapa es **solo configuración del panel** (Authentication → Emails → SMTP Settings); la app no cambia.
+
+| Etapa | Remitente | Pasos |
+| --- | --- | --- |
+| Desarrollo (ahora) | Correo integrado de Supabase | Nada que configurar. Manda pocos correos por hora: alcanza para probar |
+| Piloto (3 personas) | Gmail personal de la coordinadora | 1. En esa cuenta de Google, activar la verificación en dos pasos. 2. Crear una **contraseña de aplicación** (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). 3. En SMTP Settings: host `smtp.gmail.com`, puerto `587`, usuario = el correo, contraseña = la de aplicación, nombre del remitente "Tulipán". 4. Subir el límite de correos por hora en Rate Limits |
+| Antes de ampliar el piloto | Gmail propio de la app (p. ej. `tulipan.app@gmail.com`) | Los mismos pasos con la cuenta nueva. Así la carpeta de Enviados de la coordinadora deja de guardar correos y códigos de participantes |
+| Tiendas | Dominio propio con Resend | Verificar el dominio en Resend, crear una llave SMTP y ponerla en SMTP Settings (host `smtp.resend.com`, puerto `465`, usuario `resend`) |
+
+La contraseña de aplicación y la llave de Resend **nunca** van en el repositorio ni en la app: solo en el panel.
+
+### Probar en local
+
+`npx supabase@3.8.0 start` levanta también Auth y Mailpit. Los correos no salen: se leen en
+`http://127.0.0.1:54324`. Para abrir la app contra la base local sin tocar `.env.local`:
+
+```bash
+EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
+EXPO_PUBLIC_SUPABASE_ANON_KEY=<la "Publishable" que muestra supabase status> \
+npx expo start --web
+```
+
 ## Llaves
 
-Copie `.env.example` como `.env.local` y llene la URL y la llave pública. La llave `service_role` nunca va en la
-app ni en el repositorio.
+Copie `.env.example` como `.env.local` y llene la URL y la llave **publicable** (`sb_publishable_…`, Project
+Settings → API Keys). Va en `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Las llaves "legacy" (anon) se retiran a inicios de
+2027. La llave `service_role` (o `sb_secret_…`) nunca va en la app ni en el repositorio.
 
 Secretos en GitHub (Settings → Secrets and variables → Actions):
 
