@@ -80,7 +80,7 @@ Correo → código → Hoy. (Bajar los datos anteriores al celular es 005c; aqu�
 | Etapa | Remitente | Cómo |
 | --- | --- | --- |
 | Desarrollo (ahora) | Correo integrado de Supabase | Nada que configurar; pocos correos por hora, suficiente para probar |
-| Piloto | Gmail de la app (p. ej. `tulipan.app@gmail.com`); de forma temporal puede ser el correo de la responsable del proyecto | SMTP de Gmail con contraseña de aplicación, configurado en el panel de Supabase (Authentication → SMTP) |
+| Piloto | Gmail de la app (p. ej. `tulipan.app@gmail.com`); de forma temporal, **decidido: el correo personal de la coordinadora del proyecto** hasta crear la cuenta de la app | SMTP de Gmail con contraseña de aplicación, configurado en el panel de Supabase (Authentication → SMTP) |
 | Tiendas | Dominio propio con Resend | Verificar el dominio en Resend y cambiar el SMTP en Supabase |
 
 Cambiar de etapa es **solo configuración del panel**: el código de la app no cambia. Documentar en
