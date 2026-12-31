@@ -17,7 +17,7 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | 0 | 011 Preparación para agentes | Spec listo | — | — |
 | 0 | 012 Identidad (Tulipán) | Spec listo | 011 | — |
 | 1 | 005a Supabase: esquema y seguridad | Spec listo | 012 | 013 (investigación) |
-| 1 | 005b Registro con correo y fin de la demo | Por escribir | 005a | 013 (investigación) |
+| 1 | 005b Registro con correo y fin de la demo | Spec listo | 005a | 013 (investigación) |
 | 1 | 005c Sin internet y sincronización | Por escribir | 005b | 013 (investigación) |
 | 2 | 013 Legal (aviso de privacidad, ARCO) | Spec listo · **fase A puede empezar ya** | Fase B: 005c | Fase A: todo · Fase B: 002, 003, 014, 006, 020 |
 | 2 | 002 Ánimo (diario, GDS-15, PAS) | Por escribir | 005c | 013, 014, 006, 020 |

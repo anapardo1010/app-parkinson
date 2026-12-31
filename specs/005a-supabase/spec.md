@@ -6,7 +6,8 @@ Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app tod
 
 ## Contexto
 
-- Proyecto Supabase **gratuito** "tulipan", región **East US (North Virginia)**. Lo crea una persona del equipo.
+- Proyecto Supabase **gratuito** "tulipan", región **us-east-1 (North Virginia)**, project ref
+  `vgtlwkhmuqfvkekoilfk` (no es secreto). Creado y vacío al 30 de diciembre de 2026.
 - El modelo de datos ya existe en `src/data/esquema/` (SQLite). Las reglas de acceso ya existen en
   `src/features/permisos/permisos.ts` y se prueban en `tests/permisos.test.ts`. La nube debe aplicar **las mismas
   reglas**, pero en la base de datos, para que nadie las salte aunque modifique la app.
