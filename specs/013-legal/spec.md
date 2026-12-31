@@ -1,6 +1,6 @@
 # Spec 013 — Legal: aviso de privacidad, consentimientos y derechos ARCO
 
-Estado: **pendiente** · Ola 2 (la fase A puede empezar ya) · Depende de: fase A nada; fase B 005c
+Estado: **fase A implementada** (falta la revisión del abogado) · fase B pendiente · Ola 2 · Depende de: fase A nada; fase B 005c
 Paralelo con: fase A con todo (no toca `src/`); fase B con 002, 003, 014, 006, 020
 
 Parte de `docs/mvp-1.0.md`. Todo lo que produce este spec es **provisional hasta que lo revise un abogado**,
@@ -84,10 +84,10 @@ domicilio para oír notificaciones, correo para solicitudes ARCO, nombre de la i
 ## Criterios de aceptación
 
 **Fase A**
-- [ ] `investigacion.md` cita el artículo de la ley vigente en cada requisito.
-- [ ] Los seis documentos existen, con versión, fecha y marca de provisional.
-- [ ] El aviso integral cubre cada elemento obligatorio que lista `investigacion.md` (tabla de verificación al final).
-- [ ] `revision-abogado.md` lista los datos pendientes del responsable y las dudas concretas.
+- [x] `investigacion.md` cita el artículo de la ley vigente en cada requisito.
+- [x] Los seis documentos existen, con versión, fecha y marca de provisional.
+- [x] El aviso integral cubre cada elemento obligatorio que lista `investigacion.md` (tabla de verificación al final).
+- [x] `revision-abogado.md` lista los datos pendientes del responsable y las dudas concretas.
 
 **Fase B**
 - [ ] No se guarda ningún dato de salud antes de aceptar el consentimiento de uso (prueba automática).
