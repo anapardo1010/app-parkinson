@@ -15,10 +15,11 @@ Tulipán, se registra con su correo y usa la app con sus propios datos. No hay c
 1. Bienvenida: "Tulipán · Parkinson día a día" → **Empezar** / **Ya tengo cuenta**. Cambiar la frase de abajo
    ("Le acompañamos en el seguimiento de su día a día") para que no repita "día a día" justo bajo el subtítulo.
 2. ¿Quién va a usar la app? → **Tengo Parkinson** / **Acompaño a alguien**.
-3. Aviso de privacidad simplificado y consentimiento de uso (pantalla actual de consentimiento hasta que llegue
-   la fase B del 013).
-4. Correo → se envía un código de 6 dígitos → la persona lo escribe (teclado numérico grande; pegar el código
+3. Correo → se envía un código de 6 dígitos → la persona lo escribe (teclado numérico grande; pegar el código
    también funciona; "Reenviar código" se habilita a los 60 s).
+4. Aviso de privacidad simplificado y consentimiento de uso (pantalla actual de consentimiento hasta que llegue
+   la fase B del 013). **Va después de confirmar el correo:** así el "Acepto" queda ligado a una cuenta
+   verificada y se guarda con versión del documento, fecha y cuenta (013: `investigacion.md`, duda 2).
 5. Primer uso (spec 008, ya existe): cuestionario inicial, medicamentos, citas — **sin datos prellenados**.
 6. Hoy.
 

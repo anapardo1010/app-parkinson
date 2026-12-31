@@ -11,7 +11,8 @@ Plan de la versión 1.0 (Tulipán): `docs/mvp-1.0.md`. Cómo trabajan las sesion
 2. **Privacidad:** todo acceso a datos de salud pasa por `exigir(...)` en `src/data/repositorio/permisos.ts`
    (equivalente a `puede_ver` / `puede_registrar`). Nunca consultar tablas de salud sin verificar.
 3. **Autoría:** `registrado_por` y `fuente` los calcula el repositorio, nunca la pantalla.
-4. **Nunca borrar físicamente:** usar `eliminado_en`. Los registros clínicos solo se agregan.
+4. **Nunca borrar físicamente:** usar `eliminado_en`. Los registros clínicos solo se agregan. Única excepción:
+   la anonimización del servidor (constitución §5); la app nunca la ejecuta.
 5. **Cuestionarios como datos:** no crear columnas para preguntas; usar `src/config/cuestionarios`.
 6. **Sin internet:** recordatorios y registro de dosis deben funcionar sin conexión.
 7. **Lenguaje:** español de México, trato de "usted", frases cortas.

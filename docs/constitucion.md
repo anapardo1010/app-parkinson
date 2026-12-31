@@ -34,6 +34,12 @@ No diagnostica, no recomienda dosis, no sustituye al médico, no atiende emergen
 - Una tabla, un concepto. Catálogos en lugar de listas fijas.
 - Cuestionarios como datos, versionados.
 - Nunca se borra físicamente; los registros clínicos solo se agregan.
+- **Única excepción: la anonimización** (aprobada el 30 de diciembre de 2026). Al terminar el bloqueo de una
+  cuenta (cancelación pedida por la persona, 2 años sin uso o fin del proyecto), una sola operación que corre
+  **solo en el servidor** vacía los datos que identifican, pasa el año de nacimiento a un rango de 5 años y vuelve
+  relativas las fechas (día 1, día 2…, conservando hora del día y orden). No borra ninguna fila ni ningún registro
+  clínico, y queda en `bitacora_acceso` sin copiar los valores anteriores. Detalle campo por campo:
+  `docs/legal/investigacion.md` §9.5. La app nunca puede ejecutarla.
 - Toda tabla de salud lleva `paciente_id`.
 
 ## 6. Funciona sin internet

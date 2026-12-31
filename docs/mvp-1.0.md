@@ -22,7 +22,7 @@ Lo que se aprenda en ese piloto se corrige y después se publica en Play Store y
 **Metas**
 - Producto terminado: textos legales casi finales, diseño refinado pantalla por pantalla, sin rastro de la demo.
 - Datos reales en la nube con reglas de acceso por persona.
-- Exportación anónima para investigación construida (apagada hasta la aprobación de ética).
+- Exportación seudonimizada para investigación construida (apagada hasta la aprobación de ética).
 
 **No metas (1.0)**
 - iPhone (requiere cuenta de Apple Developer); publicación en tiendas.
@@ -35,7 +35,7 @@ Lo que se aprenda en ese piloto se corrige y después se publica en Play Store y
 - Que la app parezca diagnosticar o recomendar dosis.
 - Que se pierdan registros por falta de conexión.
 - Que una persona mayor se trabe en el registro o en un texto legal incomprensible.
-- Que datos de salud salgan en notificaciones, reportes de errores o exportaciones sin anonimizar.
+- Que datos de salud salgan en notificaciones, reportes de errores o exportaciones sin seudonimizar.
 
 ## 3. Decisiones tomadas
 
@@ -141,9 +141,16 @@ Supabase). Sin nombre de medicamento ni la palabra Parkinson. Requiere build pro
 
 ### Ola 3 — Investigación y acabado (en paralelo)
 
-**007 Exportación anónima** — solo participantes con consentimiento de investigación vigente; código
+**007 Exportación seudonimizada** — solo participantes con consentimiento de investigación vigente; código
 seudónimo (HMAC con llave fuera de la base); fechas relativas al inicio; sin nombres, correos ni teléfonos;
-edad en rangos; cada exportación queda en `exportacion_investigacion`. Apagada hasta la aprobación de ética.
+edad en rangos; cada exportación queda en `exportacion_investigacion`. **No es anónima** (con la llave se puede
+volver a relacionar), y así se describe en los textos legales. Apagada, y el consentimiento de investigación
+**oculto en la app**, hasta la aprobación de un comité de ética (013, duda 9).
+
+**021 Cancelación y anonimización** — derechos ARCO desde la app (pedir copia, corregir, cancelar) y la
+operación de anonimización del servidor de la constitución §5, campo por campo según `docs/legal/investigacion.md`
+§9.5 (incluye ids de dosis, marcas del sistema y bitácora). El **bloqueo** debe funcionar desde el piloto (005a);
+la anonimización corre años después, pero se construye y prueba antes de las tiendas.
 
 **016a/b/c Diseño** — revisión pantalla por pantalla contra la constitución: estados vacíos, errores,
 cargando, textos, tamaños, contraste. (a) Hoy y dosis · (b) Tratamiento, calendario y evolución ·
@@ -203,6 +210,11 @@ probado, reglas de acceso probadas, cuentas de prueba borradas…), guía para e
 ## 8. Pendientes de decidir
 
 - Quién del equipo verifica por teléfono el directorio.
-- Abogado que revisa el aviso de privacidad antes del piloto.
+- Abogado que revisa el aviso de privacidad antes del piloto (lista en `docs/legal/revision-abogado.md`).
+- **Antes del piloto:** quién queda a cargo de los datos bloqueados y del servidor al terminar el proyecto
+  (el bloqueo dura 5 años después del cierre). Recomendado: una institución, no una persona; ligado a la duda 7
+  (quién es el responsable).
+- Datos del responsable para el aviso: domicilio y correo ARCO, de preferencia institucionales (el repositorio
+  es público).
 - Permiso de uso del WOQ-19.
 - Cortes de GDS-15 y PAS a usar para el mensaje "coméntelo con su médico" (se proponen los publicados).

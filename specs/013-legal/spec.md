@@ -43,8 +43,8 @@ y así se marca en los documentos y en la app.
    Cada documento lleva arriba: versión, fecha y la marca **"Provisional: pendiente de revisión legal"**.
 3. **Política de cancelación** (en `investigacion.md` y reflejada en el aviso): al pedir cancelación, los datos
    se **bloquean** de inmediato (nadie los ve ni se exportan) y, terminado el plazo que indique la ley, se
-   **anonimizan** de forma irreversible (se quitan nombre, correo y todo identificador; los registros clínicos
-   quedan sin vínculo con la persona). Así se cumple la ley sin borrar filas (constitución §5).
+   **anonimizan** de forma irreversible con la excepción de la constitución §5 (detalle en `investigacion.md` §9.5).
+   No se borra ninguna fila. *(Actualizado tras la fase A.)*
 
 Datos del responsable que faltan (dejar como `[PENDIENTE: …]` y listarlos en `revision-abogado.md`):
 domicilio para oír notificaciones, correo para solicitudes ARCO, nombre de la institución si la hay.
