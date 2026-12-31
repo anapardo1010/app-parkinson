@@ -26,7 +26,8 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | 2 | 015 Avisos reales al acompañante | Por escribir | 005c | 013, 014, 020 |
 | 2 | 006 Resumen para consulta | Por escribir | 002 | 013, 014, 020 |
 | 2 | 020 Aprende (podcast) | Por escribir | 005c | 013, 002, 014, 006 |
-| 3 | 007 Exportación anónima | Por escribir | ola 2 | 016a/b/c, 017 |
+| 3 | 007 Exportación seudonimizada | Por escribir | ola 2 | 016a/b/c, 017, 021 |
+| 3 | 021 Cancelación y anonimización | Por escribir | 005a, 013 | 007, 016 |
 | 3 | 016a/b/c Diseño | Por escribir | ola 2 | entre sí, 007, 017 |
 | 3 | 017 Errores y monitoreo | Por escribir | ola 2 | 007, 016 |
 | 4 | 018 Distribución (APK) | Por escribir | ola 3 | — |

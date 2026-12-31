@@ -55,7 +55,13 @@ Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app tod
 11. **Respaldo semanal:** GitHub Action que hace `pg_dump`, **cifra** el archivo con `age` usando una llave pública
     guardada como secreto, y lo sube a un destino privado fuera de GitHub (ver Pendiente). La llave privada
     para descifrar la guarda una persona fuera de línea. Documentar cómo restaurar y **probar una restauración**.
-12. **Llaves:** `.env.local` (ignorado por git) con `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`;
+12. **Preparar la cancelación** (spec 013, `docs/legal/investigacion.md` §9):
+    - `usuario.bloqueado_en` (y lo que haga falta en `paciente`): una cuenta bloqueada no aparece para nadie en
+      RLS, no puede registrar y no se exporta. Bloquear lo hace una función del servidor, nunca la app.
+    - Que la futura anonimización (spec 021) sea posible sin borrar filas: las llaves foráneas hacia
+      `dosis_programada.id` deben permitir reemplazar el id (`on update cascade`), porque el id deriva de la fecha.
+    - **No** construir la anonimización aquí: es el spec 021.
+13. **Llaves:** `.env.local` (ignorado por git) con `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`;
     `.env.example` con los nombres vacíos. La llave `service_role` **nunca** va en la app ni en el repositorio.
 
 ## Reglas
