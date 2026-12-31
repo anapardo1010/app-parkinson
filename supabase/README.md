@@ -44,7 +44,8 @@ Sin `--remote`, la CLI 3 trabaja sobre la base **local**.
 - **Cambios:** `interno.solo_columnas` limita qué se puede editar. En los registros clínicos, solo `eliminado_en`.
 - **Borrar:** nadie tiene permiso de `delete`, ni la llave `service_role`.
 - **Bitácora:** cada escritura de alguien que no es el paciente queda en `bitacora_acceso`.
-- **Bloqueo:** con `paciente.bloqueado_en`, los acompañantes pierden el acceso. Lo activará el spec 013.
+- **Bloqueo por cancelación:** con `bloqueado_en` en la cuenta, nadie ve sus datos, tampoco la propia persona.
+  Lo hace `bloquear_cuenta(usuario_id)`, que solo acepta la llave del servidor. Pedirlo desde la app es del spec 013.
 
 Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios (`grant`) a mano. Las pruebas de
 `01_estructura.test.sql` fallan si falta algo.
@@ -56,6 +57,7 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
 | `crear_invitacion(paciente_id, permiso)` | Devuelve `codigo` y `expira_en` (48 horas). Solo el paciente |
 | `canjear_invitacion(codigo)` | Devuelve `resultado`, `paciente_id` y `vinculo_id` |
 | `personas_de_paciente(paciente_id)` | Nombres de quienes acompañan o acompañaron, sin correo ni teléfono |
+| `cuenta_bloqueada()` | Dice si la cuenta de quien pregunta está en bloqueo |
 | `latido()` | Mantiene activo el proyecto |
 
 `resultado` puede ser `ok`, `codigo_invalido`, `codigo_vencido`, `codigo_usado`, `es_su_paciente` o
@@ -71,7 +73,18 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
   aviso ya esté guardado. Antes de marcarlo como fallido, revise si existe.
 - **Retirar a un acompañante vence los códigos sin usar** de ese paciente; los demás invitados necesitan uno nuevo.
 - **Una respuesta suelta no se deshace:** se deshace su `aplicacion`.
-- **Durante el bloqueo**, el acompañante sigue viendo su vínculo como `activo`; el spec 013 debe avisar a su celular.
+- **Cuenta bloqueada:** todo responde vacío, sin error. Llame a `cuenta_bloqueada()` antes de sincronizar.
+- **Paciente bloqueado:** el vínculo desaparece de la lista del acompañante. Si un vínculo que estaba en el celular ya
+  no llega, hay que vaciar los datos de ese paciente.
+- **Autor sin nombre:** `personas_de_paciente` omite cuentas bloqueadas; la app debe mostrar algo como "Acompañante".
+
+### Para la cancelación (013, 021, 007)
+
+- El bloqueo se puede repetir y conserva la primera fecha. **No existe todavía una función para reactivar.**
+- La exportación (007) debe excluir expedientes con `bloqueado_en`, en `paciente` o en su `usuario`.
+- El id de una dosis se puede reemplazar: sus registros lo siguen (`on update cascade`).
+- `interno.marcas_de_tiempo` no deja cambiar `creado_en` y pone `actualizado_en`. El 021 tendrá que desactivar ese
+  disparador durante su operación. No use `session_replication_role = replica`: también apaga la cascada.
 
 ## Llaves
 

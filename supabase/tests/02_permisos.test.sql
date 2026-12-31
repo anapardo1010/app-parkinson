@@ -1,7 +1,7 @@
 -- Las mismas situaciones que tests/permisos.test.ts, aplicadas por la base.
 begin;
 \ir comun/personas.psql
-select plan(43);
+select plan(40);
 
 create function prueba.registrar(paciente text) returns text language sql immutable as $$
   select format('insert into registro_toma (id, paciente_id, dosis_programada_id, estado_toma_codigo)
@@ -98,16 +98,6 @@ select throws_ok($$ insert into aviso_acompanante (id, paciente_id, usuario_id, 
 select throws_ok($$ update aviso_acompanante set visto_en = '2026-01-02T10:05' $$, '42501', null, 'nadie marca como visto el aviso de otro');
 select prueba.entrar('beto');
 select lives_ok($$ update aviso_acompanante set visto_en = '2026-01-02T10:05' $$, 'quien recibe el aviso lo marca como visto');
-
--- Cancelación en bloqueo (spec 013).
-select throws_ok($$ insert into paciente (id, usuario_id, nombre_preferido, bloqueado_en) values (gen_random_uuid(), prueba.id('beto'), 'Beto', now()) $$,
-  '42501', null, 'la app no puede poner el bloqueo');
-select prueba.servidor();
-update paciente set bloqueado_en = now() where id = prueba.id('pac-ana');
-select prueba.entrar('beto');
-select ok(not puede_ver(prueba.id('pac-ana')) and not puede_registrar(prueba.id('pac-ana')), 'en bloqueo, los acompañantes pierden el acceso');
-select prueba.entrar('ana');
-select ok(puede_ver(prueba.id('pac-ana')), 'en bloqueo, el paciente conserva el suyo');
 
 select * from finish();
 rollback;

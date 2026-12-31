@@ -1,19 +1,55 @@
 -- Spec 005a · Quién puede ver y registrar, y lo que la app no puede falsificar.
 -- Mismas reglas que src/features/permisos/permisos.ts, pero aplicadas por la base.
 
+-- ============ Bloqueo por cancelación ============
+
+-- Las usan las políticas. Están en interno para que la API no permita preguntar por la cuenta de otra persona.
+create function interno.cuenta_bloqueada(usuario_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.usuario u where u.id = cuenta_bloqueada.usuario_id and u.bloqueado_en is not null);
+$$;
+create function interno.paciente_bloqueado(paciente_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.paciente p left join public.usuario u on u.id = p.usuario_id
+                  where p.id = paciente_bloqueado.paciente_id and (p.bloqueado_en is not null or u.bloqueado_en is not null));
+$$;
+
+-- Para que el celular sepa que debe dejar de sincronizar y vaciar los datos (spec 005c).
+create function public.cuenta_bloqueada() returns boolean
+language sql stable security definer set search_path = '' as $$ select interno.cuenta_bloqueada(auth.uid()) $$;
+
+-- Primer paso de una cancelación. Solo la ejecuta el servidor. Repetirla conserva la primera fecha.
+create function public.bloquear_cuenta(usuario_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.usuario u where u.id = bloquear_cuenta.usuario_id) then
+    raise exception 'La cuenta no existe.' using errcode = 'P0002';
+  end if;
+  update public.usuario u set bloqueado_en = now() where u.id = bloquear_cuenta.usuario_id and u.bloqueado_en is null;
+  if not found then return; end if;
+  update public.paciente p set bloqueado_en = now() where p.usuario_id = bloquear_cuenta.usuario_id and p.bloqueado_en is null;
+  update public.invitacion i set expira_en = now()
+    from public.paciente p
+   where p.id = i.paciente_id and p.usuario_id = bloquear_cuenta.usuario_id and i.usado_en is null and i.expira_en > now();
+  insert into public.bitacora_acceso (usuario_id, paciente_id, accion, tabla, registro_id)
+  values (auth.uid(), (select p.id from public.paciente p where p.usuario_id = bloquear_cuenta.usuario_id and p.eliminado_en is null),
+          'bloquear', 'usuario', bloquear_cuenta.usuario_id::text);
+end $$;
+
 -- ============ Funciones de acceso ============
 
--- El propio paciente, o un acompañante con vínculo activo. Una cancelación en bloqueo deja fuera a los acompañantes.
+-- El propio paciente, o un acompañante con vínculo activo. Con cualquiera de las dos cuentas en bloqueo, nadie.
 create function public.puede_ver(paciente_id uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.paciente p
      where p.id = puede_ver.paciente_id and p.eliminado_en is null
+       and not interno.paciente_bloqueado(p.id) and not interno.cuenta_bloqueada((select auth.uid()))
        and (p.usuario_id = (select auth.uid())
-            or (p.bloqueado_en is null and exists (
+            or exists (
                   select 1 from public.vinculo_acompanante v
                    where v.paciente_id = p.id and v.usuario_id = (select auth.uid())
-                     and v.estado_vinculo = 'activo' and v.eliminado_en is null))));
+                     and v.estado_vinculo = 'activo' and v.eliminado_en is null)));
 $$;
 
 -- Igual que puede_ver, pero el acompañante necesita el permiso ver_registrar.
@@ -22,12 +58,13 @@ language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.paciente p
      where p.id = puede_registrar.paciente_id and p.eliminado_en is null
+       and not interno.paciente_bloqueado(p.id) and not interno.cuenta_bloqueada((select auth.uid()))
        and (p.usuario_id = (select auth.uid())
-            or (p.bloqueado_en is null and exists (
+            or exists (
                   select 1 from public.vinculo_acompanante v
                    where v.paciente_id = p.id and v.usuario_id = (select auth.uid())
                      and v.estado_vinculo = 'activo' and v.eliminado_en is null
-                     and v.permiso_codigo = 'ver_registrar'))));
+                     and v.permiso_codigo = 'ver_registrar')));
 $$;
 
 -- Solo el paciente administra a sus acompañantes y su participación en investigación.
@@ -35,7 +72,8 @@ create function public.puede_administrar(paciente_id uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.paciente p
-     where p.id = puede_administrar.paciente_id and p.eliminado_en is null and p.usuario_id = (select auth.uid()));
+     where p.id = puede_administrar.paciente_id and p.eliminado_en is null and p.usuario_id = (select auth.uid())
+       and not interno.paciente_bloqueado(p.id));
 $$;
 
 -- Nombres de quienes acompañan o acompañaron a un paciente, para mostrar "registrado por".
@@ -43,7 +81,7 @@ $$;
 create function public.personas_de_paciente(paciente_id uuid) returns table (id uuid, nombre text)
 language sql stable security definer set search_path = '' as $$
   select u.id, u.nombre from public.usuario u
-   where public.puede_ver(personas_de_paciente.paciente_id)
+   where public.puede_ver(personas_de_paciente.paciente_id) and u.bloqueado_en is null
      and u.id in (
        select p.usuario_id from public.paciente p where p.id = personas_de_paciente.paciente_id
        union
@@ -190,6 +228,10 @@ alter default privileges revoke execute on functions from public;
 
 grant execute on function public.puede_ver(uuid), public.puede_registrar(uuid), public.puede_administrar(uuid),
   public.personas_de_paciente(uuid) to authenticated;
+grant usage on schema interno to authenticated;
+grant execute on function interno.cuenta_bloqueada(uuid), interno.paciente_bloqueado(uuid), public.cuenta_bloqueada() to authenticated;
+revoke execute on function public.bloquear_cuenta(uuid) from public, anon, authenticated;
+grant execute on function public.bloquear_cuenta(uuid) to service_role;
 grant execute on function public.latido() to anon, authenticated;
 
 -- ============ Row Level Security ============
@@ -236,25 +278,26 @@ create policy registrar on public.respuesta for insert to authenticated
 
 -- Cada quien ve y edita solo su cuenta. Los nombres de los demás salen de personas_de_paciente.
 grant select, insert, update on public.usuario to authenticated;
-create policy ver_propio on public.usuario for select to authenticated using (id = (select auth.uid()));
-create policy crear_propio on public.usuario for insert to authenticated with check (id = (select auth.uid()));
+create policy ver_propio on public.usuario for select to authenticated using (id = (select auth.uid()) and bloqueado_en is null);
+create policy crear_propio on public.usuario for insert to authenticated with check (id = (select auth.uid()) and bloqueado_en is null);
 create policy cambiar_propio on public.usuario for update to authenticated
-  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+  using (id = (select auth.uid()) and bloqueado_en is null) with check (id = (select auth.uid()) and bloqueado_en is null);
 
 -- La comparación directa permite "insert ... returning": puede_ver todavía no ve la fila recién creada.
 grant select, insert, update on public.paciente to authenticated;
 create policy ver on public.paciente for select to authenticated
-  using (usuario_id = (select auth.uid()) or public.puede_ver(id));
+  using ((usuario_id = (select auth.uid()) and bloqueado_en is null and not interno.cuenta_bloqueada(usuario_id)) or public.puede_ver(id));
 create policy crear_propio on public.paciente for insert to authenticated
-  with check (usuario_id = (select auth.uid()) and bloqueado_en is null);
+  with check (usuario_id = (select auth.uid()) and bloqueado_en is null and not interno.cuenta_bloqueada(usuario_id));
 create policy cambiar_propio on public.paciente for update to authenticated
-  using (usuario_id = (select auth.uid())) with check (usuario_id = (select auth.uid()));
+  using (public.puede_administrar(id)) with check (usuario_id = (select auth.uid()));
 
 -- Los vínculos nacen solo al canjear una invitación (0003). El acompañante sigue viendo el suyo aunque se lo
--- retiren, para que su celular sepa que debe quitar los datos.
+-- retiren, para que su celular sepa que debe quitar los datos. Con un bloqueo de cualquiera de los dos, desaparece.
 grant select, update on public.vinculo_acompanante to authenticated;
 create policy ver on public.vinculo_acompanante for select to authenticated
-  using (usuario_id = (select auth.uid()) or public.puede_ver(paciente_id));
+  using ((usuario_id = (select auth.uid()) or public.puede_ver(paciente_id))
+         and not interno.paciente_bloqueado(paciente_id) and not interno.cuenta_bloqueada(usuario_id));
 create policy administrar on public.vinculo_acompanante for update to authenticated
   using (public.puede_administrar(paciente_id)) with check (public.puede_administrar(paciente_id));
 
@@ -272,15 +315,18 @@ create policy cambiar on public.aviso_acompanante for update to authenticated
 
 -- El historial de consentimientos solo se agrega. El de investigación lo decide únicamente el paciente.
 grant select, insert on public.consentimiento to authenticated;
-create policy ver_propio on public.consentimiento for select to authenticated using (usuario_id = (select auth.uid()));
+create policy ver_propio on public.consentimiento for select to authenticated
+  using (usuario_id = (select auth.uid()) and not interno.cuenta_bloqueada(usuario_id));
 create policy registrar_propio on public.consentimiento for insert to authenticated
-  with check (usuario_id = (select auth.uid()) and (
+  with check (usuario_id = (select auth.uid()) and not interno.cuenta_bloqueada(usuario_id) and (
     public.puede_administrar(paciente_id)
     or (tipo_consentimiento_codigo <> 'investigacion' and (paciente_id is null or public.puede_ver(paciente_id)))));
 
 grant select, insert on public.reporte_contacto to authenticated;
-create policy ver_propio on public.reporte_contacto for select to authenticated using (usuario_id = (select auth.uid()));
-create policy crear_propio on public.reporte_contacto for insert to authenticated with check (usuario_id = (select auth.uid()));
+create policy ver_propio on public.reporte_contacto for select to authenticated
+  using (usuario_id = (select auth.uid()) and not interno.cuenta_bloqueada(usuario_id));
+create policy crear_propio on public.reporte_contacto for insert to authenticated
+  with check (usuario_id = (select auth.uid()) and not interno.cuenta_bloqueada(usuario_id));
 
 -- invitacion, bitacora_acceso y exportacion_investigacion no tienen políticas ni privilegios: solo las usa el servidor.
 comment on table public.invitacion is 'Sin acceso desde la app: se usa con crear_invitacion y canjear_invitacion.';

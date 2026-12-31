@@ -118,6 +118,7 @@ create table public.usuario (
   nombre    text not null,
   correo    text,
   telefono  text,
+  bloqueado_en timestamptz,
   creado_en      timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
   eliminado_en   timestamptz
@@ -138,8 +139,10 @@ create table public.paciente (
 );
 comment on column public.paciente.usuario_id is 'Opcional: el paciente puede no tener cuenta.';
 comment on column public.paciente.nombre_preferido is 'Dato de identidad; nunca se exporta.';
+comment on column public.usuario.bloqueado_en is
+  'Cuenta en bloqueo por cancelación (docs/legal/investigacion.md §9). Nadie la ve, no registra y no se exporta. La pone bloquear_cuenta.';
 comment on column public.paciente.bloqueado_en is
-  'Cancelación en bloqueo (spec 013): mientras tenga valor, ningún acompañante tiene acceso. Solo lo cambia el servidor.';
+  'Expediente en bloqueo: nadie lo ve, tampoco el paciente, y no se exporta. La pone bloquear_cuenta.';
 
 create table public.vinculo_acompanante (
   id                uuid primary key default gen_random_uuid(),
@@ -266,7 +269,8 @@ create table public.registro_toma (
   creado_en      timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
   eliminado_en   timestamptz,
-  foreign key (dosis_programada_id, paciente_id) references public.dosis_programada (id, paciente_id)
+  -- El id de la dosis deriva de su fecha: la anonimización (spec 021) lo reemplaza y los registros lo siguen.
+  foreign key (dosis_programada_id, paciente_id) references public.dosis_programada (id, paciente_id) on update cascade
 );
 
 create table public.cita (

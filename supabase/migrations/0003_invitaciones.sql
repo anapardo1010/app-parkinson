@@ -61,6 +61,10 @@ begin
     raise exception 'Primero complete su registro.' using errcode = '42501';
   end if;
 
+  if interno.cuenta_bloqueada(yo) then
+    raise exception 'Esta cuenta está bloqueada.' using errcode = '42501';
+  end if;
+
   -- Un canje a la vez por persona: así no se salta el límite con peticiones simultáneas.
   perform pg_advisory_xact_lock(hashtextextended(yo::text, 0));
   -- Límite provisional: 5 fallos por hora.
@@ -77,7 +81,7 @@ begin
    for update;
   select * into pac from public.paciente p where p.id = inv.paciente_id;
 
-  if inv.id is null or pac.eliminado_en is not null or pac.bloqueado_en is not null then
+  if inv.id is null or pac.eliminado_en is not null or interno.paciente_bloqueado(pac.id) then
     fallo := 'codigo_invalido';
   elsif pac.usuario_id = yo then
     return query select 'es_su_paciente', null::uuid, null::uuid;

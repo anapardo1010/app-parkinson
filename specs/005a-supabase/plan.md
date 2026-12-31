@@ -24,7 +24,10 @@ tiempo, columnas editables, bitácora) lo ponen disparadores del esquema `intern
 | Ids de lo que publica el servidor (cuestionarios, medicamentos, contenido, directorio, documentos) | `text`, iguales a los del celular (`animo-diario-v1`) | No se generan en el celular; 005c no tiene que traducirlos. Lo que crea la persona sí es `uuid` |
 | `auth_id` | No existe | `usuario.id` ya es `auth.users.id` |
 | Fila hija y `paciente_id` | Llave foránea compuesta `(padre_id, paciente_id)` | La base lo garantiza sin disparador |
-| Cancelación en bloqueo | `paciente.bloqueado_en`, que solo cambia el servidor | `solicitud_arco` es del spec 013; ese spec activará la marca |
+| Cancelación en bloqueo | `usuario.bloqueado_en` y `paciente.bloqueado_en`; las pone `bloquear_cuenta`, solo con la llave del servidor | Punto 12 del spec. La de `paciente` cubre a quien no tiene cuenta. `solicitud_arco` es del 013 |
+| Alcance del bloqueo | Nadie ve los datos: ni el paciente ni sus acompañantes. Una cuenta de acompañante bloqueada tampoco aparece, pero lo que registró se conserva | `docs/legal/investigacion.md` §9.3 y §9.6 |
+| Cómo se entera la app | `cuenta_bloqueada()` para la propia; el vínculo desaparece para el acompañante | 005c, punto 7: sin una señal, solo vería listas vacías |
+| Id de la dosis | La llave de `registro_toma` usa `on update cascade` | El id deriva de la fecha y el 021 lo reemplazará |
 | `creado_en` | Se respeta la hora del celular si no es futura; `actualizado_en` siempre es de la base | Una dosis registrada sin internet conserva su momento |
 | Correo y teléfono | Cada quien ve solo su fila de `usuario`; los nombres salen de `personas_de_paciente` | Un acompañante no necesita el correo de otro |
 | Código fallido | `canjear_invitacion` **devuelve** el motivo en vez de lanzar error | Un error desharía el conteo de intentos |
@@ -71,6 +74,14 @@ Archivos: `.github/workflows/{base-de-datos,latido,respaldo}.yml`, `supabase/scr
 - [x] Pruebas de la base en cada PR; latido cada 3 días; respaldo semanal cifrado.
 - [x] Probar en local: latido por HTTP, respaldo, descifrado y restauración con conteos iguales.
 
-### 6. Documentos y cierre
+### 6. Preparar la cancelación (punto 12, agregado después de la primera revisión)
+Archivos: `migrations/0001`, `0002`, `0003` (aún no están en `main`), `tests/08_bloqueo.test.sql`
+- [x] Pruebas: con la paciente bloqueada, ni ella ni sus acompañantes ven, registran o deshacen nada; con un acompañante
+      bloqueado, la paciente conserva sus datos y él no aparece; la app no puede bloquear ni desbloquear; bloquear
+      dos veces conserva la primera fecha; los códigos sin usar vencen; cambiar el id de una dosis arrastra sus registros.
+- [x] `bloquear_cuenta(usuario_id uuid) → void` (solo `service_role`), `cuenta_bloqueada() → boolean`.
+- [x] No se construye la anonimización ni la reactivación (021 y 013).
+
+### 7. Documentos y cierre
 Archivos: `supabase/README.md`, `.env.example`, `spec.md`, `specs/README.md`
 - [x] Verificar, revisar el código, marcar criterios, commit, push y PR.
