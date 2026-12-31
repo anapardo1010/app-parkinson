@@ -1,6 +1,6 @@
 # Spec 005a — Supabase: esquema y seguridad
 
-Estado: **implementado en local** (faltan latido y respaldo en GitHub, y aplicar las migraciones al proyecto real) · Ola 1 · Depende de: 011 (puede ir en paralelo con 012: solo toca `supabase/`, `.github/workflows/` y `.env.example`) · Bloquea: 005b, 005c y todo lo que guarda en la nube
+Estado: **implementado** · migraciones aplicadas al proyecto "tulipan" el 31 de diciembre de 2026 (faltan los secretos del latido y el respaldo en GitHub) · Ola 1 · Depende de: 011 (puede ir en paralelo con 012: solo toca `supabase/`, `.github/workflows/` y `.env.example`) · Bloquea: 005b, 005c y todo lo que guarda en la nube
 
 Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app todavía no se conecta (eso es 005b y 005c).
 
@@ -85,7 +85,7 @@ Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app tod
       proyecto local y está documentada.
       *(Restauración probada en local. Falta correr ambos en GitHub: necesitan los secretos, el destino y las migraciones.)*
 - [x] Ningún secreto en el repositorio (revisar el diff).
-- [ ] Migraciones aplicadas al proyecto "tulipan" (lo confirma la persona que tiene acceso).
+- [x] Migraciones aplicadas al proyecto "tulipan" (lo confirma la persona que tiene acceso).
 
 ## Pendiente (decide el equipo)
 
