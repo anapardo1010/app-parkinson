@@ -6,6 +6,8 @@ export type ErrorAcceso =
   | 'codigo_vencido'
   | 'demasiados_intentos'
   | 'correo_invalido'
+  | 'cuenta_bloqueada'
+  | 'otra_cuenta'
   | 'desconocido';
 
 export const MENSAJES: Record<ErrorAcceso, { titulo: string; texto: string }> = {
@@ -29,6 +31,15 @@ export const MENSAJES: Record<ErrorAcceso, { titulo: string; texto: string }> = 
     titulo: 'Revise su correo',
     texto: 'Parece que al correo le falta algo. Debe verse como nombre@ejemplo.com.',
   },
+  // Provisional: el texto lo define el asesor legal (spec 013, fase B).
+  cuenta_bloqueada: {
+    titulo: 'Su cuenta está bloqueada',
+    texto: 'Se pidió cancelar esta cuenta. Ya no se puede usar y sus datos se quitaron de este celular.',
+  },
+  otra_cuenta: {
+    titulo: 'Ese correo es de otra cuenta',
+    texto: 'Escriba el correo con el que usa la app en este celular. Para cambiar de cuenta, primero cierre la sesión en Perfil.',
+  },
   desconocido: {
     titulo: 'Algo salió mal',
     texto: 'No pudimos completar este paso. Intente de nuevo en un momento.',
@@ -43,6 +54,8 @@ type Forma = { name?: unknown; code?: unknown; status?: unknown; message?: unkno
 export function clasificarError(e: unknown, opciones: { enviadoEn?: number; ahora?: number } = {}): ErrorAcceso {
   const f = (typeof e === 'object' && e !== null ? e : {}) as Forma;
   const mensaje = typeof f.message === 'string' ? f.message : '';
+  // Las consultas a tablas no lanzan la falla de red: la devuelven como texto y sin código.
+  if (f.code === '' && /fetch|network|abort/i.test(mensaje)) return 'sin_internet';
   if (f.name === 'AuthRetryableFetchError' || (e instanceof TypeError && /fetch|network/i.test(mensaje))) return 'sin_internet';
   if (f.status === 429 || f.code === 'over_email_send_rate_limit' || f.code === 'over_request_rate_limit') return 'demasiados_intentos';
   if (f.code === 'email_address_invalid' || f.code === 'validation_failed') return 'correo_invalido';

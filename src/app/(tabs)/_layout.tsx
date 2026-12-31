@@ -16,7 +16,7 @@ const PESTANAS: { nombre: string; titulo: string; icono: NombreIcono }[] = [
 export default function LayoutPestanas() {
   const { contexto } = useSesion();
   const insets = useSafeAreaInsets();
-  if (!contexto) return <Redirect href="/bienvenida" />;
+  if (!contexto) return <Redirect href="/" />;
 
   return (
     <Tabs

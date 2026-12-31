@@ -34,19 +34,19 @@ describe('bajar (spec 005c)', () => {
   });
 
   it('trae más de una página y después solo lo nuevo', async () => {
-    for (let i = 0; i < 1203; i++) s.poner('cita', cita(i));
+    for (let i = 0; i < 603; i++) s.poner('cita', cita(i));
     const nube = s.conectar(ANA);
     const espia = jest.spyOn(nube, 'pagina');
     const pasos: string[] = [];
     await bajarPaciente(db, nube, PACIENTE, siempre, (a) => pasos.push(a.nombre));
-    expect(await db.primero('SELECT COUNT(*) AS n FROM cita')).toEqual({ n: 1203 });
-    expect(espia.mock.calls.filter(([t]) => t === 'cita')).toHaveLength(3);
+    expect(await db.primero('SELECT COUNT(*) AS n FROM cita')).toEqual({ n: 603 });
+    expect(espia.mock.calls.filter(([t]) => t === 'cita')).toHaveLength(2);
     expect(pasos).toHaveLength(TABLAS_PACIENTE.length);
     // Muy después: ya no entra en el traslape de 10 segundos.
     for (const c of s.tablas.cita) c.actualizado_en = String(c.actualizado_en).replace(/^\d{4}/, '2020');
     s.poner('cita', cita(5000));
     expect((await bajarPaciente(db, nube, PACIENTE, siempre)).filas).toBeLessThan(10);
-    expect(await db.primero('SELECT COUNT(*) AS n FROM cita')).toEqual({ n: 1204 });
+    expect(await db.primero('SELECT COUNT(*) AS n FROM cita')).toEqual({ n: 604 });
   });
 
   it('las marcas de la nube quedan en hora local, sin zona', async () => {

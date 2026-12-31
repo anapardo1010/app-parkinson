@@ -9,12 +9,12 @@ export function avisar(titulo: string, mensaje: string) {
   }
 }
 
-export function confirmar(titulo: string, mensaje: string, accion: string, alConfirmar: () => void) {
+export function confirmar(titulo: string, mensaje: string, accion: string, alConfirmar: () => void, cancelar = 'Cancelar') {
   if (Platform.OS === 'web') {
     if (window.confirm(`${titulo}\n\n${mensaje}`)) alConfirmar();
   } else {
     Alert.alert(titulo, mensaje, [
-      { text: 'Cancelar', style: 'cancel' },
+      { text: cancelar, style: 'cancel' },
       { text: accion, style: 'destructive', onPress: alConfirmar },
     ]);
   }

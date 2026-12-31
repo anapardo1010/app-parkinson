@@ -5,7 +5,7 @@ import { Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Titulo } from '@
 import { CampoCodigo, MensajeError } from '@/components/registro';
 import { confirmarCodigo, ESPERA_REENVIO_S, pedirCodigo } from '@/data/nube/acceso';
 import { obtenerNube } from '@/data/nube/cliente';
-import { buscarCuenta } from '@/data/nube/cuenta';
+import { buscarCuenta, cerrarSesionNube } from '@/data/nube/cuenta';
 import { ErrorAcceso, ErrorNube, MENSAJES } from '@/data/nube/errores';
 import { useRegistro } from '@/features/registro/borrador';
 import { irSinRegreso } from '@/features/registro/navegar';
@@ -15,7 +15,7 @@ import { colores, espacio } from '@/theme';
 
 /** Paso 4: el código que llegó por correo. Si la cuenta ya existe, entra; si no, sigue el registro. */
 export default function Codigo() {
-  const { activar, confirmarCorreo, authId, correoSesion } = useSesion();
+  const { activar, confirmarCorreo, authId, correoSesion, contexto } = useSesion();
   const { correo, enviadoEn, rol, cambiar } = useRegistro();
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState<ErrorAcceso | null>(null);
@@ -41,6 +41,11 @@ export default function Codigo() {
       if (!id || necesitaVerificar({ authId, correoSesion }, correo)) {
         const r = await confirmarCodigo(nube, correo, codigo, enviadoEn);
         if (!r.ok) return setError(r.error);
+        // Volvía a entrar porque venció su sesión: con otra cuenta se perdería lo que falta enviar.
+        if (contexto && contexto.usuarioId !== r.authId) {
+          await cerrarSesionNube(nube);
+          return setError('otra_cuenta');
+        }
         confirmarCorreo(r.authId, r.correo);
         id = r.authId;
       }

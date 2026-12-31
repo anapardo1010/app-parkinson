@@ -1,8 +1,8 @@
 import { necesitaVerificar, siguientePaso } from '@/features/registro/pasos';
 
 describe('a dónde va la persona después de confirmar su correo (revisión I-2, I-3)', () => {
-  it('con cuenta completa va a Hoy, aunque no haya elegido rol', () => {
-    expect(siguientePaso({ hayCuenta: true, pacientes: 1, rol: null })).toBe('/hoy');
+  it('con cuenta completa baja sus datos, aunque no haya elegido rol', () => {
+    expect(siguientePaso({ hayCuenta: true, pacientes: 1, rol: null })).toBe('/registro/bajando');
   });
   it('acompañante sin nadie a quien acompañar va a unirse', () => {
     expect(siguientePaso({ hayCuenta: true, pacientes: 0, rol: null })).toBe('/unirse');

@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icono } from '@/components/Icono';
+import { FilaSincronizacion } from '@/components/sincronizacion';
 import { Pantalla, Secundario, Titulo } from '@/components/ui';
-import { estadoConsentimiento, registrarConsentimiento, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
+import { estadoConsentimiento, reintentarFallidos, registrarConsentimiento, resumenCola, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
 import { avisar, confirmar } from '@/lib/avisar';
 import { notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
 import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
+import { useRegistro } from '@/features/registro/borrador';
 import { irSinRegreso } from '@/features/registro/navegar';
+import { avisoAlSalir, estadoEnPerfil } from '@/features/sincronizacion/texto';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -30,12 +33,18 @@ function Fila({ titulo, detalle, onPress }: { titulo: string; detalle?: string; 
   );
 }
 
+const ESPERA_AL_SALIR_MS = 5000;
+
 export default function Perfil() {
-  const { db, contexto, acceso, salir, refrescar, correoSesion } = useSesion();
+  const { db, contexto, acceso, salir, refrescar, correoSesion, sincronizarAhora, sesionVencida } = useSesion();
+  const { reiniciar } = useRegistro();
+  const [enviando, setEnviando] = useState(false);
+  const [saliendo, setSaliendo] = useState(false);
   const [recordatorios, setRecordatorios] = useState(false);
   const datos = useDatos(async (db, u, p) => ({
     consentimiento: await estadoConsentimiento(db, u),
     perfil: await ultimaAplicacion(db, u, p, 'perfil-inicial'),
+    cola: await resumenCola(db),
   }));
   if (!contexto || !acceso) return null;
   const esPaciente = acceso.rol === 'paciente';
@@ -51,6 +60,44 @@ export default function Perfil() {
     avisar('Recordatorios', ok ? 'Listo: recibirá un aviso a cada hora de medicamento.' : 'Para recibir avisos, permita las notificaciones en la configuración del celular.');
   };
 
+  const enviarAhora = async () => {
+    if (!db || enviando) return;
+    if (sesionVencida) {
+      reiniciar();
+      return router.push('/registro/correo');
+    }
+    setEnviando(true);
+    try {
+      await reintentarFallidos(db);
+      await sincronizarAhora?.();
+    } finally {
+      setEnviando(false);
+      refrescar();
+    }
+  };
+
+  const cerrarSesion = async () => {
+    if (!db || saliendo) return;
+    setSaliendo(true);
+    try {
+      // Un último intento de enviar lo que falte, sin hacer esperar a quien no tiene internet.
+      if ((await resumenCola(db)).pendientes) await Promise.race([sincronizarAhora?.(), new Promise((listo) => setTimeout(listo, ESPERA_AL_SALIR_MS))]);
+      const falta = avisoAlSalir(await resumenCola(db));
+      confirmar(
+        falta ? 'Faltan registros por enviar' : 'Cerrar sesión',
+        falta ?? 'Sus datos quedan guardados en la nube y se quitan de este celular. Para volver a entrar necesitará su correo.',
+        falta ? 'Salir de todos modos' : 'Cerrar sesión',
+        async () => {
+          await salir();
+          irSinRegreso('/bienvenida');
+        },
+        falta ? 'Esperar' : 'Cancelar',
+      );
+    } finally {
+      setSaliendo(false);
+    }
+  };
+
   return (
     <Pantalla>
       <View style={{ gap: 4, marginBottom: espacio.l }}>
@@ -61,6 +108,7 @@ export default function Perfil() {
       </View>
 
       <View style={{ borderTopWidth: 1, borderColor: colores.borde }}>
+        {datos && <FilaSincronizacion estado={estadoEnPerfil(datos.cola, sesionVencida, new Date())} ocupado={enviando} onPress={enviarAhora} />}
         <Fila titulo="Acompañantes" detalle={esPaciente ? 'Quién le ayuda con su seguimiento' : `Quién acompaña a ${acceso.nombre}`} onPress={() => router.push('/acompanantes')} />
         <Fila
           titulo="Conocerle mejor"
@@ -113,13 +161,8 @@ export default function Perfil() {
         {!esPaciente && <Fila titulo="Acompañar a alguien más" detalle="Con el código que le compartan" onPress={() => router.push('/unirse')} />}
         <Fila
           titulo="Cerrar sesión"
-          detalle={correoSesion ?? 'Salir en este celular'}
-          onPress={() =>
-            confirmar('Cerrar sesión', 'Sus datos quedan guardados. Para volver a entrar necesitará su correo.', 'Cerrar sesión', async () => {
-              await salir();
-              irSinRegreso('/bienvenida');
-            })
-          }
+          detalle={saliendo ? 'Un momento, por favor…' : correoSesion ?? 'Salir en este celular'}
+          onPress={cerrarSesion}
         />
       </View>
     </Pantalla>

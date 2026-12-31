@@ -160,7 +160,7 @@ describe('sincronizar (spec 005c)', () => {
     await sincronizar(ana, nubeAna, ANA);
     expect(s.tablas.vinculo_acompanante[0].estado_vinculo).toBe('retirado');
     const r = await sincronizar(luis, nubeLuis, LUIS);
-    expect(r).toMatchObject({ estado: 'ok', retirados: ['Ana'] });
+    expect(r).toMatchObject({ estado: 'ok', retirados: [{ pacienteId: PACIENTE, nombre: 'Ana' }] });
     for (const t of ['paciente', 'prescripcion', 'horario_toma', 'dosis_programada', 'cola_envio']) expect([t, await n(luis, t)]).toEqual([t, 0]);
     expect((await contextoDeUsuario(luis, LUIS)).pacientes).toEqual([]);
   });

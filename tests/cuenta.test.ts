@@ -1,4 +1,4 @@
-import { buscarCuenta, canjearCodigo, crearCuenta, crearInvitacionNube, MENSAJES_CANJE, retirarVinculoNube } from '@/data/nube/cuenta';
+import { buscarCuenta, canjearCodigo, crearCuenta, crearInvitacionNube, MENSAJES_CANJE } from '@/data/nube/cuenta';
 import { ErrorNube } from '@/data/nube/errores';
 import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
 import { contextoDeUsuario, estadoConsentimiento, guardarCuentaLocal, prepararBase } from '@/data/repositorio';
@@ -178,15 +178,5 @@ describe('vínculos retirados en la nube (revisión I-5)', () => {
     });
     const cuenta = (await buscarCuenta(cliente, LUIS))!;
     expect(cuenta.vinculos).toEqual([expect.objectContaining({ id: 'vin-1', estado_vinculo: 'retirado' })]);
-  });
-
-  it('retirarVinculoNube marca el vínculo como retirado en la nube', async () => {
-    const { cliente } = crearNubeSimulada();
-    const llamadas: unknown[] = [];
-    (cliente as unknown as { from: unknown }).from = () => ({
-      update: (cambio: unknown) => ({ eq: async (col: string, v: unknown) => (llamadas.push([cambio, col, v]), { error: null }) }),
-    });
-    await retirarVinculoNube(cliente, 'vin-1');
-    expect(llamadas).toEqual([[{ estado_vinculo: 'retirado' }, 'id', 'vin-1']]);
   });
 });

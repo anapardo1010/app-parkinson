@@ -5,16 +5,16 @@ import { Boton, Enlace, Etiqueta, Pantalla, Secundario, Segmentos, Titulo } from
 import { Icono } from '@/components/Icono';
 import { MensajeError } from '@/components/registro';
 import { obtenerNube } from '@/data/nube/cliente';
-import { crearInvitacionNube, retirarVinculoNube } from '@/data/nube/cuenta';
+import { crearInvitacionNube } from '@/data/nube/cuenta';
 import { ErrorAcceso, ErrorNube, MENSAJES } from '@/data/nube/errores';
 import { acompanantesDe, cambiarAvisoOff, retirarAcompanante } from '@/data/repositorio';
 import { Permiso } from '@/features/permisos/permisos';
-import { avisar, confirmar } from '@/lib/avisar';
+import { confirmar } from '@/lib/avisar';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
 export default function Acompanantes() {
-  const { db, contexto, acceso, refrescar } = useSesion();
+  const { db, contexto, acceso, refrescar, sincronizarAhora } = useSesion();
   const [permiso, setPermiso] = useState<Permiso>('solo_ver');
   const [invitacion, setInvitacion] = useState<{ codigo: string } | null>(null);
   const [errorCodigo, setErrorCodigo] = useState<ErrorAcceso | null>(null);
@@ -48,15 +48,10 @@ export default function Acompanantes() {
                 accessibilityRole="button"
                 accessibilityLabel={`Retirar a ${a.nombre}`}
                 onPress={() =>
-                  confirmar('Retirar acompañante', `${a.nombre} dejará de ver y registrar sus datos de inmediato. Lo que ya registró se conserva.`, 'Retirar', async () => {
+                  confirmar('Retirar acompañante', `${a.nombre} dejará de ver y registrar sus datos en cuanto los dos celulares tengan internet. Lo que ya registró se conserva.`, 'Retirar', async () => {
                     if (db) await retirarAcompanante(db, contexto.usuarioId, acceso.pacienteId, a.id);
-                    // También en la nube, para que deje de ver sus datos en su celular.
-                    try {
-                      await retirarVinculoNube(obtenerNube(), a.id);
-                    } catch {
-                      avisar('Falta un paso', 'Ya no verá sus datos en este celular. Cuando tenga internet, vuelva a retirarle para que tampoco los vea en el suyo.');
-                    }
                     refrescar();
+                    void sincronizarAhora?.();
                   })
                 }
                 style={{ minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' }}

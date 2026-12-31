@@ -12,8 +12,8 @@ export type Resultado = {
   estado: 'ok' | 'sin_internet' | 'temporal' | 'sin_sesion' | 'bloqueada' | 'cancelada';
   /** Llegó algo de la nube: las pantallas deben volver a leer. */
   huboCambios: boolean;
-  /** Nombres de las personas que esta cuenta dejó de acompañar. Sus datos ya no están en el celular. */
-  retirados: string[];
+  /** Personas que esta cuenta dejó de acompañar. Sus datos ya no están en el celular. */
+  retirados: { pacienteId: string; nombre: string }[];
   /** Pacientes cuyos horarios cambiaron: hay que reprogramar sus recordatorios. */
   horariosDe: string[];
 };
@@ -60,7 +60,7 @@ export async function sincronizar(
     for (const p of antes.filter((x) => !vigentes.has(x.pacienteId))) {
       continuar();
       await vaciarPaciente(db, p.pacienteId);
-      r.retirados.push(p.nombre);
+      r.retirados.push({ pacienteId: p.pacienteId, nombre: p.nombre });
       r.huboCambios = true;
     }
 
