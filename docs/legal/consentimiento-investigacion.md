@@ -43,8 +43,12 @@ de arriba. Contestar sobre su ánimo puede incomodarle; puede saltarse esas preg
 
 **Beneficios.** No recibirá pago ni un beneficio directo. Tampoco le cuesta nada. Puede ayudar a otras personas en el futuro.
 
-**Puede salirse cuando quiera,** sin dar razones, en **Perfil → Mis datos y privacidad**. Sus datos ya no entran en los estudios
-siguientes. Lo que ya se analizó o publicó no se puede deshacer.
+**Puede salirse cuando quiera,** sin dar razones, en **Perfil → Mis datos y privacidad**. Desde ese momento ya no
+tomamos más datos suyos para este estudio. Lo que ya se analizó o publicó no se puede deshacer.
+
+**Solo es para este estudio.** Si queremos usar sus datos en otro, le preguntaremos de nuevo.
+
+**Su copia.** Puede leer y descargar este documento cuando quiera en **Perfil → Mis datos y privacidad**.
 
 **Si hay novedades** que puedan cambiar su decisión, se las diremos en la app.
 
@@ -70,6 +74,9 @@ Botones, del mismo tamaño y sin ninguno elegido: **Sí, quiero participar** · 
 | Confidencialidad | RIS 21-VIII | Cubierto |
 | Información nueva | RIS 21-IX | Cubierto |
 | Atención e indemnización por daños | RIS 21-X; NOM-012 num. 10.6 | **Pendiente:** duda 11 de [revision-abogado.md](revision-abogado.md) |
+| Gastos adicionales a cargo de la investigación | RIS 21-XI | Cubierto: participar no le cuesta |
+| Copia para la persona | RIS 22-V | Cubierto si la app permite descargarla (013 fase B) |
+| Institución de salud responsable | LGS 100-V; RIS 14-VI | **Pendiente:** duda 22 |
 | Aprobación del comité | RIS 22-II | **Pendiente** |
 | Dos testigos y firma | RIS 22-III y IV | **Pendiente:** duda 10 |
 | Consentimiento expreso para datos sensibles | Ley 8 | Cubierto con el mecanismo de la app, sujeto a la duda 2 |

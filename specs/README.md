@@ -19,7 +19,7 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | 1 | 005a Supabase: esquema y seguridad | Spec listo · **puede empezar ya** | 011 | 012, 013 fase A |
 | 1 | 005b Registro con correo y fin de la demo | Spec listo | 005a | 013 (investigación) |
 | 1 | 005c Sin internet y sincronización | Spec listo | 005b | 013 (investigación) |
-| 2 | 013 Legal (aviso de privacidad, ARCO) | Spec listo · **fase A puede empezar ya** | Fase B: 005c | Fase A: todo · Fase B: 002, 003, 014, 006, 020 |
+| 2 | 013 Legal (aviso de privacidad, ARCO) | **Fase A implementada** (falta revisión del abogado) · fase B: spec listo | Fase B: 005c | Fase A: todo · Fase B: 002, 003, 014, 006, 020 |
 | 2 | 002 Ánimo (diario, GDS-15, PAS) | Por escribir | 005c | 013, 014, 006, 020 |
 | 2 | 003 Síntomas (WOQ y cuidadores, ocultos) | Por escribir | 002 | 013, 014, 006, 020 |
 | 2 | 014 Directorio de Puebla | Por escribir | 005c | 013, 002, 006, 020 |

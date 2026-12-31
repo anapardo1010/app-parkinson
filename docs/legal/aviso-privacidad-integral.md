@@ -21,8 +21,8 @@ En este aviso, "nosotros" es la persona responsable y su equipo.
 
 | Datos | ¿Son sensibles? |
 | --- | --- |
-| Nombre o como prefiere que le llamen, y correo | No |
-| Año de nacimiento, sexo y estado donde vive | No |
+| Nombre o como prefiere que le llamen, y correo | Por sí solos no. Junto con su cuenta, **sí** |
+| Año de nacimiento, sexo y estado donde vive | Por sí solos no. Junto con su cuenta, **sí** |
 | Año o tiempo de diagnóstico, y quién le ayuda con su tratamiento | **Sí, son de salud** |
 | Medicamentos, dosis, horarios e indicaciones | **Sí, son de salud** |
 | Tomas registradas u omitidas, su hora y el motivo | **Sí, son de salud** |
@@ -30,12 +30,14 @@ En este aviso, "nosotros" es la persona responsable y su equipo.
 | Ánimo, síntomas, respuestas a cuestionarios y sus puntajes | **Sí, son de salud** |
 | Citas: especialidad, médico, lugar, fecha y notas | **Sí, son de salud** |
 
+Tener una cuenta como persona con Parkinson ya dice algo de su salud. Por eso cuidamos **todos** sus datos como sensibles.
+
 **Si usted acompaña a alguien**
 
 | Datos | ¿Son sensibles? |
 | --- | --- |
 | Nombre y correo | No |
-| Parentesco o relación con la persona, y permisos que ella le dio | No |
+| Parentesco o relación con la persona, y permisos que ella le dio | **Sí.** Revelan que ella vive con Parkinson |
 | Lo que usted registra sobre la persona | **Sí. Son datos de salud de ella** |
 
 **De todas las personas que usan la app**
@@ -43,8 +45,8 @@ En este aviso, "nosotros" es la persona responsable y su equipo.
 | Datos | ¿Son sensibles? |
 | --- | --- |
 | Lo que aceptó o rechazó, y la fecha | No |
-| Registro de quién consultó o anotó datos de salud | No |
-| Comentarios que nos envía sobre el directorio | No |
+| Registro de quién anotó o cambió datos de salud | **Sí** |
+| Comentarios que nos envía | Sí, si escribe algo sobre su salud |
 | Datos que el celular envía de forma automática: dirección de internet (IP), modelo, versión de la app, fallas e identificador para notificaciones | No |
 
 Casi todos los datos nos los da usted. Si tiene acompañantes, ellos también pueden registrar datos sobre usted. Esos registros
@@ -84,14 +86,19 @@ Puede cambiar de opinión cuando quiera en **Perfil → Mis datos y privacidad**
 | Empresa | Qué hace | Qué recibe |
 | --- | --- | --- |
 | Supabase | Guarda la base de datos y las cuentas | Todos los datos de la sección 2 |
-| Resend | Envía los correos con su código | Correo y contenido del mensaje |
+| Google (Gmail) | Envía los correos con su código | Correo y contenido del mensaje |
 | Expo | Entrega las notificaciones, por medio de Google | Identificador de su celular y un texto **sin** su medicamento ni la palabra Parkinson |
+| [PENDIENTE: servicios de respaldo] | Preparan y guardan copias de seguridad | Todos los datos de la sección 2. La copia se guarda cifrada |
 | [PENDIENTE: servicio de reporte de errores] | Nos avisa de fallas | Datos técnicos, **sin** datos de salud ni su nombre |
 
-No usan sus datos de salud para fines propios. Algunas conservan datos técnicos sobre el uso de su servicio.
+Sus datos también se guardan en su celular y, si comparte sus registros, en el de las personas que invitó.
+
+Las empresas no usan sus datos de salud para fines propios. Algunas conservan datos técnicos sobre el uso de su servicio.
 
 **Transferencias.** No damos sus datos a otras personas o empresas. La excepción es cuando una ley o una autoridad competente lo exige;
-en ese caso la ley no pide su consentimiento. Si algún día queremos hacer otra transferencia, le preguntaremos antes si la acepta.
+en ese caso la ley no pide su consentimiento. Si la investigación la hace
+una institución distinta de nosotros, el consentimiento de investigación dirá su nombre y le preguntará si acepta que reciba sus datos.
+Para cualquier otra transferencia también le preguntaremos antes.
 
 ## 6. Datos automáticos y cálculos de la app
 
@@ -171,18 +178,19 @@ de la sección 8.
 
 ## 11. Cuánto tiempo guardamos sus datos
 
-Mientras tenga su cuenta. Después, lo que dice la sección 9.
+Mientras use su cuenta. Si pasa 2 años sin usarla [PENDIENTE: confirmar plazo de inactividad], le escribiremos. Si no nos contesta en
+30 días, bloqueamos sus datos y seguimos los pasos de la sección 9. Hacemos lo mismo si el proyecto termina.
 
 ## 12. Cómo los protegemos
 
-Usamos acceso por persona, conexiones cifradas, respaldos cifrados y un registro de quién consulta los datos. El equipo está obligado a
+Usamos acceso por persona, conexiones cifradas, respaldos cifrados y un registro de quién anota o cambia los datos. El equipo está obligado a
 guardar confidencialidad. Ningún sistema es perfecto. Si ocurre un problema que le afecte de forma importante, le avisaremos **de
 inmediato**: qué pasó, qué datos, qué puede hacer y qué hicimos.
 
 ## 13. Si alguien le ayuda a usar la app
 
 La decisión de aceptar es de usted. Alguien puede leerle este aviso o ayudarle con el celular, pero no decidir en su lugar.
-Solo puede aceptar por usted quien tenga su representación legal. La app es para personas de 18 años o más.
+Por ahora no abrimos cuentas a través de un representante legal. Un representante sí puede usar los derechos de la sección 8. La app es para personas de 18 años o más.
 
 ## 14. Cambios a este aviso
 
@@ -203,7 +211,7 @@ Los números son los de la tabla 3.1 de [investigacion.md](investigacion.md).
 | 4 | Finalidades y consentimiento | 15-III | 3 | Cubierto |
 | 5 | Negarse a lo opcional | 15-IV | 4 | Cubierto |
 | 6 | Limitar uso o divulgación | 15-IV | 7 | Cubierto |
-| 7 | Transferencias y aceptación | 35 | 5 | Cubierto: no hay transferencias que pidan consentimiento |
+| 7 | Transferencias y aceptación | 35 | 5 | **Pendiente:** dudas 6 y 8 de [revision-abogado.md](revision-abogado.md) |
 | 8 | Derechos ARCO | 15-V | 8 y 9 | **Incompleto:** falta correo y persona encargada |
 | 9 | Revocación | 7 | 10 | Cubierto |
 | 10 | Datos automáticos | 15-II | 2 y 6 | Cubierto |

@@ -13,7 +13,7 @@ Domicilio: [PENDIENTE: domicilio completo del responsable].
 
 **Qué datos usamos.** Su nombre, correo, año de nacimiento, sexo y estado donde vive. También datos técnicos de su celular.
 
-Usamos además **datos de salud**, que la ley protege más:
+Usamos además **datos de salud**. Son sensibles y la ley los protege más:
 
 - su diagnóstico;
 - sus medicamentos, tomas y citas;
@@ -50,6 +50,7 @@ También puede ver, corregir o cancelar sus datos. Todo está en **Perfil → Mi
 | Datos, y cuáles son sensibles (15-II) | Qué datos usamos | Cubierto |
 | Finalidades, y cuáles requieren consentimiento (15-III) | Para qué los usamos; la investigación es aparte | Cubierto |
 | Opciones para limitar el uso (15-IV) | Usted decide | Cubierto |
+| Cómo negarse a lo opcional (Lin. 36) | La investigación es aparte; Usted decide | Cubierto |
 | Sitio del aviso integral (16-II) | ¿Quiere leer todo? | **Incompleto:** falta sitio público |
 
 "Leer el aviso completo" abre [aviso-privacidad-integral.md](aviso-privacidad-integral.md) dentro de la app.

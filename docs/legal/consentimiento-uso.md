@@ -42,8 +42,9 @@ Al tocar **Acepto**, usted dice que:
 - da su permiso para que Araliz López Pintor use su nombre, su correo y su relación con la persona a quien acompaña;
 - cuidará la información de esa persona y no la compartirá sin su permiso.
 
-**Los datos de salud son de la persona a quien acompaña.** Ella debe dar su propio permiso. Usted no puede aceptar por ella, salvo que
-tenga su representación legal. En ese caso, escríbanos antes a [PENDIENTE: correo para solicitudes ARCO].
+**Los datos de salud son de la persona a quien acompaña.** Ella debe dar su propio permiso. Usted no puede aceptar por ella.
+Si ella no puede decidir por su cuenta, por ahora no podemos abrirle una cuenta. Escríbanos a
+[PENDIENTE: correo para solicitudes ARCO].
 
 Botones, del mismo tamaño y sin ninguno elegido: **Acepto** · **No acepto**
 Enlace: **Leer el aviso completo**

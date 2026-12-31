@@ -74,6 +74,8 @@ Una app obtiene datos por medio electrónico. Por eso debe mostrar primero el **
 - las fracciones I a IV del art. 15: responsable y domicilio, datos y cuáles son sensibles, finalidades, y opciones para limitar el uso;
 - el **sitio** donde se consulta el integral. Debe estar disponible en el mismo medio, gratis y siempre (Lin. 37).
 
+Los Lineamientos piden además distinguir las finalidades necesarias de las que no lo son, y decir cómo negarse a estas (Lin. 36).
+
 La ley de 2025 pide más que los Lineamientos de 2013: ahora los datos y las opciones también van en el simplificado.
 
 **Cuándo:** antes de obtener los datos (Regl. arts. 11 y 27; Lin. 12-I). Probar que se mostró le toca al responsable (Regl. art. 31).
@@ -127,8 +129,10 @@ Aunque no es obligatorio, el aviso **sí nombra** a los proveedores y dice que e
 | Proveedor | Para qué | Contrato de datos (consultado el 30-12-2026) | Atención |
 | --- | --- | --- | --- |
 | Supabase | Base de datos y cuentas; Virginia, EE. UU. | [DPA](https://supabase.com/legal/dpa) dentro de sus términos. Borra en 30 días al terminar | Metadatos y registros técnicos pueden procesarse en otra región. Pide que el cliente obtenga el consentimiento expreso para salud |
-| Resend | Correos con el código | [DPA](https://resend.com/legal/dpa). Opera en EE. UU. Borra en 90 días al cerrar la cuenta | Conserva datos de uso de la cuenta como responsable propio. El servicio de correo aún no está decidido (005b) |
+| Google (Gmail) | Correos con el código **durante el piloto** (005b) | Sin revisar | Los correos enviados quedan en la cuenta, y la lista de destinatarios revela salud. Una cuenta personal mezcla esos datos con los de una persona: conviene la cuenta de la app desde el inicio |
+| Resend | Correos con el código, **al publicar en tiendas** | [DPA](https://resend.com/legal/dpa). Opera en EE. UU. Borra en 90 días al cerrar la cuenta | Conserva datos de uso de la cuenta como responsable propio. Al cambiar de Gmail a Resend hay que actualizar el aviso |
 | Expo | Avisos push | [Preguntas frecuentes](https://docs.expo.dev/push-notifications/faq/): no guarda el contenido más allá de la entrega | **No encontramos un contrato de encargo.** El aviso pasa después por Google |
+| Respaldo semanal: GitHub Actions y un almacén por definir (005a) | Copia cifrada de **toda** la base | Sin revisar: falta elegir el almacén | El archivo se genera en GitHub antes de cifrarse. Ambos son encargados y deben aparecer en el aviso |
 | Errores (Sentry u otro) | Fallas de la app | [DPA de Sentry](https://sentry.io/legal/dpa/) | **Su contrato prohíbe enviar datos de salud.** 017 debe garantizar que no salgan |
 
 El spec dice que ningún proveedor usa datos para fines propios. Eso es cierto para los datos de salud según estos contratos, pero
@@ -165,7 +169,8 @@ hay un impedimento legal o de autoridad, o ya se hizo. La negativa puede ser par
 se informa del derecho a acudir a la autoridad (Regl. art. 100). El art. 25 lista cuándo no hay obligación de cancelar.
 
 **Oposición a cálculos automáticos** (Ley art. 26-II): la app calcula puntajes y horarios frecuentes de *off* sin que intervenga una
-persona. Eso es analizar el estado de salud de forma automática. El aviso lo informa y ofrece oponerse.
+persona. El derecho aplica si eso produce efectos jurídicos no deseados o **afecta de manera significativa** a la persona. No es claro que
+sea el caso, porque la app no decide nada por ella. Por prudencia, el aviso lo informa y ofrece oponerse.
 
 ## 8. Revocar el consentimiento
 
@@ -184,6 +189,10 @@ persona. Eso es analizar el estado de salud de forma automática. El aviso lo in
 3. El bloqueo dura lo que la **prescripción** de las acciones derivadas de la relación (Ley art. 24). **La ley no da un número.**
 4. Al terminar, se avisa a la persona (Ley art. 24). El plazo se le informa desde la respuesta a su solicitud (Regl. art. 107-I).
 5. El responsable documenta sus plazos y procedimientos, y prueba que los cumple (Regl. arts. 38 y 39).
+6. **Aunque nadie lo pida**, los datos que ya no son necesarios se bloquean y se suprimen (Ley art. 10; Regl. art. 37).
+
+El punto 6 obliga a tener una regla para cuentas abandonadas y para el fin del proyecto. **Propuesta provisional:** tras 2 años sin usar la
+cuenta, se avisa por correo; si no hay respuesta en 30 días, se bloquea como en una cancelación. Al terminar el proyecto, igual.
 
 ### 9.2 Cuánto dura el bloqueo
 
@@ -270,7 +279,10 @@ nombre del acompañante.
 - Cuestionarios y revisión de expedientes son "sin riesgo" solo si no se identifica a la persona **ni se tratan aspectos sensitivos de su
   conducta** (RIS art. 17-I). Preguntar por ánimo puede subir la categoría.
 - El art. 23 del RIS está derogado desde 2014. No se debe citar como permiso para prescindir del escrito.
-- Dirige un profesional de la salud (LGS art. 100-V; NOM-012 num. 10.1). Quien investiga no obtiene personalmente el consentimiento de
+- Solo puede hacerse por **profesionales de la salud, en instituciones médicas** vigiladas por la autoridad sanitaria (LGS art. 100-V), y bajo
+  la responsabilidad de una **institución de atención a la salud** (RIS art. 14-VI). También pide el dictamen de los comités y la autorización
+  de quien dirige la institución (RIS art. 14-VII y VIII). Hoy Tulipán no tiene definida esa institución.
+- Dirige un profesional de la salud (NOM-012 num. 10.1). Quien investiga no obtiene personalmente el consentimiento de
   quien dependa de él (RIS art. 24; NOM-012 num. 10.7). Importa si se invita a pacientes propios.
 - Hay que proteger la identidad también al publicar (RIS art. 16; NOM-012 num. 12.3).
 
@@ -310,6 +322,9 @@ El aviso describe la versión 1.0. Publicarlo sin que esto funcione sería infor
 | Los reportes de errores no llevan datos de salud ni nombre | 017 |
 | La exportación solo incluye a quien tiene consentimiento vigente | 007 |
 | La llave del código se guarda aparte y solo sirve para retirar a quien deja de participar | 007 |
+| Al retirar a un acompañante, su celular deja de tener los datos | 005c: la bajada deja de traer filas, pero falta borrar las que ya tenía |
+| Queda registro de quién **anota o cambia** datos de salud | 005a. Registrar también las consultas sería mejor; hoy no está garantizado |
+| Las cuentas sin uso se avisan y se bloquean | Sin spec |
 | Los respaldos están cifrados y se vencen | 005a. Falta definir cuánto se guardan |
 | Se puede apagar el cálculo automático de patrones y puntajes | Sin spec. Mientras tanto se atiende por correo |
 

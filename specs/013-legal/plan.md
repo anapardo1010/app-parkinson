@@ -40,26 +40,26 @@ artículos en el texto. Lo que no se puede resolver sin abogado va a `revision-a
 
 **Archivo:** crear `docs/legal/investigacion.md`
 
-- [ ] Leer la ley, el Reglamento, los Lineamientos y las normas de investigación en salud desde su fuente oficial.
-- [ ] Escribir los nueve temas del spec, con artículo en cada requisito, y la política de cancelación.
-- [ ] Agregar encargados, promesas que la app debe cumplir y fuentes con fecha de consulta.
+- [x] Leer la ley, el Reglamento, los Lineamientos y las normas de investigación en salud desde su fuente oficial.
+- [x] Escribir los nueve temas del spec, con artículo en cada requisito, y la política de cancelación.
+- [x] Agregar encargados, promesas que la app debe cumplir y fuentes con fecha de consulta.
 
 ### Tarea 2: Documentos para la persona
 
 **Archivos:** crear `docs/legal/{aviso-privacidad-integral,aviso-privacidad-simplificado,consentimiento-uso,consentimiento-investigacion,terminos-de-uso}.md`
 
-- [ ] Integral, con la tabla de verificación al final.
-- [ ] Simplificado, consentimientos y términos.
+- [x] Integral, con la tabla de verificación al final.
+- [x] Simplificado, consentimientos y términos.
 
 ### Tarea 3: Revisión del abogado
 
 **Archivo:** crear `docs/legal/revision-abogado.md`
 
-- [ ] Datos pendientes del responsable y dudas concretas, con lo que se propuso y qué cambia según la respuesta.
+- [x] Datos pendientes del responsable y dudas concretas, con lo que se propuso y qué cambia según la respuesta.
 
 ### Tarea 4: Verificación y cierre
 
-- [ ] Comprobar encabezados, artículos citados, enlaces locales y que cada `[PENDIENTE]` esté listado.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test`.
-- [ ] Revisión con `superpowers:requesting-code-review`; corregir.
-- [ ] Marcar criterios de la fase A en `spec.md` y el tablero; commit, push y PR.
+- [x] Comprobar encabezados, artículos citados, enlaces locales y que cada `[PENDIENTE]` esté listado.
+- [x] `npm run typecheck`, `npm run lint`, `npm test`.
+- [x] Revisión con `superpowers:requesting-code-review`; corregir.
+- [x] Marcar criterios de la fase A en `spec.md` y el tablero; commit, push y PR.

@@ -19,6 +19,8 @@ El repositorio es público. El domicilio y el correo del aviso serán visibles; 
 | [PENDIENTE: nombre de la institución, si la hay] | Aviso integral e investigación | Responsable |
 | [PENDIENTE: sitio público del aviso integral] | Avisos | Equipo |
 | [PENDIENTE: servicio de reporte de errores] | Aviso integral | Equipo (spec 017) |
+| [PENDIENTE: servicios de respaldo] | Aviso integral | Equipo (spec 005a) |
+| [PENDIENTE: confirmar plazo de inactividad] | Aviso integral | Abogado (duda 23) |
 | [PENDIENTE: confirmar plazo de bloqueo] | Aviso integral | Abogado (duda 3) |
 | [PENDIENTE: tribunales competentes] | Términos | Abogado |
 | [PENDIENTE: título y objetivo del estudio] | Investigación | Investigador principal |
@@ -48,6 +50,7 @@ El repositorio es público. El domicilio y el correo del aviso serán visibles; 
 | 11 | ¿Qué debe decirse de **atención médica e indemnización** (RIS art. 21-X; NOM-012 num. 10.6) si el estudio solo usa datos? | Sin resolver |
 | 12 | ¿El estudio es "sin riesgo" o "riesgo mínimo", si pregunta por el ánimo (RIS art. 17)? | Lo decide el comité |
 | 13 | Si se invita a pacientes de alguien del equipo, ¿quién debe pedirles el consentimiento (RIS art. 24)? | Una persona ajena a su atención |
+| 22 | ¿Qué **institución de salud** respalda el estudio (LGS art. 100-V; RIS art. 14-VI)? ¿Basta una universidad, si el estudio solo usa datos? | Sin resolver |
 
 ## 4. Dudas sobre los documentos
 
@@ -56,11 +59,13 @@ El repositorio es público. El domicilio y el correo del aviso serán visibles; 
 | 14 | ¿Se aplican todavía el **Reglamento de 2011** y los **Lineamientos de 2013**? ¿Hay un reglamento nuevo? | Usarlos como criterio más exigente |
 | 15 | ¿Bastan los contratos en línea de los **proveedores**? De Expo no encontramos un contrato de encargo | Aceptar los de Supabase y Resend; preguntar a Expo |
 | 16 | ¿Los datos de la app se consideran **expediente clínico**, con plazos propios de conservación? | No: no la opera un servicio médico |
-| 17 | ¿Cómo se cumple con el derecho a **oponerse** a los cálculos automáticos (Ley art. 26-II)? | Por correo, caso por caso |
+| 17 | ¿Los puntajes y patrones automáticos entran en el art. 26-II de la Ley? Si es así, ¿cómo se cumple con el derecho a **oponerse**? | Por correo, caso por caso |
 | 18 | ¿Se debe avisar a la **autoridad** de una vulneración, además de a las personas? | No lo encontramos en la ley |
 | 19 | ¿Quién puede pedir los datos si la persona **fallece**? | Sin resolver |
 | 20 | ¿Son válidos los **términos**, en especial las secciones 8, 10 y 11? ¿Aplica la ley de protección al consumidor a una app gratuita? | Redacción sin renuncia de derechos |
 | 21 | ¿Conviene pedir que se acepten los **términos** por separado del consentimiento de uso? | Sí, por separado |
+| 23 | ¿Es correcto bloquear cuentas tras **2 años sin uso** (Ley art. 10)? | 2 años, con aviso y 30 días para contestar |
+| 24 | ¿Es aceptable enviar los códigos desde el **Gmail personal** de alguien del equipo mientras se crea la cuenta de la app? Ahí quedarían los correos de quienes viven con Parkinson | No recomendarlo: crear la cuenta de la app antes del piloto |
 
 ## 5. Visto bueno
 
