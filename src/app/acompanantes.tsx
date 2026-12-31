@@ -5,11 +5,11 @@ import { Boton, Enlace, Etiqueta, Pantalla, Secundario, Segmentos, Titulo } from
 import { Icono } from '@/components/Icono';
 import { MensajeError } from '@/components/registro';
 import { obtenerNube } from '@/data/nube/cliente';
-import { crearInvitacionNube } from '@/data/nube/cuenta';
+import { crearInvitacionNube, retirarVinculoNube } from '@/data/nube/cuenta';
 import { ErrorAcceso, ErrorNube, MENSAJES } from '@/data/nube/errores';
 import { acompanantesDe, cambiarAvisoOff, retirarAcompanante } from '@/data/repositorio';
 import { Permiso } from '@/features/permisos/permisos';
-import { confirmar } from '@/lib/avisar';
+import { avisar, confirmar } from '@/lib/avisar';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -50,6 +50,12 @@ export default function Acompanantes() {
                 onPress={() =>
                   confirmar('Retirar acompañante', `${a.nombre} dejará de ver y registrar sus datos de inmediato. Lo que ya registró se conserva.`, 'Retirar', async () => {
                     if (db) await retirarAcompanante(db, contexto.usuarioId, acceso.pacienteId, a.id);
+                    // También en la nube, para que deje de ver sus datos en su celular.
+                    try {
+                      await retirarVinculoNube(obtenerNube(), a.id);
+                    } catch {
+                      avisar('Falta un paso', 'Ya no verá sus datos en este celular. Cuando tenga internet, vuelva a retirarle para que tampoco los vea en el suyo.');
+                    }
                     refrescar();
                   })
                 }

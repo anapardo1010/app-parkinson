@@ -8,12 +8,14 @@ import { obtenerNube } from '@/data/nube/cliente';
 import { buscarCuenta } from '@/data/nube/cuenta';
 import { ErrorAcceso, ErrorNube, MENSAJES } from '@/data/nube/errores';
 import { useRegistro } from '@/features/registro/borrador';
+import { irSinRegreso } from '@/features/registro/navegar';
+import { necesitaVerificar, siguientePaso } from '@/features/registro/pasos';
 import { useSesion } from '@/session/Sesion';
 import { colores, espacio } from '@/theme';
 
 /** Paso 4: el código que llegó por correo. Si la cuenta ya existe, entra; si no, sigue el registro. */
 export default function Codigo() {
-  const { activar, confirmarCorreo } = useSesion();
+  const { activar, confirmarCorreo, authId, correoSesion } = useSesion();
   const { correo, enviadoEn, rol, cambiar } = useRegistro();
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState<ErrorAcceso | null>(null);
@@ -34,17 +36,20 @@ export default function Codigo() {
     setError(null);
     try {
       const nube = obtenerNube();
-      const r = await confirmarCodigo(nube, correo, codigo, enviadoEn);
-      if (!r.ok) return setError(r.error);
-      confirmarCorreo(r.authId, r.correo);
-      const cuenta = await buscarCuenta(nube, r.authId);
-      if (cuenta) {
-        const ctx = await activar(cuenta);
-        router.replace(ctx?.pacientes.length ? '/hoy' : '/unirse');
-      } else {
-        // Correo nuevo (o registro a medias): falta elegir quién usa la app, el aviso y el nombre.
-        router.replace(rol ? '/consentimiento' : '/registro/rol');
+      let id = authId;
+      // Si el código ya se confirmó y después falló la red, no se vuelve a verificar (Supabase ya lo gastó).
+      if (!id || necesitaVerificar({ authId, correoSesion }, correo)) {
+        const r = await confirmarCodigo(nube, correo, codigo, enviadoEn);
+        if (!r.ok) return setError(r.error);
+        confirmarCorreo(r.authId, r.correo);
+        id = r.authId;
       }
+      const cuenta = await buscarCuenta(nube, id);
+      const ctx = cuenta ? await activar(cuenta) : null;
+      // Correo nuevo (o registro a medias): falta elegir quién usa la app, el aviso y el nombre.
+      const ruta = siguientePaso({ hayCuenta: !!cuenta, pacientes: ctx?.pacientes.length ?? 0, rol });
+      if (cuenta) irSinRegreso(ruta);
+      else router.replace(ruta as never);
     } catch (e) {
       setError(e instanceof ErrorNube ? e.tipo : 'desconocido');
     } finally {

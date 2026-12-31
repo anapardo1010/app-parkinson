@@ -43,3 +43,15 @@ describe('abrir la app', () => {
     expect(r.authId).toBe('otro');
   });
 });
+
+describe('abrir la app con una red lenta (revisión I-1)', () => {
+  it('si Supabase tarda en renovar la sesión, entra con la base local sin esperar', async () => {
+    const db = await crearDbPrueba();
+    await prepararBase(db);
+    await db.correr('INSERT INTO usuario (id, auth_id, nombre) VALUES (?, ?, ?)', [ANA, ANA, 'Ana']);
+    const inicio = Date.now();
+    const r = await abrirSesion(db, { leerUsuarioActivo: async () => ANA, sesionNube: () => new Promise(() => {}), esperaMs: 50 });
+    expect(r.usuarioId).toBe(ANA);
+    expect(Date.now() - inicio).toBeLessThan(1000);
+  });
+});

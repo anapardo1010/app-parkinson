@@ -1,5 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { useFocusEffect } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import { abrirConexion } from '@/data/db/conexion';
 import type { Db } from '@/data/db/tipos';
 import { nubeConfigurada, obtenerNube } from '@/data/nube/cliente';
@@ -89,6 +91,8 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   );
 
   const salir = useCallback(async () => {
+    // Los recordatorios son de esta persona: no deben seguir sonando para quien entre después.
+    if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
     if (nubeConfigurada()) await cerrarSesionNube(obtenerNube());
     await guardarUsuarioActivo(null);
     setContexto(null);

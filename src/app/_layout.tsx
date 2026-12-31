@@ -26,7 +26,8 @@ function Contenido() {
     const sub = Notifications.addNotificationResponseReceivedListener(async (r) => {
       const { pacienteId, hora } = (r.notification.request.content.data ?? {}) as { pacienteId?: string; hora?: string };
       if (r.actionIdentifier === ACCION_POSPONER) return posponer(r.notification.request.content);
-      if (r.actionIdentifier === ACCION_TOMADA && db && contexto && pacienteId && hora) {
+      const propio = !!pacienteId && !!contexto?.pacientes.some((p) => p.pacienteId === pacienteId && p.puedeRegistrar);
+      if (r.actionIdentifier === ACCION_TOMADA && db && contexto && pacienteId && hora && propio) {
         const hoy = new Date();
         const dosis = await dosisEnRango(db, contexto.usuarioId, pacienteId, fechaISO(hoy), fechaISO(sumarDias(hoy, 1)));
         for (const d of dosis.filter((x) => x.programada.endsWith(hora) && !x.estado)) {

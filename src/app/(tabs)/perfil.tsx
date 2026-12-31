@@ -6,6 +6,7 @@ import { Pantalla, Secundario, Titulo } from '@/components/ui';
 import { estadoConsentimiento, registrarConsentimiento, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
 import { avisar, confirmar } from '@/lib/avisar';
 import { notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
+import { irSinRegreso } from '@/features/registro/navegar';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -112,7 +113,7 @@ export default function Perfil() {
           onPress={() =>
             confirmar('Cerrar sesión', 'Sus datos quedan guardados. Para volver a entrar necesitará su correo.', 'Cerrar sesión', async () => {
               await salir();
-              router.replace('/bienvenida');
+              irSinRegreso('/bienvenida');
             })
           }
         />

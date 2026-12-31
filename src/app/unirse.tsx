@@ -6,6 +6,7 @@ import { MensajeError } from '@/components/registro';
 import { obtenerNube } from '@/data/nube/cliente';
 import { buscarCuenta, canjearCodigo, MENSAJES_CANJE, ResultadoCanje } from '@/data/nube/cuenta';
 import { ErrorNube, MENSAJES } from '@/data/nube/errores';
+import { irSinRegreso } from '@/features/registro/navegar';
 import { useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -57,7 +58,7 @@ export default function Unirse() {
             {`${unido} decide qué puede ver y registrar usted, y puede cambiarlo cuando quiera.`}
           </Cuerpo>
         </View>
-        <Boton texto="Ir a Hoy" onPress={() => router.replace('/hoy')} />
+        <Boton texto="Ir a Hoy" onPress={() => irSinRegreso('/hoy')} />
       </Pantalla>
     );
   }
@@ -67,7 +68,7 @@ export default function Unirse() {
       {contexto.pacientes.length ? (
         <Enlace texto="Atrás" icono="atras" onPress={() => router.back()} />
       ) : (
-        <Enlace texto="Cerrar sesión" onPress={async () => { await salir(); router.replace('/bienvenida'); }} />
+        <Enlace texto="Cerrar sesión" onPress={async () => { await salir(); irSinRegreso('/bienvenida'); }} />
       )}
       <View style={{ gap: 10, marginTop: espacio.l }}>
         <Titulo>Escriba el código que le compartió la persona</Titulo>

@@ -33,8 +33,9 @@ export async function buscarCuenta(c: SupabaseClient, authId: string): Promise<C
     const vinculos = ((datosOError(
       await c.from('vinculo_acompanante')
         .select('id, paciente_id, permiso_codigo, parentesco_codigo, estado_vinculo, eliminado_en').eq('usuario_id', authId),
-    ) ?? []) as Fila[]).filter((v) => vigente(v) && v.estado_vinculo === 'activo');
-    const ids = vinculos.map((v) => v.paciente_id as string);
+    ) ?? []) as Fila[]).filter(vigente);
+    // Los retirados también llegan, para que el celular del acompañante sepa que perdió el acceso.
+    const ids = vinculos.filter((v) => v.estado_vinculo === 'activo').map((v) => v.paciente_id as string);
     const acompanados = ids.length
       ? ((datosOError(await c.from('paciente').select('id, nombre_preferido').in('id', ids)) ?? []) as Fila[])
       : [];
@@ -47,11 +48,13 @@ export async function buscarCuenta(c: SupabaseClient, authId: string): Promise<C
       pacientePropio: propio ? { id: propio.id as string, nombre_preferido: propio.nombre_preferido as string } : null,
       vinculos: vinculos.flatMap((v) => {
         const p = acompanados.find((a) => a.id === v.paciente_id);
-        if (!p) return []; // paciente bloqueado o eliminado: ya no se muestra
+        // Activo pero sin paciente visible (bloqueado o eliminado): se trata como retirado.
+        const activo = v.estado_vinculo === 'activo' && !!p;
+        if (v.estado_vinculo !== 'activo' && v.estado_vinculo !== 'retirado') return [];
         return [{
-          id: v.id as string, paciente_id: v.paciente_id as string, nombre_preferido: p.nombre_preferido as string,
+          id: v.id as string, paciente_id: v.paciente_id as string, nombre_preferido: (p?.nombre_preferido as string) ?? '',
           permiso_codigo: v.permiso_codigo as string, parentesco_codigo: (v.parentesco_codigo as string | null) ?? null,
-          estado_vinculo: v.estado_vinculo as string,
+          estado_vinculo: activo ? 'activo' : 'retirado',
         }];
       }),
       consentimientos,
@@ -137,6 +140,15 @@ export async function crearInvitacionNube(
     const fila = (datosOError(await c.rpc('crear_invitacion', { paciente_id: pacienteId, permiso })) as { codigo: string; expira_en: string }[])[0];
     if (!fila) throw new ErrorNube('desconocido');
     return { codigo: `${fila.codigo.slice(0, 3)} ${fila.codigo.slice(3)}`, expira: fila.expira_en };
+  } catch (e) {
+    throw e instanceof ErrorNube ? e : new ErrorNube(clasificarError(e));
+  }
+}
+
+/** La paciente retira a un acompañante: también en la nube, para que deje de ver sus datos en su celular. */
+export async function retirarVinculoNube(c: SupabaseClient, vinculoId: string) {
+  try {
+    datosOError(await c.from('vinculo_acompanante').update({ estado_vinculo: 'retirado' }).eq('id', vinculoId));
   } catch (e) {
     throw e instanceof ErrorNube ? e : new ErrorNube(clasificarError(e));
   }

@@ -1,4 +1,4 @@
-import { buscarCuenta, canjearCodigo, crearCuenta, crearInvitacionNube, MENSAJES_CANJE } from '@/data/nube/cuenta';
+import { buscarCuenta, canjearCodigo, crearCuenta, crearInvitacionNube, MENSAJES_CANJE, retirarVinculoNube } from '@/data/nube/cuenta';
 import { ErrorNube } from '@/data/nube/errores';
 import { contextoDeUsuario, estadoConsentimiento, guardarCuentaLocal, prepararBase } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
@@ -117,9 +117,61 @@ describe('copia local de la cuenta', () => {
     });
     const cuenta = (await buscarCuenta(cliente, LUIS))!;
     expect(cuenta.pacientePropio).toBeNull();
-    expect(cuenta.vinculos).toHaveLength(1);
+    expect(cuenta.vinculos.map((v) => v.estado_vinculo).sort()).toEqual(['activo', 'retirado']);
     await guardarCuentaLocal(db, cuenta);
     const ctx = await contextoDeUsuario(db, LUIS);
     expect(ctx.pacientes).toEqual([expect.objectContaining({ pacienteId: 'pac-ana', rol: 'acompanante', nombre: 'Ana', puedeRegistrar: true, puedeAdministrar: false })]);
+  });
+
+  it('en un celular compartido, la paciente entra después de su acompañante y ve su propio paciente (revisión I-4)', async () => {
+    await guardarCuentaLocal(db, {
+      usuario: { id: LUIS, nombre: 'Luis', correo: null }, pacientePropio: null, consentimientos: [],
+      vinculos: [{ id: 'vin-1', paciente_id: 'pac-ana', nombre_preferido: 'Ana', permiso_codigo: 'ver_registrar', parentesco_codigo: null, estado_vinculo: 'activo' }],
+    });
+    await guardarCuentaLocal(db, {
+      usuario: { id: ANA, nombre: 'Ana', correo: null }, pacientePropio: { id: 'pac-ana', nombre_preferido: 'Ana' }, consentimientos: [], vinculos: [],
+    });
+    const ctx = await contextoDeUsuario(db, ANA);
+    expect(ctx.pacientes).toEqual([expect.objectContaining({ pacienteId: 'pac-ana', rol: 'paciente', puedeAdministrar: true })]);
+  });
+
+  it('volver a entrar no devuelve el acceso a un acompañante que la paciente retiró en este celular (revisión I-5)', async () => {
+    const luis = {
+      usuario: { id: LUIS, nombre: 'Luis', correo: null }, pacientePropio: null, consentimientos: [],
+      vinculos: [{ id: 'vin-1', paciente_id: 'pac-ana', nombre_preferido: 'Ana', permiso_codigo: 'ver_registrar', parentesco_codigo: null, estado_vinculo: 'activo' }],
+    };
+    await guardarCuentaLocal(db, luis);
+    await db.correr("UPDATE vinculo_acompanante SET estado_vinculo = 'retirado' WHERE id = 'vin-1'");
+    await guardarCuentaLocal(db, luis);
+    expect((await contextoDeUsuario(db, LUIS)).pacientes).toHaveLength(0);
+  });
+
+  it('si la nube dice que el vínculo se retiró, el acompañante deja de ver a la persona (revisión I-5)', async () => {
+    const vinculo = { id: 'vin-1', paciente_id: 'pac-ana', nombre_preferido: 'Ana', permiso_codigo: 'ver_registrar', parentesco_codigo: null, estado_vinculo: 'activo' };
+    const luis = { usuario: { id: LUIS, nombre: 'Luis', correo: null }, pacientePropio: null, consentimientos: [], vinculos: [vinculo] };
+    await guardarCuentaLocal(db, luis);
+    await guardarCuentaLocal(db, { ...luis, vinculos: [{ ...vinculo, nombre_preferido: '', estado_vinculo: 'retirado' }] });
+    expect((await contextoDeUsuario(db, LUIS)).pacientes).toHaveLength(0);
+  });
+});
+
+describe('vínculos retirados en la nube (revisión I-5)', () => {
+  it('buscarCuenta incluye los vínculos retirados aunque ya no se vea al paciente', async () => {
+    const { cliente } = crearNubeSimulada({
+      usuario: [{ id: LUIS, nombre: 'Luis', correo: null }],
+      vinculo_acompanante: [{ id: 'vin-1', paciente_id: 'pac-ana', usuario_id: LUIS, permiso_codigo: 'ver_registrar', parentesco_codigo: null, estado_vinculo: 'retirado', eliminado_en: null }],
+    });
+    const cuenta = (await buscarCuenta(cliente, LUIS))!;
+    expect(cuenta.vinculos).toEqual([expect.objectContaining({ id: 'vin-1', estado_vinculo: 'retirado' })]);
+  });
+
+  it('retirarVinculoNube marca el vínculo como retirado en la nube', async () => {
+    const { cliente } = crearNubeSimulada();
+    const llamadas: unknown[] = [];
+    (cliente as unknown as { from: unknown }).from = () => ({
+      update: (cambio: unknown) => ({ eq: async (col: string, v: unknown) => (llamadas.push([cambio, col, v]), { error: null }) }),
+    });
+    await retirarVinculoNube(cliente, 'vin-1');
+    expect(llamadas).toEqual([[{ estado_vinculo: 'retirado' }, 'id', 'vin-1']]);
   });
 });
