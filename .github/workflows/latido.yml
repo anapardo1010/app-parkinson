@@ -1,0 +1,24 @@
+# Latido (spec 005a): el plan gratuito de Supabase pausa el proyecto tras 7 días sin actividad.
+# Si falla, el proyecto puede estar pausado o faltan los secretos (ver supabase/README.md).
+name: Latido
+
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar a rpc('latido')
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          : "${SUPABASE_URL:?Falta el secreto SUPABASE_URL}" "${SUPABASE_ANON_KEY:?Falta el secreto SUPABASE_ANON_KEY}"
+          curl --fail-with-body --silent --show-error --retry 3 --max-time 30 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/latido" -H "apikey: $SUPABASE_ANON_KEY"

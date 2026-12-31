@@ -1,12 +1,116 @@
-# Supabase (después de la demo)
+# Supabase: el servidor de Tulipán
 
-Aquí vivirán las migraciones de la base en la nube y las funciones del servidor.
-El esquema parte de `src/data/esquema/`, traducido a PostgreSQL, más:
+Aquí vive la base en la nube: esquema, reglas de acceso, invitaciones y sus pruebas (spec 005a).
+La app todavía no se conecta; eso llega en 005b (registro) y 005c (sincronización).
 
-- Funciones `puede_ver(paciente_id)` y `puede_registrar(paciente_id)`.
-- Reglas Row Level Security en cada tabla de salud.
-- Disparadores que llenan `registrado_por` y `fuente`, verifican `paciente_id` contra la tabla padre
-  y escriben en `bitacora_acceso`.
-- Función para validar códigos de invitación (huella, vigencia de 48 horas, un solo uso).
+| Carpeta | Qué tiene |
+| --- | --- |
+| `migrations/` | Cambios de la base, numerados. **Uno que ya está en `main` no se edita: se agrega otro** |
+| `tests/` | Pruebas pgTAP con personas ficticias que se deshacen al terminar |
+| `scripts/` | Respaldar y restaurar |
+| `config.jsonc` | Configuración de Supabase **local** |
 
-Ver "Inicio de sesión y pertenencia de los datos" en la definición técnica.
+## Trabajar en local
+
+Necesita Docker abierto. La CLI se usa con versión fija:
+
+```bash
+npx supabase@3.8.0 db start     # levanta solo la base y aplica las migraciones
+npx supabase@3.8.0 test db      # corre las pruebas
+npx supabase@3.8.0 db reset     # la crea de nuevo desde cero
+npx supabase@3.8.0 stop         # apaga
+```
+
+GitHub corre las mismas pruebas en cada PR (`.github/workflows/base-de-datos.yml`).
+
+## Aplicar migraciones al proyecto real
+
+Solo después de un PR aprobado, desde `main`, y lo hace una persona con acceso al proyecto:
+
+```bash
+npx supabase@3.8.0 login
+npx supabase@3.8.0 link --project-ref vgtlwkhmuqfvkekoilfk
+npx supabase@3.8.0 db push --remote --dry-run   # muestra qué se aplicaría
+npx supabase@3.8.0 db push --remote             # pide confirmación
+```
+
+Sin `--remote`, la CLI 3 trabaja sobre la base **local**.
+
+## Cómo se protege la información
+
+- **Quién ve qué:** `puede_ver`, `puede_registrar` y `puede_administrar` aplican las reglas de
+  `src/features/permisos/permisos.ts`. Todas las tablas tienen Row Level Security.
+- **Autoría:** `registrado_por` y `fuente` los calcula la base, aunque la app mande otra cosa.
+- **Cambios:** `interno.solo_columnas` limita qué se puede editar. En los registros clínicos, solo `eliminado_en`.
+- **Borrar:** nadie tiene permiso de `delete`, ni la llave `service_role`.
+- **Bitácora:** cada escritura de alguien que no es el paciente queda en `bitacora_acceso`.
+- **Bloqueo:** con `paciente.bloqueado_en`, los acompañantes pierden el acceso. Lo activará el spec 013.
+
+Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios (`grant`) a mano. Las pruebas de
+`01_estructura.test.sql` fallan si falta algo.
+
+### Funciones que usa la app
+
+| Función | Qué hace |
+| --- | --- |
+| `crear_invitacion(paciente_id, permiso)` | Devuelve `codigo` y `expira_en` (48 horas). Solo el paciente |
+| `canjear_invitacion(codigo)` | Devuelve `resultado`, `paciente_id` y `vinculo_id` |
+| `personas_de_paciente(paciente_id)` | Nombres de quienes acompañan o acompañaron, sin correo ni teléfono |
+| `latido()` | Mantiene activo el proyecto |
+
+`resultado` puede ser `ok`, `codigo_invalido`, `codigo_vencido`, `codigo_usado`, `es_su_paciente` o
+`demasiados_intentos` (5 fallos en una hora; límite provisional).
+
+## Llaves
+
+Copie `.env.example` como `.env.local` y llene la URL y la llave pública. La llave `service_role` nunca va en la
+app ni en el repositorio.
+
+Secretos en GitHub (Settings → Secrets and variables → Actions):
+
+| Secreto | Para qué | De dónde sale |
+| --- | --- | --- |
+| `SUPABASE_URL` | Latido | `https://vgtlwkhmuqfvkekoilfk.supabase.co` |
+| `SUPABASE_ANON_KEY` | Latido | Panel → Project Settings → API Keys (la pública) |
+| `SUPABASE_DB_URL` | Respaldo | Panel → Connect → **Session pooler**, con la contraseña de la base. GitHub no puede usar la conexión directa (es solo IPv6) |
+| `AGE_LLAVE_PUBLICA` | Respaldo | La que empieza con `age1...` (ver abajo) |
+| `RCLONE_CONF` | Respaldo | Configuración de `rclone` del destino |
+| `RESPALDO_DESTINO` | Respaldo | Por ejemplo `drive:tulipan-respaldos` |
+
+## Latido
+
+`.github/workflows/latido.yml` llama a `latido()` cada 3 días para que el plan gratuito no pause el proyecto.
+Mientras falten los secretos o la migración en el proyecto real, falla y GitHub avisa por correo.
+
+GitHub apaga las tareas programadas de un repositorio público tras 60 días sin actividad. Si llega ese aviso,
+hay que volver a activarlas en la pestaña Actions.
+
+## Respaldo semanal
+
+`.github/workflows/respaldo.yml` respalda los datos cada domingo, los cifra y los sube fuera de GitHub.
+**Pendiente:** el equipo decide el destino. Sirve cualquiera que acepte `rclone` (Google Drive, por ejemplo).
+
+Preparación, una sola vez:
+
+1. En una computadora de confianza: `brew install age rclone`.
+2. `age-keygen -o tulipan-respaldo.txt`. Muestra la llave pública; esa va en `AGE_LLAVE_PUBLICA`.
+3. Guarde `tulipan-respaldo.txt` **fuera de línea** (por ejemplo, en dos memorias USB) y bórrelo de la computadora.
+   Sin esa llave los respaldos no se pueden abrir. Nunca va en GitHub ni junto a los respaldos.
+4. `rclone config` para conectar el destino. El contenido del archivo que indica `rclone config file` va en `RCLONE_CONF`.
+5. En Actions → Respaldo → **Run workflow**, y confirme que el archivo llegó.
+
+### Restaurar
+
+Se restaura en un proyecto **nuevo**, con las mismas migraciones. El respaldo trae los datos y las cuentas
+(`auth.users`), no el esquema.
+
+1. Cree el proyecto y aplique las migraciones con `db push --remote`.
+2. Descargue el respaldo y tenga a la mano la llave privada.
+3. Ejecute:
+
+```bash
+DB_URL='postgresql://...' supabase/scripts/restaurar.sh tulipan-FECHA.sql.gz.age tulipan-respaldo.txt
+```
+
+El script revisa el archivo antes de empezar, se niega si la base ya tiene cuentas o si la migración no coincide,
+y trabaja en una sola transacción: entra todo o nada. Las personas vuelven a entrar con su correo.
