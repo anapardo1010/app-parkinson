@@ -147,7 +147,8 @@ edad en rangos; cada exportación queda en `exportacion_investigacion`. Apagada 
 
 **016a/b/c Diseño** — revisión pantalla por pantalla contra la constitución: estados vacíos, errores,
 cargando, textos, tamaños, contraste. (a) Hoy y dosis · (b) Tratamiento, calendario y evolución ·
-(c) Perfil, acompañantes, registro y primer uso.
+(c) Perfil, acompañantes, registro y primer uso; unificar el tulipán de la app (hoy de línea delgada) con el
+ícono de la app (relleno), que generó el spec 012.
 
 **017 Errores y monitoreo** — reporte de fallas (p. ej. Sentry) sin datos de salud ni identificadores.
 Incluye una regla de lint que impide a las pantallas (`src/app`, `src/components`) importar

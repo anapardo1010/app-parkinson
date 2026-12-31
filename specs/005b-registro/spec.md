@@ -12,7 +12,8 @@ Tulipán, se registra con su correo y usa la app con sus propios datos. No hay c
 ## Flujos
 
 **Primera vez — persona con Parkinson**
-1. Bienvenida: "Tulipán · Parkinson día a día" → **Empezar** / **Ya tengo cuenta**.
+1. Bienvenida: "Tulipán · Parkinson día a día" → **Empezar** / **Ya tengo cuenta**. Cambiar la frase de abajo
+   ("Le acompañamos en el seguimiento de su día a día") para que no repita "día a día" justo bajo el subtítulo.
 2. ¿Quién va a usar la app? → **Tengo Parkinson** / **Acompaño a alguien**.
 3. Aviso de privacidad simplificado y consentimiento de uso (pantalla actual de consentimiento hasta que llegue
    la fase B del 013).
