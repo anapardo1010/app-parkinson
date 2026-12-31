@@ -44,10 +44,10 @@
 
 ### 1. Compilación
 Archivos: `eas.json`, `app.json`, `package.json`, `tests/compilacion.test.ts`.
-- [ ] Prueba: `preview` = `{distribution:'internal', environment:'preview', autoIncrement:true, android:{buildType:'apk'}}`;
+- [x] Prueba: `preview` = `{distribution:'internal', environment:'preview', autoIncrement:true, android:{buildType:'apk'}}`;
       `development` con `developmentClient` y `environment:'development'`; `cli.appVersionSource:'remote'`; `app.json` pide
       `SCHEDULE_EXACT_ALARM` y no `USE_EXACT_ALARM`; ningún `sb_secret_`/`service_role` en `eas.json`.
-- [ ] Escribir la configuración. Ícono de notificación blanco (`notification-icon.png`, 96 px) desde `generar-iconos.mjs`.
+- [x] Escribir la configuración. Ícono de notificación blanco (`notification-icon.png`, 96 px) desde `generar-iconos.mjs`.
 
 ### 2. Permisos y programación
 Archivos: `src/notifications/permisos.ts`, `recordatorios.ts`, `src/lib/avisar.ts`, `tests/recordatorios.test.ts`.
@@ -56,21 +56,21 @@ Archivos: `src/notifications/permisos.ts`, `recordatorios.ts`, `src/lib/avisar.t
   `pedirPuntualidad(): Promise<boolean>` (cierto solo si se acaba de conceder)
 - `programarRecordatorios(pacienteId, horas, puntualidad?: boolean): Promise<boolean>`, `rearmarRecordatorios(ahora?: Date)`,
   `programarPrueba(): Promise<boolean>`; canales `CANAL_DOSIS` y `CANAL_OFF`.
-- [ ] Pruebas: canales con importancia alta; cada recordatorio con canal, `alarmClock` e id fijo; explicación antes del
+- [x] Pruebas: canales con importancia alta; cada recordatorio con canal, `alarmClock` e id fijo; explicación antes del
       permiso; "Ahora no" no llama al sistema; se reprograma al conceder puntualidad; rearmar salta la última hora.
 
 ### 3. Respuesta a la notificación
 Archivos: `src/notifications/respuesta.ts`, `src/app/_layout.tsx`, `tests/respuesta.test.ts`.
 - `fechaDeLaDosis(momento: Date, hora: string): string`
 - `atenderRespuesta(db, contexto, respuesta): Promise<'registrada' | 'pospuesta' | 'abrir' | 'nada'>`
-- [ ] Pruebas con la base en memoria: registra la del día, la de ayer tras medianoche, no duplica, solo ver no registra.
+- [x] Pruebas con la base en memoria: registra la del día, la de ayer tras medianoche, no duplica, solo ver no registra.
 
 ### 4. Pantallas
 Archivos: `src/app/recordatorios.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/medicamento/nuevo.tsx`, `src/session/Sesion.tsx`.
-- [ ] Perfil: fila "Si los recordatorios no suenan…". La puntualidad se pide solo con el primer horario. Revisar en navegador.
+- [x] Perfil: fila "Si los recordatorios no suenan…". La puntualidad se pide solo con el primer horario. Revisar en navegador.
 
 ### 5. Documentos
-- [ ] `docs/instalar-apk.md`, "Probar en Android" en `docs/agentes.md`, README, 001, tablero y spec.
+- [x] `docs/instalar-apk.md`, "Probar en Android" en `docs/agentes.md`, README, 001, tablero y spec.
 
 ### 6. Verificación
-- [ ] `typecheck`, `lint`, `test`, `expo-doctor`, manifiesto con `expo config --type introspect`, `expo export -p android`.
+- [x] `typecheck`, `lint`, `test`, `expo-doctor`, manifiesto con `expo config --type introspect`, `expo export -p android`.

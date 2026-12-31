@@ -80,10 +80,12 @@ Si aparece `v22.13.0` o un número mayor (lo piden Expo 58 y React Native 0.88),
    ```bash
    npm install
    npx expo login -- iniciar sesion de ser necesario
-   npx expo start
+   npx expo start --go
    ```
 
 3. Escanea el código QR con la cámara (iPhone) o con Expo Go (Android).
+
+Los recordatorios solo se prueban con el APK: ver `docs/instalar-apk.md` y "Probar en Android" en `docs/agentes.md`.
 
 También puedes verla en el navegador con `npx expo start --web`.
 
