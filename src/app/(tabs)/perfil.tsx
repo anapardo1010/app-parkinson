@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Icono } from '@/components/Icono';
 import { Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
 import { estadoConsentimiento, registrarConsentimiento, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
+import { NOMBRE_APP } from '@/config/identidad';
 import { avisar, confirmar } from '@/lib/avisar';
 import { notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
 import { useDatos, useSesion } from '@/session/Sesion';
@@ -101,6 +102,7 @@ export default function Perfil() {
             />
           )}
         </View>
+        <Fila titulo="Acerca de" detalle={`Qué es ${NOMBRE_APP}, versión y privacidad`} onPress={() => router.push('/acerca')} />
       </View>
 
       <View style={{ marginTop: espacio.xl, gap: 4 }}>

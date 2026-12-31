@@ -1,15 +1,17 @@
 {
   "expo": {
-    "name": "App Parkinson (demo)",
-    "slug": "app-parkinson",
+    "name": "Tulipán",
+    "slug": "tulipan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "mx.tulipan.app"
     },
     "android": {
+      "package": "mx.tulipan.app",
       "adaptiveIcon": {
         "backgroundColor": "#F9F5EB",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -30,6 +32,8 @@
       [
         "expo-splash-screen",
         {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
           "backgroundColor": "#F9F5EB"
         }
       ],
@@ -48,7 +52,7 @@
         }
       ]
     ],
-    "scheme": "appparkinson",
+    "scheme": "tulipan",
     "backgroundColor": "#F9F5EB",
     "experiments": {
       "typedRoutes": false

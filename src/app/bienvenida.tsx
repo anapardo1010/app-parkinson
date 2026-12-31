@@ -1,16 +1,20 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Tulipan } from '@/components/Icono';
-import { Boton, Cuerpo, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
-import { espacio } from '@/theme';
+import { Boton, Cuerpo, Enlace, Pantalla, Secundario, Subtitulo, Titulo } from '@/components/ui';
+import { NOMBRE_APP, SUBTITULO_APP } from '@/config/identidad';
+import { colores, espacio } from '@/theme';
 
 export default function Bienvenida() {
   return (
     <Pantalla desplazable={false} sinPestanas>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20 }}>
         <Tulipan tamano={72} />
-        <Titulo style={{ textAlign: 'center', fontSize: 34 }}>[Nombre de la app]</Titulo>
-        <Cuerpo style={{ textAlign: 'center', maxWidth: 290, color: '#5C6B7E' }}>
+        <View style={{ gap: espacio.xs }}>
+          <Titulo style={{ textAlign: 'center', fontSize: 34 }}>{NOMBRE_APP}</Titulo>
+          <Subtitulo style={{ textAlign: 'center' }}>{SUBTITULO_APP}</Subtitulo>
+        </View>
+        <Cuerpo style={{ textAlign: 'center', maxWidth: 290, color: colores.textoSecundario }}>
           Le acompañamos en el seguimiento de su día a día.
         </Cuerpo>
       </View>
@@ -19,7 +23,7 @@ export default function Bienvenida() {
         <View style={{ alignItems: 'center' }}>
           <Enlace texto="Tengo un código de acompañante" onPress={() => router.push('/unirse')} />
         </View>
-        <Secundario style={{ textAlign: 'center', fontSize: 13 }}>Versión de demostración con datos ficticios</Secundario>
+        <Secundario style={{ textAlign: 'center' }}>Versión de demostración con datos ficticios</Secundario>
       </View>
     </Pantalla>
   );
