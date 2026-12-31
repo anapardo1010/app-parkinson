@@ -61,6 +61,18 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
 `resultado` puede ser `ok`, `codigo_invalido`, `codigo_vencido`, `codigo_usado`, `es_su_paciente` o
 `demasiados_intentos` (5 fallos en una hora; límite provisional).
 
+### Para quien conecte la app (005b, 005c)
+
+- **Un cambio sin permiso no da error:** responde bien, con 0 filas. La cola debe revisar cuántas filas cambiaron.
+- **Un acompañante de solo lectura no puede subir `dosis_programada`:** su celular no debe encolar las que genera.
+- **`creado_en` se manda con zona** (`...Z` o `-06:00`). SQLite lo guarda sin zona y la base lo leería como UTC.
+- **SQLite guarda 0/1** donde la base usa `true`/`false`.
+- **Avisos reenviados:** si el paciente apagó `avisar_off` entre un envío y otro, el reenvío da `42501` aunque el
+  aviso ya esté guardado. Antes de marcarlo como fallido, revise si existe.
+- **Retirar a un acompañante vence los códigos sin usar** de ese paciente; los demás invitados necesitan uno nuevo.
+- **Una respuesta suelta no se deshace:** se deshace su `aplicacion`.
+- **Durante el bloqueo**, el acompañante sigue viendo su vínculo como `activo`; el spec 013 debe avisar a su celular.
+
 ## Llaves
 
 Copie `.env.example` como `.env.local` y llene la URL y la llave pública. La llave `service_role` nunca va en la

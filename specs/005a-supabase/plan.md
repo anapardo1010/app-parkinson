@@ -29,6 +29,8 @@ tiempo, columnas editables, bitácora) lo ponen disparadores del esquema `intern
 | Correo y teléfono | Cada quien ve solo su fila de `usuario`; los nombres salen de `personas_de_paciente` | Un acompañante no necesita el correo de otro |
 | Código fallido | `canjear_invitacion` **devuelve** el motivo en vez de lanzar error | Un error desharía el conteo de intentos |
 | Límite de intentos | 5 fallidos por hora y usuario (provisional) | El spec no fija el número |
+| Lecturas en la bitácora | Solo se anotan escrituras | Ninguna función `rpc` de este spec lee datos de salud; `personas_de_paciente` solo da nombres y se llamaría en cada sincronización |
+| Respuestas de cuestionario | Solo las agrega quien contestó; se deshace la `aplicacion` completa | Si no, un acompañante cambiaría respuestas que figuran como del paciente |
 
 ## Casos que hay que cuidar
 
@@ -42,33 +44,33 @@ tiempo, columnas editables, bitácora) lo ponen disparadores del esquema `intern
 
 ### 1. Proyecto y esquema
 Archivos: `supabase/config.toml`, `migrations/0001_esquema.sql`, `tests/01_estructura.test.sql`
-- [ ] Prueba: existen las 24 tablas, los 13 catálogos y la restricción única de `dosis_programada`; una fila hija con
+- [x] Prueba: existen las 24 tablas, los 13 catálogos y la restricción única de `dosis_programada`; una fila hija con
       otro `paciente_id` falla con `23503`.
-- [ ] Esquema con dominio `momento_local` (texto ISO sin zona) y disparador de marcas de tiempo.
+- [x] Esquema con dominio `momento_local` (texto ISO sin zona) y disparador de marcas de tiempo.
 
 ### 2. Acceso, autoría y bitácora
 Archivos: `migrations/0002_seguridad.sql`, `tests/01_estructura`, `02_permisos`, `03_autoria`, `04_bitacora`
-- [ ] Pruebas: RLS en todas las tablas; ninguna política ni privilegio de `delete`; las situaciones de
+- [x] Pruebas: RLS en todas las tablas; ninguna política ni privilegio de `delete`; las situaciones de
       `tests/permisos.test.ts`; autoría falsificada se corrige; columnas no editables se rechazan; bloqueo.
-- [ ] `puede_ver(uuid)`, `puede_registrar(uuid)`, `puede_administrar(uuid) → boolean`;
+- [x] `puede_ver(uuid)`, `puede_registrar(uuid)`, `puede_administrar(uuid) → boolean`;
       `personas_de_paciente(uuid) → (id uuid, nombre text)`; `latido() → timestamptz`.
-- [ ] Disparadores `interno.autoria`, `interno.solo_columnas(col, ...)`, `interno.anotar_bitacora`.
+- [x] Disparadores `interno.autoria`, `interno.solo_columnas(col, ...)`, `interno.anotar_bitacora`.
 
 ### 3. Invitaciones
 Archivos: `migrations/0003_invitaciones.sql`, `tests/05_invitaciones.test.sql`
-- [ ] Pruebas: código válido, vencido, usado, inventado, propio; límite de intentos; solo se guarda la huella.
-- [ ] `crear_invitacion(uuid, text) → (codigo text, expira_en timestamptz)`;
+- [x] Pruebas: código válido, vencido, usado, inventado, propio; límite de intentos; solo se guarda la huella.
+- [x] `crear_invitacion(uuid, text) → (codigo text, expira_en timestamptz)`;
       `canjear_invitacion(text) → (resultado text, paciente_id uuid, vinculo_id uuid)`.
 
 ### 4. Datos iniciales
 Archivos: `migrations/0004_datos_iniciales.sql`, `tests/06_datos_iniciales.test.sql`
-- [ ] Generar el SQL desde la semilla de la app para que coincida; sin personas, sin directorio ficticio.
+- [x] Generar el SQL desde la semilla de la app para que coincida; sin personas, sin directorio ficticio.
 
 ### 5. Automatización
 Archivos: `.github/workflows/{base-de-datos,latido,respaldo}.yml`, `supabase/scripts/{respaldar,restaurar}.sh`
-- [ ] Pruebas de la base en cada PR; latido cada 3 días; respaldo semanal cifrado.
-- [ ] Probar en local: latido por HTTP, respaldo, descifrado y restauración con conteos iguales.
+- [x] Pruebas de la base en cada PR; latido cada 3 días; respaldo semanal cifrado.
+- [x] Probar en local: latido por HTTP, respaldo, descifrado y restauración con conteos iguales.
 
 ### 6. Documentos y cierre
 Archivos: `supabase/README.md`, `.env.example`, `spec.md`, `specs/README.md`
-- [ ] Verificar, revisar el código, marcar criterios, commit, push y PR.
+- [x] Verificar, revisar el código, marcar criterios, commit, push y PR.

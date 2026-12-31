@@ -10,7 +10,7 @@ salida="${1:?Indique el archivo de salida}"
 : "${DB_URL:?Falta DB_URL}" "${AGE_LLAVE_PUBLICA:?Falta AGE_LLAVE_PUBLICA}"
 export DB_URL
 
-en_postgres() { docker run --rm -i --network "${RED_DOCKER:-host}" -e DB_URL postgres:17-alpine sh -c "$1"; }
+en_postgres() { docker run --rm -i --network "${RED_DOCKER:-host}" -e DB_URL postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 sh -c "$1"; }
 
 parcial="$salida.parcial"
 trap 'rm -f "$parcial"' EXIT

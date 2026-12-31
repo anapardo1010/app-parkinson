@@ -109,6 +109,15 @@ begin
   return new;
 end $$;
 
+-- El consentimiento vigente es el más reciente: una fecha futura (celular con el reloj mal) dejaría sin efecto
+-- una revocación posterior.
+create function interno.fecha_de_consentimiento() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.registrado_en := least(coalesce(new.registrado_en, now()), now());
+  return new;
+end $$;
+
 -- Escrituras de alguien que no es el paciente.
 create function interno.anotar_bitacora() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -135,8 +144,8 @@ begin
     execute format('create trigger t1_autoria before insert on public.%I for each row execute function interno.autoria()', t);
   end loop;
 
-  -- Registros clínicos: solo se deshacen.
-  foreach t in array array['dosis_programada', 'registro_toma', 'cita', 'registro_estado', 'aplicacion', 'respuesta'] loop
+  -- Registros clínicos: solo se deshacen. respuesta no está: se deshace su aplicacion completa.
+  foreach t in array array['dosis_programada', 'registro_toma', 'cita', 'registro_estado', 'aplicacion'] loop
     execute format('create trigger t2_solo_columnas before update on public.%I for each row execute function interno.solo_columnas(''eliminado_en'')', t);
   end loop;
 
@@ -160,18 +169,22 @@ create trigger t2_solo_columnas before update on public.aviso_acompanante for ea
   execute function interno.solo_columnas('visto_en', 'eliminado_en');
 create trigger t3_cuidar_vinculo before update on public.vinculo_acompanante for each row
   execute function interno.cuidar_vinculo();
+create trigger t1_fecha before insert on public.consentimiento for each row
+  execute function interno.fecha_de_consentimiento();
 create trigger t3_cuidar_aviso before update on public.aviso_acompanante for each row
   execute function interno.cuidar_aviso();
 
 -- ============ Privilegios: se parte de cero y se da solo lo necesario ============
 
 revoke all on all tables in schema public from anon, authenticated;
-revoke delete, truncate on all tables in schema public from service_role;
+revoke all on all tables in schema public from service_role;
+grant select, insert, update on all tables in schema public to service_role;
 revoke execute on all functions in schema public, interno from public, anon, authenticated;
 
 -- Lo mismo para lo que creen las migraciones siguientes.
 alter default privileges in schema public revoke all on tables from anon, authenticated;
-alter default privileges in schema public revoke delete, truncate on tables from service_role;
+alter default privileges in schema public revoke all on tables from service_role;
+alter default privileges in schema public grant select, insert, update on tables to service_role;
 alter default privileges in schema public revoke execute on functions from anon, authenticated;
 alter default privileges revoke execute on functions from public;
 
@@ -203,7 +216,7 @@ begin
 
   -- Tablas de salud. Qué columnas se pueden cambiar lo decide interno.solo_columnas.
   foreach t in array array['prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita', 'registro_estado',
-                           'aplicacion', 'respuesta'] loop
+                           'aplicacion'] loop
     execute format('grant select, insert, update on public.%I to authenticated', t);
     execute format('create policy ver on public.%I for select to authenticated using (public.puede_ver(paciente_id))', t);
     execute format('create policy registrar on public.%I for insert to authenticated with check (public.puede_registrar(paciente_id))', t);
@@ -211,6 +224,15 @@ begin
                       using (public.puede_registrar(paciente_id)) with check (public.puede_registrar(paciente_id))', t);
   end loop;
 end $$;
+
+-- Las respuestas heredan la autoría de su aplicacion: solo las agrega quien la contestó, y las preguntas tienen que
+-- ser de ese cuestionario. No se cambian ni se deshacen sueltas.
+grant select, insert on public.respuesta to authenticated;
+create policy ver on public.respuesta for select to authenticated using (public.puede_ver(paciente_id));
+create policy registrar on public.respuesta for insert to authenticated
+  with check (public.puede_registrar(paciente_id) and exists (
+    select 1 from public.aplicacion a join public.pregunta p on p.instrumento_id = a.instrumento_id
+     where a.id = respuesta.aplicacion_id and p.id = respuesta.pregunta_id and a.registrado_por = (select auth.uid())));
 
 -- Cada quien ve y edita solo su cuenta. Los nombres de los demás salen de personas_de_paciente.
 grant select, insert, update on public.usuario to authenticated;
@@ -240,7 +262,7 @@ create policy administrar on public.vinculo_acompanante for update to authentica
 grant select, insert, update on public.aviso_acompanante to authenticated;
 create policy ver on public.aviso_acompanante for select to authenticated using (public.puede_ver(paciente_id));
 create policy registrar on public.aviso_acompanante for insert to authenticated
-  with check (public.puede_registrar(paciente_id) and exists (
+  with check (public.puede_registrar(paciente_id) and visto_en is null and exists (
     select 1 from public.vinculo_acompanante v
      where v.paciente_id = aviso_acompanante.paciente_id and v.usuario_id = aviso_acompanante.usuario_id
        and v.estado_vinculo = 'activo' and v.avisar_off and v.eliminado_en is null));

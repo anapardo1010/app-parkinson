@@ -11,7 +11,7 @@ llave="${2:?Indique el archivo con la llave privada de age}"
 : "${DB_URL:?Falta DB_URL}"
 export DB_URL
 
-en_postgres() { docker run --rm -i --network "${RED_DOCKER:-host}" -e DB_URL postgres:17-alpine sh -c "$1"; }
+en_postgres() { docker run --rm -i --network "${RED_DOCKER:-host}" -e DB_URL postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 sh -c "$1"; }
 abrir() { age -d -i "$llave" "$respaldo" | gunzip; }
 
 # Primero se revisa el archivo completo: uno dañado no debe llegar a la base.

@@ -1,6 +1,6 @@
 begin;
 \ir comun/personas.psql
-select plan(25);
+select plan(26);
 
 -- Códigos que las pruebas necesitan recordar entre personas.
 create table prueba.codigos (nombre text primary key, codigo text, expira_en timestamptz);
@@ -44,10 +44,12 @@ select results_eq($$ select resultado from canjear_invitacion(prueba.codigo('uno
 select prueba.entrar('ana');
 update vinculo_acompanante set estado_vinculo = 'retirado' where usuario_id = prueba.id('fabio');
 select prueba.entrar('fabio');
+select results_eq($$ select resultado from canjear_invitacion(prueba.codigo('bloqueado')) $$, array['codigo_vencido'], 'al retirar a alguien vencen los códigos sin usar');
 select results_eq($$ select resultado from canjear_invitacion(prueba.codigo('uno')) $$, array['codigo_usado'], 'un código usado no devuelve un acceso retirado');
 
 -- Paciente en bloqueo.
 select prueba.servidor();
+update invitacion set expira_en = now() + interval '1 hour' where codigo_hash = interno.huella(prueba.codigo('bloqueado'));
 update paciente set bloqueado_en = now() where id = prueba.id('pac-ana');
 select prueba.entrar('dora');
 select results_eq($$ select resultado from canjear_invitacion(prueba.codigo('bloqueado')) $$, array['codigo_invalido'], 'en bloqueo no se aceptan acompañantes');

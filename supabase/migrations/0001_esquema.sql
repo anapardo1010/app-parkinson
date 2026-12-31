@@ -14,7 +14,7 @@ create schema if not exists interno;
 comment on schema interno is 'Funciones de apoyo. La API no lo expone.';
 
 create domain public.momento_local as text
-  check (value ~ '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$');
+  check (value ~ '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?)?$');
 comment on domain public.momento_local is
   'Fecha u hora local de la persona, sin zona: YYYY-MM-DD o YYYY-MM-DDTHH:MM[:SS].';
 
@@ -229,7 +229,7 @@ create table public.horario_toma (
   id              uuid primary key,
   paciente_id     uuid not null references public.paciente (id),
   prescripcion_id uuid not null,
-  hora            text not null check (hora ~ '^\d{2}:\d{2}$'),
+  hora            text not null check (hora ~ '^([01]\d|2[0-3]):[0-5]\d$'),
   dias_semana     text not null default '0123456' check (dias_semana ~ '^[0-6]+$'),
   creado_en      timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
@@ -354,7 +354,8 @@ create table public.opcion_respuesta (
   valor       numeric,
   creado_en      timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
-  eliminado_en   timestamptz
+  eliminado_en   timestamptz,
+  unique (id, pregunta_id)
 );
 
 create table public.aplicacion (
@@ -376,13 +377,14 @@ create table public.respuesta (
   paciente_id    uuid not null references public.paciente (id),
   aplicacion_id  uuid not null,
   pregunta_id    text not null references public.pregunta (id),
-  opcion_id      text references public.opcion_respuesta (id),
+  opcion_id      text,
   valor_numerico numeric,
   valor_texto    text,
   creado_en      timestamptz not null default now(),
   actualizado_en timestamptz not null default now(),
   eliminado_en   timestamptz,
-  foreign key (aplicacion_id, paciente_id) references public.aplicacion (id, paciente_id)
+  foreign key (aplicacion_id, paciente_id) references public.aplicacion (id, paciente_id),
+  foreign key (opcion_id, pregunta_id) references public.opcion_respuesta (id, pregunta_id)
 );
 
 -- ============ Contenido y directorio ============
@@ -466,10 +468,13 @@ create index ix_estado_paciente on public.registro_estado (paciente_id, ocurrido
 create index ix_aviso_usuario on public.aviso_acompanante (usuario_id, visto_en);
 
 -- Los usan las reglas de acceso en cada consulta.
-create index ix_paciente_usuario on public.paciente (usuario_id);
+-- Una cuenta tiene un solo perfil de paciente: un registro repetido no parte sus datos en dos.
+create unique index ux_paciente_usuario on public.paciente (usuario_id) where eliminado_en is null;
 -- Una persona acompaña a un paciente con un solo vínculo activo.
 create unique index ux_vinculo_activo on public.vinculo_acompanante (paciente_id, usuario_id)
   where estado_vinculo = 'activo' and eliminado_en is null;
+-- Una sola respuesta vigente por pregunta en cada cuestionario contestado.
+create unique index ux_respuesta_vigente on public.respuesta (aplicacion_id, pregunta_id) where eliminado_en is null;
 -- Dos invitaciones sin usar nunca comparten código.
 create unique index ux_invitacion_sin_usar on public.invitacion (codigo_hash) where usado_en is null;
 

@@ -112,5 +112,17 @@ begin
   return query select 'ok', inv.paciente_id, vinculo;
 end $$;
 
+-- Retirar a alguien vence los códigos sin usar de ese paciente: si no, podría volver a entrar con uno que ya conocía.
+create function interno.vencer_invitaciones() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.invitacion i set expira_en = now()
+   where i.paciente_id = new.paciente_id and i.usado_en is null and i.expira_en > now();
+  return null;
+end $$;
+create trigger t6_vencer_invitaciones after update on public.vinculo_acompanante for each row
+  when (old.estado_vinculo <> 'retirado' and new.estado_vinculo = 'retirado')
+  execute function interno.vencer_invitaciones();
+
 revoke execute on function public.crear_invitacion(uuid, text), public.canjear_invitacion(text) from public, anon;
 grant execute on function public.crear_invitacion(uuid, text), public.canjear_invitacion(text) to authenticated;
