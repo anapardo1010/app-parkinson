@@ -1,6 +1,6 @@
 # Spec 005a — Supabase: esquema y seguridad
 
-Estado: **implementado** · migraciones aplicadas al proyecto "tulipan" el 31 de diciembre de 2026 · latido activo en GitHub desde el 31 de diciembre de 2026 (falta el respaldo: elegir destino) · Ola 1 · Depende de: 011 (puede ir en paralelo con 012: solo toca `supabase/`, `.github/workflows/` y `.env.example`) · Bloquea: 005b, 005c y todo lo que guarda en la nube
+Estado: **implementado** · migraciones aplicadas al proyecto "tulipan" el 31 de diciembre de 2026 · latido activo en GitHub desde el 31 de diciembre de 2026 · respaldo semanal cifrado en Backblaze B2, probado (se abrió con la llave privada) el 31 de diciembre de 2026 · Ola 1 · Depende de: 011 (puede ir en paralelo con 012: solo toca `supabase/`, `.github/workflows/` y `.env.example`) · Bloquea: 005b, 005c y todo lo que guarda en la nube
 
 Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app todavía no se conecta (eso es 005b y 005c).
 
@@ -89,8 +89,8 @@ Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app tod
 
 ## Pendiente (decide el equipo)
 
-- **Destino del respaldo cifrado** fuera de GitHub (p. ej. una carpeta privada de Google Drive del proyecto).
-- Si el repositorio pasa a privado antes del piloto (recomendado: el código puede ser público, pero reduce riesgos).
+- ~~Destino del respaldo~~ Decidido: Backblaze B2 (ver `supabase/README.md`).
+- ~~Repositorio privado~~ Hecho el 31 de diciembre de 2026.
 
 ## Fuera de alcance
 

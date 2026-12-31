@@ -113,7 +113,17 @@ hay que volver a activarlas en la pestaña Actions.
 ## Respaldo semanal
 
 `.github/workflows/respaldo.yml` respalda los datos cada domingo, los cifra y los sube fuera de GitHub.
-**Pendiente:** el equipo decide el destino. Sirve cualquiera que acepte `rclone` (Google Drive, por ejemplo).
+**Destino decidido (31 de diciembre de 2026): Backblaze B2**, bucket privado con cifrado del lado del servidor, en
+US East. Remoto de rclone `b2`, con una llave de aplicación limitada a ese bucket (lectura y escritura).
+Google Drive se descartó: con un cliente propio, Google exige página y aviso de privacidad públicos para publicar la
+app, y en modo de prueba el acceso vence cada 7 días.
+
+La llave de age es **clásica** (`age-keygen -pq=false`): la versión de age que instala Ubuntu en GitHub no acepta
+llaves post-cuánticas. Al abrir un respaldo, age avisa que una computadora cuántica futura podría descifrarlo; es
+esperado. Cambiar a llave post-cuántica requiere instalar age 1.3 o más nuevo en `respaldo.yml`.
+
+Secretos de GitHub: `SUPABASE_DB_URL` (Session pooler, con la contraseña de la base; si la contraseña tiene
+símbolos, escribirlos en clave: `/` = `%2F`), `AGE_LLAVE_PUBLICA`, `RCLONE_CONF` y `RESPALDO_DESTINO`.
 
 Preparación, una sola vez:
 
