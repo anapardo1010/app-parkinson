@@ -143,14 +143,15 @@ Supabase). Sin nombre de medicamento ni la palabra Parkinson. Requiere build pro
 
 **Comité de ética: estudio aprobado** (informado el 31 de diciembre de 2026). Faltan, para integrarlo: nombre del
 comité, folio y fecha; el consentimiento aprobado (la app debe mostrar ese texto); título del estudio e investigador
-principal; contacto del comité; qué dice sobre testigos o firma; qué datos aprobó exportar. Con eso, el
+principal; contacto del comité; qué dice sobre testigos o firma; qué datos aprobó exportar. Se pidieron a Araliz el 31 de diciembre de 2026, junto con los textos
+legales en Word para su revisión (13 preguntas). Con eso, el
 consentimiento entra en la fase B del 013 y el 007 se enciende. Mientras tanto, el interruptor sigue oculto (005b).
 
 **007 Exportación seudonimizada** — solo participantes con consentimiento de investigación vigente; código
 seudónimo (HMAC con llave fuera de la base); fechas relativas al inicio; sin nombres, correos ni teléfonos;
 edad en rangos; cada exportación queda en `exportacion_investigacion`. **No es anónima** (con la llave se puede
-volver a relacionar), y así se describe en los textos legales. Apagada, y el consentimiento de investigación
-**oculto en la app**, hasta la aprobación de un comité de ética (013, duda 9).
+volver a relacionar), y así se describe en los textos legales. El comité ya aprobó el estudio: se enciende cuando la
+app muestre el consentimiento con el texto aprobado (fase B del 013); hasta entonces sigue oculto.
 
 **021 Cancelación y anonimización** — derechos ARCO desde la app (pedir copia, corregir, cancelar) y la
 operación de anonimización del servidor de la constitución §5, campo por campo según `docs/legal/investigacion.md`
