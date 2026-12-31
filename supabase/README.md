@@ -1,7 +1,7 @@
 # Supabase: el servidor de Tulipán
 
 Aquí vive la base en la nube: esquema, reglas de acceso, invitaciones y sus pruebas (spec 005a).
-La app entra con correo y código desde el spec 005b; subir y bajar los registros llega con el 005c.
+La app entra con correo y código (spec 005b) y sube y baja los registros sola (spec 005c, `src/data/nube/`).
 
 | Carpeta | Qué tiene |
 | --- | --- |
@@ -142,6 +142,16 @@ La contraseña de aplicación y la llave de Resend **nunca** van en el repositor
 EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
 EXPO_PUBLIC_SUPABASE_ANON_KEY=<la "Publishable" que muestra supabase status> \
 npx expo start --web
+```
+
+### Probar la sincronización contra la base local
+
+Dos celulares simulados, con las reglas de verdad. `npm test` la omite; solo acepta direcciones locales. Los valores
+salen de `npx supabase@3.8.0 status`. Deja personas ficticias en la base local: `test db` supone una base recién creada.
+
+```bash
+SUPABASE_LOCAL_URL=http://127.0.0.1:54321 SUPABASE_LOCAL_PUBLICA=<Publishable> SUPABASE_LOCAL_SECRETA=<Secret> \
+npx jest tests/integracion
 ```
 
 ## Llaves

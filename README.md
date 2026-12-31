@@ -2,7 +2,7 @@
 
 App de seguimiento y divulgación sobre Parkinson. La persona se registra con su correo y un código de 6 números
 (sin contraseña) y usa la app con sus propios datos, guardados en el celular. La cuenta vive en Supabase
-(`supabase/README.md`); subir y bajar los registros llega con el spec 005c.
+(`supabase/README.md`); los registros se guardan primero en el celular y se sincronizan solos (spec 005c).
 
 Para entrar hace falta `.env.local` con la URL y la llave publicable del proyecto (copie `.env.example`).
 Las pruebas usan personas ficticias; ninguna corresponde a una persona real.
@@ -146,6 +146,5 @@ npm run export:web  # versión web estática en dist/
 ## Pendiente para producción
 
 - Conectar Supabase (inicio de sesión real con código por correo y reglas Row Level Security).
-- Sincronización entre el celular y la nube.
 - Instrumentos definitivos de los especialistas y reporte en PDF para el médico.
 - Textos legales del asesor y el comité de ética.

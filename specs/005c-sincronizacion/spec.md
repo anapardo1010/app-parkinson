@@ -1,6 +1,6 @@
 # Spec 005c — Sin internet y sincronización
 
-Estado: **pendiente** · Ola 1 · Depende de: 005a y 005b · Bloquea: ola 2
+Estado: **implementado** (PR) · falta la prueba manual en un Android · Ola 1 · Depende de: 005a y 005b · Bloquea: ola 2
 
 Parte de `docs/mvp-1.0.md`. Constitución §6: recordatorios y registro de dosis **nunca** esperan a la red.
 
@@ -66,14 +66,15 @@ registrando a la vez producen dos filas, no una pelea por la misma fila.
 
 ## Pruebas (con una "nube" simulada en memoria que implementa la misma interfaz)
 
-- [ ] Registrar sin conexión → se ve al instante; al volver la conexión se sube en orden.
-- [ ] Subir dos veces el mismo renglón no duplica.
-- [ ] Un rechazo por permiso marca el renglón como fallido y el resto de la cola sigue.
-- [ ] La bajada trae lo que registró el acompañante y no pisa un cambio local pendiente.
-- [ ] Dos "celulares" generan las dosis del mismo día con el mismo id (UUID v5).
-- [ ] Cerrar sesión vacía los datos de salud locales; con pendientes, avisa antes.
-- [ ] Prueba manual en el navegador y, si es posible, en un Android: modo avión → registrar → quitar modo avión.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` pasan.
+- [x] Registrar sin conexión → se ve al instante; al volver la conexión se sube en orden.
+- [x] Subir dos veces el mismo renglón no duplica.
+- [x] Un rechazo por permiso marca el renglón como fallido y el resto de la cola sigue.
+- [x] La bajada trae lo que registró el acompañante y no pisa un cambio local pendiente.
+- [x] Dos "celulares" generan las dosis del mismo día con el mismo id (UUID v5).
+- [x] Cerrar sesión vacía los datos de salud locales; con pendientes, avisa antes.
+- [x] Prueba manual en el navegador: sin red → registrar → con red (capturas en `capturas/`).
+- [ ] Prueba manual en un Android: modo avión → registrar → quitar modo avión.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` pasan.
 
 ## Fuera de alcance
 
