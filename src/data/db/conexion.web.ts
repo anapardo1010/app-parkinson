@@ -1,4 +1,5 @@
 import initSqlJs from 'sql.js/dist/sql-asm.js';
+import { serializar } from './serializar';
 import type { Db, Valor } from './tipos';
 
 const CLAVE = 'tulipan-db';
@@ -37,10 +38,13 @@ export async function abrirConexion(): Promise<Db> {
   let db = guardada ? new SQL.Database(deBase64(guardada)) : new SQL.Database();
   db.run('PRAGMA foreign_keys = ON;');
 
+  let enTransaccion = false;
   let pendiente: ReturnType<typeof setTimeout> | null = null;
   const guardar = () => {
     if (pendiente) clearTimeout(pendiente);
     pendiente = setTimeout(() => {
+      // Exportar cierra la base por dentro y desharía una transacción abierta: al terminar, ella misma guarda.
+      if (enTransaccion) return;
       try {
         localStorage.setItem(CLAVE, aBase64(db.export()));
         db.run('PRAGMA foreign_keys = ON;');
@@ -49,8 +53,6 @@ export async function abrirConexion(): Promise<Db> {
       }
     }, 400);
   };
-
-  let enTransaccion = false;
 
   const conexion: Db = {
     ejecutar: async (sql) => {
@@ -98,5 +100,5 @@ export async function abrirConexion(): Promise<Db> {
       db = new SQL.Database();
     },
   };
-  return conexion;
+  return serializar(conexion);
 }

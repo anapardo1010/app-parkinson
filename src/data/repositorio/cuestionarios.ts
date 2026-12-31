@@ -2,7 +2,7 @@ import { puntajeSimple } from '@/features/cuestionarios/definicion';
 import { fuenteDeRegistro } from '@/features/permisos/permisos';
 import { nuevoId } from '@/lib/id';
 import type { Db } from '../db/tipos';
-import { insertar } from '../semilla';
+import { registrarFila } from './cola';
 import { bitacora, exigir } from './permisos';
 import { localAhora } from './utilidades';
 
@@ -43,13 +43,13 @@ export async function guardarAplicacion(
   const paciente = await exigir(db, usuarioId, pacienteId, 'registrar');
   const aplicacionId = nuevoId();
   await db.transaccion(async () => {
-    await insertar(db, 'aplicacion', {
+    await registrarFila(db, usuarioId, 'aplicacion', {
       id: aplicacionId, instrumento_id: instrumentoId, paciente_id: pacienteId, registrado_por: usuarioId,
       fuente: fuenteDeRegistro(usuarioId, paciente), completado_en: localAhora(),
       puntaje: puntajeSimple(respuestas.map((r) => r.valor ?? null)),
     });
     for (const r of respuestas) {
-      await insertar(db, 'respuesta', {
+      await registrarFila(db, usuarioId, 'respuesta', {
         id: nuevoId(), paciente_id: pacienteId, aplicacion_id: aplicacionId, pregunta_id: r.preguntaId,
         opcion_id: r.opcionId ?? null, valor_numerico: r.valor ?? null, valor_texto: r.texto ?? null,
       });

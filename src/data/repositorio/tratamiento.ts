@@ -1,7 +1,7 @@
 import { fechaISO } from '@/lib/fechas';
 import { nuevoId } from '@/lib/id';
 import type { Db } from '../db/tipos';
-import { insertar } from '../semilla';
+import { registrarFila } from './cola';
 import { asegurarDosis } from './dosis';
 import { bitacora, exigir } from './permisos';
 import { localAhora } from './utilidades';
@@ -61,16 +61,16 @@ export async function agregarPrescripcion(db: Db, usuarioId: string, pacienteId:
   if (!p.horas.length) throw new Error('Elija al menos un horario');
   const id = nuevoId();
   await db.transaccion(async () => {
-    await insertar(db, 'prescripcion', {
+    await registrarFila(db, usuarioId, 'prescripcion', {
       id, paciente_id: pacienteId, medicamento_id: p.medicamentoId, dosis_cantidad: p.cantidad, unidad_codigo: p.unidad,
       fecha_inicio: localAhora(), registrado_por: usuarioId,
     });
     for (const hora of Array.from(new Set(p.horas)).sort()) {
-      await insertar(db, 'horario_toma', { id: nuevoId(), paciente_id: pacienteId, prescripcion_id: id, hora });
+      await registrarFila(db, usuarioId, 'horario_toma', { id: nuevoId(), paciente_id: pacienteId, prescripcion_id: id, hora });
     }
     await bitacora(db, usuarioId, pacienteId, 'crear', 'prescripcion', id);
   });
-  await asegurarDosis(db, pacienteId, new Date(), 2);
+  await asegurarDosis(db, pacienteId, new Date(), 2, usuarioId);
   return id;
 }
 
@@ -79,11 +79,13 @@ export type CitaNueva = { especialidad: string; fechaHora: string; medico: strin
 export async function agregarCita(db: Db, usuarioId: string, pacienteId: string, c: CitaNueva) {
   await exigir(db, usuarioId, pacienteId, 'registrar');
   const id = nuevoId();
-  await insertar(db, 'cita', {
-    id, paciente_id: pacienteId, especialidad_codigo: c.especialidad, medico: c.medico || null, lugar: c.lugar || null,
-    fecha_hora: c.fechaHora, recordatorio_minutos: 1440, registrado_por: usuarioId,
+  await db.transaccion(async () => {
+    await registrarFila(db, usuarioId, 'cita', {
+      id, paciente_id: pacienteId, especialidad_codigo: c.especialidad, medico: c.medico || null, lugar: c.lugar || null,
+      fecha_hora: c.fechaHora, recordatorio_minutos: 1440, registrado_por: usuarioId,
+    });
+    await bitacora(db, usuarioId, pacienteId, 'crear', 'cita', id);
   });
-  await bitacora(db, usuarioId, pacienteId, 'crear', 'cita', id);
   return id;
 }
 

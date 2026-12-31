@@ -10,7 +10,7 @@ const PUBLICO_REPOSITORIO = [
   'estadoConsentimiento', 'guardarAplicacion', 'instrumentoActivo', 'marcarAvisoVisto', 'motivosOmision',
   'obtenerDosis', 'opcionesDe', 'prepararBase', 'primerosPasos', 'registrarConsentimiento', 'registrarEstado',
   'registrarToma', 'resumenOff', 'retirarAcompanante', 'serieAnimo', 'tratamientoActual', 'ultimaAplicacion',
-  'guardarCuentaLocal',
+  'guardarCuentaLocal', 'entrarConCuenta', 'vaciarDatos', 'vaciarPaciente', 'prepararDosis', 'resumenCola', 'reintentarFallidos',
 ];
 
 const PUBLICO_SEMILLA = [
@@ -24,7 +24,7 @@ describe('API pública de los datos', () => {
   });
 
   it('la verificación de permisos no se expone a las pantallas', () => {
-    for (const interno of ['exigir', 'bitacora', 'cargarReglas', 'localAhora', 'AHORA_SQL']) {
+    for (const interno of ['registrarFila', 'cambiarFila', 'exigir', 'bitacora', 'cargarReglas', 'localAhora', 'AHORA_SQL']) {
       expect(repositorio).not.toHaveProperty(interno);
     }
   });

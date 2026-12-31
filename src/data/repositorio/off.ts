@@ -3,9 +3,9 @@ import { fuenteDeRegistro } from '@/features/permisos/permisos';
 import { aFecha, fechaISO, sumarDias } from '@/lib/fechas';
 import { nuevoId } from '@/lib/id';
 import type { Db } from '../db/tipos';
-import { insertar } from '../semilla';
+import { cambiarFila, registrarFila } from './cola';
 import { bitacora, exigir } from './permisos';
-import { AHORA_SQL, localAhora } from './utilidades';
+import { localAhora } from './utilidades';
 
 /* ============ Estado off (spec 009) ============ */
 
@@ -24,8 +24,8 @@ export async function destinatariosAviso(db: Db, usuarioId: string, pacienteId: 
 
 /**
  * Registra que el paciente entra en off o vuelve a estar en on. Siempre agrega una fila nueva.
- * Un off crea un aviso para cada acompañante elegido. En la demo no hay servidor: el aviso queda en
- * la base y se muestra al entrar como ese acompañante. En producción lo enviará Supabase.
+ * Un off crea un aviso para cada acompañante elegido: viaja con la sincronización y se muestra en su celular al abrir
+ * la app. La notificación push es del spec 015.
  */
 export async function registrarEstado(db: Db, usuarioId: string, pacienteId: string, estado: EstadoMotor) {
   const paciente = await exigir(db, usuarioId, pacienteId, 'registrar');
@@ -33,13 +33,13 @@ export async function registrarEstado(db: Db, usuarioId: string, pacienteId: str
   const momento = localAhora();
   const destinos = estado === 'off' ? await destinatariosAviso(db, usuarioId, pacienteId) : [];
   await db.transaccion(async () => {
-    await insertar(db, 'registro_estado', {
+    await registrarFila(db, usuarioId, 'registro_estado', {
       id, paciente_id: pacienteId, estado_motor_codigo: estado, ocurrido_en: momento,
-      registrado_por: usuarioId, // en producción lo pone el servidor, no la app
+      registrado_por: usuarioId, // provisional: al subir lo calcula la base
       fuente: fuenteDeRegistro(usuarioId, paciente),
     });
     for (const d of destinos) {
-      await insertar(db, 'aviso_acompanante', {
+      await registrarFila(db, usuarioId, 'aviso_acompanante', {
         id: nuevoId(), paciente_id: pacienteId, usuario_id: d.usuarioId, registro_estado_id: id, enviado_en: momento,
       });
     }
@@ -56,9 +56,13 @@ export async function deshacerEstado(db: Db, usuarioId: string, registroId: stri
   );
   if (!fila) return;
   await exigir(db, usuarioId, fila.paciente_id, 'registrar');
-  await db.correr(`UPDATE registro_estado SET eliminado_en = ${AHORA_SQL} WHERE id = ?`, [registroId]);
-  await db.correr(`UPDATE aviso_acompanante SET eliminado_en = ${AHORA_SQL} WHERE registro_estado_id = ?`, [registroId]);
-  await bitacora(db, usuarioId, fila.paciente_id, 'deshacer', 'registro_estado', registroId);
+  await db.transaccion(async () => {
+    const eliminado_en = new Date();
+    await cambiarFila(db, usuarioId, 'registro_estado', registroId, { eliminado_en });
+    const avisos = await db.todos<{ id: string }>('SELECT id FROM aviso_acompanante WHERE registro_estado_id = ? AND eliminado_en IS NULL', [registroId]);
+    for (const a of avisos) await cambiarFila(db, usuarioId, 'aviso_acompanante', a.id, { eliminado_en });
+    await bitacora(db, usuarioId, fila.paciente_id, 'deshacer', 'registro_estado', registroId);
+  });
 }
 
 const SQL_ESTADO = `
@@ -163,8 +167,7 @@ export async function avisosPendientes(db: Db, usuarioId: string): Promise<Aviso
 }
 
 export async function marcarAvisoVisto(db: Db, usuarioId: string, avisoId: string) {
-  await db.correr(`UPDATE aviso_acompanante SET visto_en = ${AHORA_SQL}, actualizado_en = ${AHORA_SQL} WHERE id = ? AND usuario_id = ?`, [
-    avisoId,
-    usuarioId,
-  ]);
+  const propio = await db.primero('SELECT id FROM aviso_acompanante WHERE id = ? AND usuario_id = ? AND visto_en IS NULL', [avisoId, usuarioId]);
+  if (!propio) return;
+  await db.transaccion(() => cambiarFila(db, usuarioId, 'aviso_acompanante', avisoId, { visto_en: localAhora() }));
 }

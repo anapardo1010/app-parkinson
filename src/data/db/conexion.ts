@@ -1,4 +1,5 @@
 import * as SQLite from 'expo-sqlite';
+import { serializar } from './serializar';
 import type { Db, Valor } from './tipos';
 
 const NOMBRE = 'tulipan.db';
@@ -11,7 +12,7 @@ export async function abrirConexion(): Promise<Db> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   await SQLite.deleteDatabaseAsync(NOMBRE_DEMO).catch(() => {});
 
-  return {
+  return serializar({
     ejecutar: (sql) => db.execAsync(sql),
     correr: async (sql, parametros: Valor[] = []) => {
       await db.runAsync(sql, parametros);
@@ -23,5 +24,5 @@ export async function abrirConexion(): Promise<Db> {
       await db.closeAsync();
       await SQLite.deleteDatabaseAsync(NOMBRE);
     },
-  };
+  });
 }
