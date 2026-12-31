@@ -40,6 +40,7 @@ describe('íconos', () => {
     ['android-icon-background', 1024],
     ['android-icon-monochrome', 1024],
     ['splash-icon', 1024],
+    ['notification-icon', 96],
     ['favicon', 48],
   ])('%s.png mide %i px', (nombre, lado) => {
     const { ancho, alto } = pixeles(`assets/${nombre}.png`);
@@ -82,8 +83,8 @@ describe('íconos', () => {
     expect(maximo).toBeLessThanOrEqual((ancho * 66) / 108 / 2);
   });
 
-  it('el ícono monocromo usa un solo color, sin degradados', () => {
-    const { datos } = pixeles('assets/android-icon-monochrome.png');
+  it.each(['android-icon-monochrome', 'notification-icon'])('%s.png usa un solo color, sin degradados', (nombre) => {
+    const { datos } = pixeles(`assets/${nombre}.png`);
     const usados = new Set<number>();
     for (let i = 0; i < datos.length; i += 4) if (datos[i + 3] === 255) usados.add(color(datos, i));
     expect([...usados]).toEqual([numero(colores.blanco)]);

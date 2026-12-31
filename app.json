@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "mx.tulipan.app",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "adaptiveIcon": {
         "backgroundColor": "#F9F5EB",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -40,6 +41,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "color": "#D63F45"
         }
       ],
@@ -51,7 +53,8 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-asset"
     ],
     "scheme": "tulipan",
     "backgroundColor": "#F9F5EB",
