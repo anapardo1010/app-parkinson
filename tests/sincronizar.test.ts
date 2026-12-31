@@ -1,4 +1,5 @@
-import { sincronizar } from '@/data/nube/sincronizar';
+import type { CuentaNube } from '@/data/nube/cuenta';
+import { recordatoriosAlDia, sincronizar } from '@/data/nube/sincronizar';
 import type { NubeDatos } from '@/data/nube/datos';
 import {
   acompanantesDe, agregarPrescripcion, contextoDeUsuario, deshacerRegistro, dosisEnRango, entrarConCuenta, prepararBase, registrarEstado, registrarToma,
@@ -124,6 +125,37 @@ describe('sincronizar (spec 005c)', () => {
     await sincronizar(luis, nubeLuis, LUIS);
     expect(await resumenCola(luis)).toMatchObject({ fallidos: 1 });
     expect((await dosisDe(luis, LUIS))[0].estado).toBe('tomada');
+  });
+
+  it('si lo retiraron y volvió a entrar antes de sincronizar, igual se vacía y se le avisa', async () => {
+    await agregarPrescripcion(ana, ANA, PACIENTE, receta);
+    await sincronizar(ana, nubeAna, ANA);
+    await sincronizar(luis, nubeLuis, LUIS);
+    s.cambiar('vinculo_acompanante', VINCULO, { estado_vinculo: 'retirado' });
+    await entrarConCuenta(luis, await nubeLuis.cuenta(LUIS) as CuentaNube);
+    expect((await sincronizar(luis, nubeLuis, LUIS)).retirados).toEqual([{ pacienteId: PACIENTE, nombre: 'Ana' }]);
+    for (const t of ['paciente', 'prescripcion', 'dosis_programada']) expect([t, await n(luis, t)]).toEqual([t, 0]);
+  });
+
+  it('si la bajada se corta después de los horarios, la siguiente vuelta todavía pide reprogramar', async () => {
+    await agregarPrescripcion(ana, ANA, PACIENTE, receta);
+    await sincronizar(ana, nubeAna, ANA);
+    s.alPedir = async (que) => {
+      s.sinRed = que === 'pagina cita';
+    };
+    expect((await sincronizar(luis, nubeLuis, LUIS)).estado).toBe('sin_internet');
+    s.alPedir = async () => {};
+    s.sinRed = false;
+    expect((await sincronizar(luis, nubeLuis, LUIS)).horariosDe).toEqual([PACIENTE]);
+    // Sigue pendiente hasta que el celular confirma que ya los programó.
+    expect((await sincronizar(luis, nubeLuis, LUIS)).horariosDe).toEqual([PACIENTE]);
+    await recordatoriosAlDia(luis, PACIENTE);
+    expect((await sincronizar(luis, nubeLuis, LUIS)).horariosDe).toEqual([]);
+  });
+
+  it('si solo se rechazó una parte de un registro, no dice que todo está guardado', async () => {
+    await ana.correr("INSERT INTO cola_envio (usuario_id, tabla, registro_id, operacion, carga, creado_en, fallido_en) VALUES (?, 'horario_toma', 'h', 'insertar', '{}', 'x', 'x')", [ANA]);
+    expect(await resumenCola(ana)).toMatchObject({ fallidos: 1 });
   });
 
   it('lo que registró otra cuenta en este celular no se sube a nombre de quien entró', async () => {

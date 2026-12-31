@@ -130,8 +130,10 @@ export async function resumenCola(db: Db): Promise<ResumenCola> {
   );
   const pendientes = await contar('fallido_en IS NULL');
   const fallidos = await contar('fallido_en IS NOT NULL');
+  // Si solo se rechazó una parte (una hora, una respuesta), cuenta como un registro: no todo está guardado.
+  const partes = await db.primero('SELECT id FROM cola_envio WHERE fallido_en IS NOT NULL AND enviado_en IS NULL LIMIT 1');
   const ultima = await db.primero<{ completa_en: string | null }>("SELECT completa_en FROM estado_sincronizacion WHERE tabla = '*'");
-  return { pendientes: pendientes?.n ?? 0, fallidos: fallidos?.n ?? 0, masAntiguo: pendientes?.masAntiguo ?? null, ultima: ultima?.completa_en ?? null };
+  return { pendientes: pendientes?.n ?? 0, fallidos: fallidos?.n || (partes ? 1 : 0), masAntiguo: pendientes?.masAntiguo ?? null, ultima: ultima?.completa_en ?? null };
 }
 
 /** Vuelve a poner en la cola lo que la nube no aceptó, por si ya tiene permiso. */

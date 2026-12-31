@@ -35,13 +35,15 @@ export function estadoEnPerfil(r: ResumenCola, sesionVencida: boolean, ahora: Da
 const UN_DIA_MS = 24 * 3600_000;
 
 /** En Hoy solo se avisa si algo lleva más de un día sin enviarse. */
-export function avisoEnHoy(r: ResumenCola, ahora: Date): string | null {
+export function avisoEnHoy(r: ResumenCola, ahora: Date, sesionVencida = false): string | null {
   if (!r.masAntiguo || ahora.getTime() - new Date(r.masAntiguo).getTime() < UN_DIA_MS) return null;
+  if (sesionVencida) return `Hay ${registros(r.pendientes)} sin enviar. Vaya a Perfil y vuelva a entrar con su correo para guardarlos.`;
   return `Hay ${registros(r.pendientes)} sin enviar desde ayer o antes. Conecte su celular a internet para guardarlos.`;
 }
 
 export function avisoAlSalir(r: ResumenCola): string | null {
   const n = r.pendientes + r.fallidos;
   if (!n) return null;
+  if (!r.pendientes) return `${registros(n)} no se ${n === 1 ? 'pudo' : 'pudieron'} guardar en la nube. Si sale ahora, se ${n === 1 ? 'perderá' : 'perderán'}.`;
   return `Hay ${registros(n)} sin enviar. Conéctese a internet antes de salir. Si sale ahora, se ${n === 1 ? 'perderá' : 'perderán'}.`;
 }

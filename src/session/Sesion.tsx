@@ -10,7 +10,7 @@ import type { Avance } from '@/data/nube/bajar';
 import { CuentaNube, cerrarSesionNube } from '@/data/nube/cuenta';
 import { nubeSupabase } from '@/data/nube/datos';
 import { crearMotor, Motor } from '@/data/nube/motor';
-import { Resultado, sincronizar } from '@/data/nube/sincronizar';
+import { recordatoriosAlDia, Resultado, sincronizar } from '@/data/nube/sincronizar';
 import {
   AccesoPaciente, contextoDeUsuario, ContextoUsuario, entrarConCuenta, prepararBase, prepararDosis, tratamientoActual, vaciarDatos,
 } from '@/data/repositorio';
@@ -75,6 +75,8 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const [sesionVencida, setSesionVencida] = useState(false);
   /** Detiene la sincronización de inmediato: después de llamarla no se escribe nada más en la base local. */
   const cerrarSincronizacion = useRef(() => {});
+  /** Lo que se hace al terminar una vuelta (recordatorios, avisos). Al salir hay que esperarlo. */
+  const alTerminarEnCurso = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     (async () => {
@@ -117,9 +119,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   );
 
   const salir = useCallback(async () => {
+    // Primero se detiene la sincronización: podría estar programando recordatorios.
+    cerrarSincronizacion.current();
+    await alTerminarEnCurso.current.catch(() => {});
     // Los recordatorios son de esta persona: no deben seguir sonando para quien entre después.
     if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
-    cerrarSincronizacion.current();
     // Primero se vacía: cerrar la sesión en la nube puede tardar sin internet.
     if (db) await vaciarDatos(db);
     if (nubeConfigurada()) await cerrarSesionNube(obtenerNube());
@@ -138,7 +142,10 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   const refrescar = useCallback(() => {
     setVersion((v) => v + 1);
-    if (db && contexto) contextoDeUsuario(db, contexto.usuarioId).then(setContexto);
+    if (db && contexto) {
+      // Si mientras tanto cerró la sesión, no hay que volver a abrirla.
+      contextoDeUsuario(db, contexto.usuarioId).then((ctx) => setContexto((actual) => (actual?.usuarioId === ctx.usuarioId ? ctx : actual)));
+    }
   }, [db, contexto]);
 
   const usuarioId = contexto?.usuarioId ?? null;
@@ -169,7 +176,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       for (const id of r.horariosDe) {
         const p = antes.pacientes.find((x) => x.pacienteId === id);
         const horas = (await tratamientoActual(db, usuarioId, id)).flatMap((t) => t.horas);
-        await actualizarRecordatorios(id, horas, p?.rol === 'paciente').catch(() => {});
+        if (!dentro) return;
+        try {
+          await actualizarRecordatorios(id, horas, p?.rol === 'paciente', () => dentro);
+        } catch {
+          continue; // la siguiente vuelta lo intenta otra vez
+        }
+        if (!dentro) return;
+        await recordatoriosAlDia(db, id);
       }
       if (!dentro) return;
       setContexto(antes);
@@ -185,7 +199,10 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     const nuevo = crearMotor({
       ejecutar: async () => {
         const r = await sincronizar(db, nube, usuarioId, { seguir: () => dentro, avanzar: (a) => dentro && setAvance(a) });
-        if (dentro) await alTerminar(r);
+        if (dentro) {
+          alTerminarEnCurso.current = alTerminar(r);
+          await alTerminarEnCurso.current;
+        }
         return r;
       },
     });

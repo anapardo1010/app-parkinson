@@ -29,6 +29,16 @@ describe('lo que se le dice a la persona sobre sus registros (spec 005c)', () =>
     expect(avisoEnHoy({ ...hoy, pendientes: 2, masAntiguo: '2027-01-03T13:00:00Z' }, AHORA)).toBeNull();
     expect(avisoEnHoy({ ...hoy, pendientes: 2, masAntiguo: '2027-01-03T11:00:00Z' }, AHORA)).toContain('2 registros');
   });
+  it('Hoy: con la sesión vencida pide volver a entrar, no conectarse', () => {
+    const r = { ...hoy, pendientes: 2, masAntiguo: '2027-01-03T11:00:00Z' };
+    expect(avisoEnHoy(r, AHORA, true)).toMatch(/Perfil/);
+    expect(avisoEnHoy(r, AHORA, true)).not.toMatch(/internet/);
+  });
+  it('al salir con solo rechazados no pide internet: no lo arreglaría', () => {
+    const t = avisoAlSalir({ ...hoy, fallidos: 1 });
+    expect(t).toMatch(/^1 registro no se pudo guardar en la nube\./);
+    expect(t).not.toMatch(/internet/);
+  });
   it('al salir avisa cuántos faltan, también los que no se pudieron guardar', () => {
     expect(avisoAlSalir(hoy)).toBeNull();
     expect(avisoAlSalir({ ...hoy, pendientes: 2, fallidos: 1 })).toMatch(/^Hay 3 registros sin enviar\. Conéctese a internet antes de salir\./);

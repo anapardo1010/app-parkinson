@@ -3,9 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { Boton, Cuerpo, Pantalla, Titulo } from '@/components/ui';
 import { MensajeError } from '@/components/registro';
-import { tratamientoActual } from '@/data/repositorio';
 import { irSinRegreso } from '@/features/registro/navegar';
-import { programarRecordatorios } from '@/notifications/recordatorios';
 import { useSesion } from '@/session/Sesion';
 import { colores, espacio } from '@/theme';
 
@@ -14,32 +12,25 @@ import { colores, espacio } from '@/theme';
  * entrar a Hoy, para que nadie piense que perdió sus datos.
  */
 export default function Bajando() {
-  const { db, contexto, acceso, avance, sincronizarAhora } = useSesion();
+  const { contexto, acceso, avance, sincronizarAhora } = useSesion();
   const [fallo, setFallo] = useState(false);
   const [intento, setIntento] = useState(0);
-  const usuarioId = contexto?.usuarioId;
-  const pacienteId = acceso?.pacienteId;
-  const esPaciente = acceso?.rol === 'paciente';
+  const hayPaciente = !!acceso;
 
   useEffect(() => {
-    if (!sincronizarAhora || !db || !usuarioId || !pacienteId) return;
+    if (!sincronizarAhora || !hayPaciente) return;
     let vigente = true;
     (async () => {
       const { estado } = await sincronizarAhora();
       // Con la cuenta bloqueada o la sesión cerrada, la sesión lleva a la pantalla que toca.
       if (!vigente || estado === 'bloqueada' || estado === 'cancelada') return;
       if (estado !== 'ok') return setFallo(true);
-      // Los recordatorios son de cada celular: en uno nuevo hay que programarlos otra vez.
-      if (esPaciente) {
-        const horas = await tratamientoActual(db, usuarioId, pacienteId).then((t) => t.flatMap((x) => x.horas)).catch(() => []);
-        if (horas.length) await programarRecordatorios(pacienteId, horas).catch(() => false);
-      }
-      if (vigente) irSinRegreso('/');
+      irSinRegreso('/'); // los recordatorios de este celular ya los programó la sesión
     })();
     return () => {
       vigente = false;
     };
-  }, [sincronizarAhora, db, usuarioId, pacienteId, esPaciente, intento]);
+  }, [sincronizarAhora, hayPaciente, intento]);
 
   const intentar = () => {
     setFallo(false);

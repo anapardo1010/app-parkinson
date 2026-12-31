@@ -24,11 +24,15 @@ const MENCIONES = [
 /** Sin esto, SQLite deja lo borrado legible dentro del archivo. */
 const BORRAR_DE_VERDAD = 'PRAGMA secure_delete = ON';
 
+/** El archivo -wal conserva copias de lo borrado hasta que se vacía. Si la base está ocupada, se vaciará después. */
+const vaciarDiario = (db: Db) => db.ejecutar('PRAGMA wal_checkpoint(TRUNCATE)').catch(() => {});
+
 export async function vaciarDatos(db: Db) {
   await db.transaccion(async () => {
     await db.ejecutar(BORRAR_DE_VERDAD);
     for (const t of [...DE_PACIENTE, 'reporte_contacto', 'paciente', 'usuario']) await db.correr(`DELETE FROM ${t}`);
   });
+  await vaciarDiario(db);
 }
 
 /** Quita lo de una sola persona: ya no se le acompaña, o su cuenta se bloqueó. */
@@ -41,6 +45,7 @@ export async function vaciarPaciente(db: Db, pacienteId: string) {
       `DELETE FROM usuario WHERE auth_id IS NULL AND ${MENCIONES.map(([t, c]) => `NOT EXISTS (SELECT 1 FROM ${t} WHERE ${t}.${c} = usuario.id)`).join(' AND ')}`,
     );
   });
+  await vaciarDiario(db);
 }
 
 /**

@@ -38,8 +38,9 @@ export async function programarRecordatorios(pacienteId: string, horas: string[]
   return true;
 }
 
-async function programarHoras(pacienteId: string, horas: string[]) {
+async function programarHoras(pacienteId: string, horas: string[], seguir = () => true) {
   for (const hora of Array.from(new Set(horas)).sort()) {
+    if (!seguir()) return;
     const [h, m] = hora.split(':').map(Number);
     await Notifications.scheduleNotificationAsync({
       content: {
@@ -70,14 +71,18 @@ export async function quitarRecordatorios(pacienteId: string) {
 }
 
 /**
- * Pone al día los recordatorios cuando los horarios cambiaron desde otro celular (spec 005c). No pide permiso. En el
- * celular del paciente se programan aunque no hubiera; en el del acompañante, solo si ya los tenía activos.
+ * Pone al día los recordatorios cuando los horarios cambiaron desde otro celular o es un celular nuevo (spec 005c). En el
+ * celular del paciente se programan aunque no hubiera, y si nunca se le preguntó, se pide permiso; en el del
+ * acompañante, solo si ya los tenía activos. `seguir` se vuelve falso si la persona cierra la sesión.
  */
-export async function actualizarRecordatorios(pacienteId: string, horas: string[], esPaciente: boolean) {
-  if (!disponible || !(await Notifications.getPermissionsAsync()).granted) return;
+export async function actualizarRecordatorios(pacienteId: string, horas: string[], esPaciente: boolean, seguir: () => boolean) {
+  if (!disponible) return;
+  let permiso = await Notifications.getPermissionsAsync();
+  if (!permiso.granted && esPaciente && horas.length && permiso.canAskAgain) permiso = await Notifications.requestPermissionsAsync();
+  if (!permiso.granted || !seguir()) return;
   if (!esPaciente && !(await programadosDe(pacienteId)).length) return;
   await quitarRecordatorios(pacienteId);
-  await programarHoras(pacienteId, horas);
+  await programarHoras(pacienteId, horas, seguir);
 }
 
 export async function posponer(contenido: Notifications.NotificationContent) {

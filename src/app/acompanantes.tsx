@@ -54,7 +54,7 @@ export default function Acompanantes() {
                     void sincronizarAhora?.();
                   })
                 }
-                style={{ minHeight: 48, paddingHorizontal: 8, justifyContent: 'center' }}
+                style={{ minHeight: 56, paddingHorizontal: 8, justifyContent: 'center' }}
               >
                 <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.coralTexto }}>Retirar</Text>
               </Pressable>

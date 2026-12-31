@@ -88,6 +88,7 @@ export default function Perfil() {
         falta ?? 'Sus datos quedan guardados en la nube y se quitan de este celular. Para volver a entrar necesitará su correo.',
         falta ? 'Salir de todos modos' : 'Cerrar sesión',
         async () => {
+          setSaliendo(true); // sin buena señal, cerrar la sesión en la nube puede tardar
           await salir();
           irSinRegreso('/bienvenida');
         },

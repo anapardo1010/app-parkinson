@@ -27,6 +27,17 @@ const horarios = async (db: Db, pacienteId: string) => JSON.stringify(await db.t
   [pacienteId],
 ));
 
+/**
+ * Horarios que conocían los recordatorios de este celular. El renglón existe mientras falte reprogramarlos: así, si la
+ * bajada se corta o la app se cierra antes, la siguiente vuelta lo vuelve a pedir.
+ */
+const RECORDATORIOS = 'recordatorios';
+
+/** El celular ya programó los horarios de esta persona (o no le toca hacerlo). */
+export async function recordatoriosAlDia(db: Db, pacienteId: string) {
+  await db.transaccion(() => db.correr('DELETE FROM estado_sincronizacion WHERE tabla = ? AND paciente_id = ?', [RECORDATORIOS, pacienteId]));
+}
+
 export async function sincronizar(
   db: Db, nube: NubeDatos, usuarioId: string, { seguir = () => true, avanzar }: { seguir?: Seguir; avanzar?: (a: Avance) => void } = {},
 ): Promise<Resultado> {
@@ -50,26 +61,36 @@ export async function sincronizar(
     const subida = await subir(db, nube, usuarioId, seguir);
     if (subida !== 'ok') return { ...r, estado: subida };
 
-    // La lista se toma antes de preguntar: alguien a quien se una mientras tanto no debe parecer retirado.
-    const antes = (await contextoDeUsuario(db, usuarioId)).pacientes;
+    // Todas las personas con datos en el celular, no solo los vínculos activos: volver a entrar o canjear otro código ya
+    // pudo marcar el vínculo como retirado. Se toma antes de preguntar: quien se una mientras tanto no debe parecer retirado.
+    const antes = await db.todos<{ id: string; nombre: string }>('SELECT id, nombre_preferido AS nombre FROM paciente');
     const cuenta = await nube.cuenta(usuarioId);
     if (!cuenta) return { ...r, estado: 'temporal' };
     continuar();
     await guardarCuentaLocal(db, cuenta);
     const vigentes = new Set([cuenta.pacientePropio?.id, ...cuenta.vinculos.filter((v) => v.estado_vinculo === 'activo').map((v) => v.paciente_id)]);
-    for (const p of antes.filter((x) => !vigentes.has(x.pacienteId))) {
+    for (const p of antes.filter((x) => !vigentes.has(x.id))) {
       continuar();
-      await vaciarPaciente(db, p.pacienteId);
-      r.retirados.push({ pacienteId: p.pacienteId, nombre: p.nombre });
+      await vaciarPaciente(db, p.id);
+      r.retirados.push({ pacienteId: p.id, nombre: p.nombre });
       r.huboCambios = true;
     }
 
     await bajarReferencia(db, nube, seguir);
     for (const { pacienteId } of (await contextoDeUsuario(db, usuarioId)).pacientes) {
-      const previos = await horarios(db, pacienteId);
+      const actuales = await horarios(db, pacienteId);
+      await enTransaccion(db, seguir, () => db.correr(
+        'INSERT INTO estado_sincronizacion (tabla, paciente_id, ultimo_visto) VALUES (?, ?, ?) ON CONFLICT(tabla, paciente_id) DO NOTHING',
+        [RECORDATORIOS, pacienteId, actuales],
+      ));
       const { filas } = await bajarPaciente(db, nube, pacienteId, seguir, avanzar);
       if (filas) r.huboCambios = true;
-      if ((await horarios(db, pacienteId)) !== previos) r.horariosDe.push(pacienteId);
+      const conocidos = await db.primero<{ ultimo_visto: string }>(
+        'SELECT ultimo_visto FROM estado_sincronizacion WHERE tabla = ? AND paciente_id = ?', [RECORDATORIOS, pacienteId],
+      );
+      continuar();
+      if ((await horarios(db, pacienteId)) !== conocidos?.ultimo_visto) r.horariosDe.push(pacienteId);
+      else await recordatoriosAlDia(db, pacienteId);
     }
     continuar();
     await prepararDosis(db, usuarioId); // por si llegaron horarios nuevos
