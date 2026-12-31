@@ -162,9 +162,12 @@ Gobierno**. Tiene 15 días hábiles desde nuestra respuesta. Si no le respondimo
 2. **Los guardamos bloqueados 5 años** [PENDIENTE: confirmar plazo de bloqueo]. La ley pide conservarlos por si hay que aclarar
    alguna responsabilidad. Durante ese tiempo no se usan para nada más.
 3. **Puede arrepentirse** mientras dure el bloqueo. Le pediremos aceptar de nuevo.
-4. **Al terminar, los hacemos anónimos para siempre.** Quitamos su nombre, su correo, las notas y todo lo que pueda señalarle.
-   Quedan registros que ya no se pueden relacionar con usted.
-5. **Le avisamos** cuando esté hecho.
+4. **Al terminar, borramos para siempre** su nombre, su correo, sus notas y sus comentarios. Esto no se puede deshacer.
+5. **Conservamos sin su nombre** los demás datos de la sección 2. Entre ellos están sus tomas, momentos de *off* y puntajes, con sus
+   fechas. No los usamos para saber quién es usted.
+6. **Le avisamos por correo** cuando esté hecho. Es lo último para lo que usamos su dirección.
+
+Guardamos constancia de que se hizo, sin copiar lo que se borró.
 
 Podemos negar la cancelación solo en los casos que marca la ley. Si pasa, le diremos cuál.
 

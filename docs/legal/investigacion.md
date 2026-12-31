@@ -129,7 +129,7 @@ Aunque no es obligatorio, el aviso **sí nombra** a los proveedores y dice que e
 | Proveedor | Para qué | Contrato de datos (consultado el 30-12-2026) | Atención |
 | --- | --- | --- | --- |
 | Supabase | Base de datos y cuentas; Virginia, EE. UU. | [DPA](https://supabase.com/legal/dpa) dentro de sus términos. Borra en 30 días al terminar | Metadatos y registros técnicos pueden procesarse en otra región. Pide que el cliente obtenga el consentimiento expreso para salud |
-| Google (Gmail) | Correos con el código **durante el piloto** (005b) | Sin revisar | Los correos enviados quedan en la cuenta, y la lista de destinatarios revela salud. Una cuenta personal mezcla esos datos con los de una persona: conviene la cuenta de la app desde el inicio |
+| Google (Gmail) | Correos con el código **durante el piloto** (005b) | Sin revisar | Los correos enviados quedan en la cuenta, y la lista de destinatarios revela salud. Una cuenta personal mezcla esos datos con los de una persona: 005b la acepta solo mientras el piloto sea de 3 personas |
 | Resend | Correos con el código, **al publicar en tiendas** | [DPA](https://resend.com/legal/dpa). Opera en EE. UU. Borra en 90 días al cerrar la cuenta | Conserva datos de uso de la cuenta como responsable propio. Al cambiar de Gmail a Resend hay que actualizar el aviso |
 | Expo | Avisos push | [Preguntas frecuentes](https://docs.expo.dev/push-notifications/faq/): no guarda el contenido más allá de la entrega | **No encontramos un contrato de encargo.** El aviso pasa después por Google |
 | Respaldo semanal: GitHub Actions y un almacén por definir (005a) | Copia cifrada de **toda** la base | Sin revisar: falta elegir el almacén | El archivo se genera en GitHub antes de cifrarse. Ambos son encargados y deben aparecer en el aviso |
@@ -213,12 +213,12 @@ Si el abogado considera que manda la acción por contrato, serían 10. El plazo 
 | 2. Bloqueo | **De inmediato** (la ley da más tiempo) | Nadie ve los datos, tampoco los acompañantes. No hay avisos, resúmenes ni exportaciones |
 | 3. Respuesta | Hasta 20 días hábiles | Se confirma el bloqueo y se dice cuándo termina |
 | 4. Arrepentirse | Mientras dure el bloqueo | La persona puede pedir que se reactive su cuenta, con un consentimiento nuevo |
-| 5. Anonimización | Al terminar el bloqueo | Irreversible |
-| 6. Aviso final | Al terminar | Se avisa a la persona. El medio de contacto se quita después de enviarlo |
+| 5. Anonimización | Al terminar el bloqueo | Una sola operación, en el servidor e irreversible. Ver 9.5 |
+| 6. Aviso final | Enseguida | Se avisa a la persona **ya hecho** (Ley art. 24). La operación usa el correo solo para este envío y no lo guarda |
 
 ### 9.4 Anonimizar no es suprimir: el punto más delicado
 
-El Reglamento define suprimir como "eliminar, borrar o destruir" (art. 2-XII). La constitución del proyecto (§5) prohíbe borrar filas.
+El Reglamento define suprimir como "eliminar, borrar o destruir" (art. 2-XII). La constitución del proyecto (§5) no permite borrar.
 **Argumento para reconciliarlos:** la ley protege datos de una persona identificada o identificable (art. 2-V). Tras una **disociación** ya no
 se pueden asociar a ella "por su estructura, contenido o grado de desagregación" (art. 2-IX), y ese tratamiento no pide consentimiento
 (art. 9-III). El dato **personal** queda suprimido aunque quede una fila sin dueño.
@@ -226,22 +226,41 @@ se pueden asociar a ella "por su estructura, contenido o grado de desagregación
 El argumento es razonable, pero **no encontramos una norma que diga expresamente que anonimizar equivale a suprimir**. Si el abogado no lo
 acepta, habrá que cambiar la constitución para permitir el borrado al final del bloqueo.
 
-Quitar nombre y correo **no basta**. Para que la disociación sea real hay que:
+### 9.5 La operación de anonimización
 
-| Dato | Qué se hace |
+**Excepción aprobada el 30 de diciembre de 2026** por el proyecto a la regla "nunca borrar", con estos límites:
+
+| Regla | Valor |
 | --- | --- |
-| Nombre, nombre preferido, correo, teléfono, cuenta de acceso | Se vacían o se sustituyen por un valor sin significado |
-| **Texto libre**: notas, indicaciones, médico, lugar, respuestas escritas, comentarios | Se vacía. Puede contener nombres |
-| Año de nacimiento y de diagnóstico | Se pasan a rangos |
-| Estado de la República | Se quita si el grupo es pequeño |
-| Fechas y horas exactas | Se vuelven relativas al inicio |
-| Identificadores internos y código de investigación | Se cambian por otros nuevos, sin guardar la equivalencia |
-| Vínculos, invitaciones, avisos y bitácora | Se rompe la relación con la persona |
-| Aviso push del celular | Se elimina el identificador |
-| Copias: respaldos, celulares de acompañantes, proveedores | Se vencen o se limpian. Un respaldo viejo puede "revivir" datos |
+| Para qué | Solo para anonimizar, al terminar el bloqueo |
+| Cómo | Una única operación, que corre **solo en el servidor**. La app no puede ejecutarla |
+| Registro | Queda en `bitacora_acceso`, sin copiar los valores que se vaciaron |
+| Qué vacía | Nombre, correo, notas libres y comentarios |
+| Qué **nunca** toca | Los datos clínicos: tomas, *off* y puntajes |
+| Filas | No se borra ninguna |
 
-Estos pasos **sobrescriben campos de registros clínicos**, que según la constitución solo se agregan. La sesión central debe
-aprobar esa excepción por escrito.
+El cambio a la constitución lo hace la sesión central. Mientras no esté integrado, la operación no se programa.
+
+El correo está en dos lugares: la tabla `usuario` y la cuenta de acceso de Supabase. Hay que vaciar los dos.
+
+### 9.6 Lo que la excepción no cubre
+
+Quitar esos cuatro datos ayuda, pero **puede no bastar** para que la disociación sea real (Ley art. 2-IX). Esto queda igual y podría señalar a
+alguien:
+
+| Dato que se conserva | Riesgo | Qué haría falta |
+| --- | --- | --- |
+| Fechas y horas exactas de tomas, *off* y citas | Una serie larga es casi única | Volverlas relativas. **Toca datos clínicos: hoy está prohibido** |
+| Médico y lugar de las citas; indicaciones; respuestas escritas | Pueden contener nombres | Decidir si cuentan como "notas libres" |
+| Teléfono (la tabla lo permite; hoy no se pide) | Identifica | Incluirlo, si algún día se pide |
+| Año de nacimiento, año de diagnóstico, sexo y estado | Juntos reducen mucho el grupo | Pasarlos a rangos o vaciarlos |
+| Identificadores internos, vínculos y bitácora | Unen los registros de una misma persona | Cambiarlos o romper la relación |
+| Llave del código de investigación (007) | Permite volver a relacionar | Eliminar la equivalencia de esa persona |
+| Identificador de notificaciones | Apunta a su celular | Eliminarlo |
+| Respaldos, celulares de acompañantes y proveedores | Un respaldo viejo puede "revivir" datos | Vencerlos y repetir la operación al restaurar |
+
+Por eso el aviso **no promete** que sea imposible reconocer a la persona. El abogado debe decir si el alcance aprobado basta (duda 1). Si no
+basta, el proyecto tendría que ampliar la excepción.
 
 **La cuenta de un acompañante** se cancela igual. Lo que registró sobre la persona es dato de salud **de ella** y se conserva, sin el
 nombre del acompañante.
@@ -325,6 +344,7 @@ El aviso describe la versión 1.0. Publicarlo sin que esto funcione sería infor
 | Al retirar a un acompañante, su celular deja de tener los datos | 005c: la bajada deja de traer filas, pero falta borrar las que ya tenía |
 | Queda registro de quién **anota o cambia** datos de salud | 005a. Registrar también las consultas sería mejor; hoy no está garantizado |
 | Las cuentas sin uso se avisan y se bloquean | Sin spec |
+| La anonimización corre solo en el servidor, vacía lo aprobado y queda en la bitácora | Sin spec. Se propone 005a o 013 fase B |
 | Los respaldos están cifrados y se vencen | 005a. Falta definir cuánto se guardan |
 | Se puede apagar el cálculo automático de patrones y puntajes | Sin spec. Mientras tanto se atiende por correo |
 
