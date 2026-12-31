@@ -109,6 +109,17 @@ coincidir con `config.jsonc`:
 La plantilla muestra `{{ .Token }}` (el código), no un enlace. Supabase manda "Confirm signup" a un correo nuevo y
 "Magic Link" a uno que ya tiene cuenta: por eso las dos llevan el mismo texto.
 
+**Estado del proyecto real (31 de diciembre de 2026):** configurado y probado con un registro completo.
+SMTP de Gmail (etapa piloto) activo, plantillas en español, código de 6 números que vence en 10 minutos y 30
+correos por hora.
+
+Detalles que costaron una prueba:
+- Los proyectos nuevos traen **códigos de 8 números**: hay que cambiar Email OTP Length a 6 y guardar.
+- Sin SMTP propio, Supabase **no deja editar las plantillas**, y la de por omisión manda un enlace en lugar del
+  código: el SMTP propio es obligatorio para este registro.
+- Con Gmail, Supabase avisa que es un proveedor "personal": es esperado en el piloto; algún correo puede caer en
+  spam.
+
 ### Envío de correos por etapas
 
 Cambiar de etapa es **solo configuración del panel** (Authentication → Emails → SMTP Settings); la app no cambia.

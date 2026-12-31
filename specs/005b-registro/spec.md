@@ -77,6 +77,8 @@ Correo → código → Hoy. (Bajar los datos anteriores al celular es 005c; aqu�
 - [x] `grep -ri "demo" src/app src/components` no encuentra textos visibles para el usuario.
 - [x] `npm run typecheck`, `npm run lint`, `npm test` pasan; capturas de cada pantalla del registro en el PR.
 
+**Probado en el proyecto real el 31 de diciembre de 2026** (registro completo con correo de la coordinadora).
+
 ## Llave de la app
 
 Usar la **llave publicable** (`sb_publishable_…`, Project Settings → API Keys); las llaves "legacy" (anon) se
