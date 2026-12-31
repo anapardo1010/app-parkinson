@@ -8,6 +8,9 @@ Plan completo y orden: `docs/mvp-1.0.md`. Tablero de avance: `specs/README.md`.
 
 ## 1. Abrir una sesión para un spec
 
+Requisito: Node 22.13 o más nuevo (lo piden Expo 58 y React Native 0.88; GitHub Actions usa Node 22).
+Con Node 20 la app todavía corre, pero cada comando avisa que la versión ya no es compatible.
+
 En una terminal nueva (cambia `011` y el nombre por el spec que toque):
 
 ```bash

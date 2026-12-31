@@ -1,48 +1,90 @@
-/**
- * Esquema de la base de datos (versión 1).
- *
- * Mismo modelo que se usará en Supabase (PostgreSQL). En la demo corre en SQLite,
- * dentro del celular. Reglas del modelo (ver "Modelo de datos" en la definición técnica):
- *  - Una tabla, un concepto.
- *  - Catálogos en lugar de listas fijas: agregar una opción es insertar una fila.
- *  - Cuestionarios como datos (instrumento → pregunta → opcion_respuesta; aplicacion → respuesta).
- *  - Nunca se borra físicamente: columna eliminado_en.
- *  - Los registros clínicos solo se agregan; una corrección crea un registro nuevo.
- *  - Toda tabla de salud lleva paciente_id directamente (para las reglas de acceso).
- */
 
-const comunes = `
-  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
-  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
-  eliminado_en   TEXT`;
+PRAGMA foreign_keys = ON;
 
-const catalogo = (nombre: string) => `
-CREATE TABLE IF NOT EXISTS ${nombre} (
+
+CREATE TABLE IF NOT EXISTS parentesco (
   codigo   TEXT PRIMARY KEY,
   etiqueta TEXT NOT NULL,
   orden    INTEGER NOT NULL DEFAULT 0,
   activo   INTEGER NOT NULL DEFAULT 1
-);`;
+);
 
-export const CATALOGOS = [
-  'parentesco',
-  'permiso',
-  'estado_toma',
-  'motivo_omision',
-  'unidad_dosis',
-  'especialidad',
-  'tipo_consentimiento',
-  'tipo_contenido',
-  'categoria_directorio',
-  'estado',
-  'tipo_instrumento',
-  'tipo_respuesta',
-] as const;
+CREATE TABLE IF NOT EXISTS permiso (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
 
-export const ESQUEMA_V1 = `
-PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS estado_toma (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
 
-${CATALOGOS.map(catalogo).join('\n')}
+CREATE TABLE IF NOT EXISTS motivo_omision (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS unidad_dosis (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS especialidad (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS tipo_consentimiento (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS tipo_contenido (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS categoria_directorio (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS estado (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS tipo_instrumento (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS tipo_respuesta (
+  codigo   TEXT PRIMARY KEY,
+  etiqueta TEXT NOT NULL,
+  orden    INTEGER NOT NULL DEFAULT 0,
+  activo   INTEGER NOT NULL DEFAULT 1
+);
 
 -- ============ Personas y acceso ============
 
@@ -51,7 +93,10 @@ CREATE TABLE IF NOT EXISTS usuario (
   auth_id   TEXT UNIQUE,             -- cuenta de inicio de sesión (Supabase Auth)
   nombre    TEXT NOT NULL,
   correo    TEXT,
-  telefono  TEXT,${comunes}
+  telefono  TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS paciente (
@@ -61,7 +106,10 @@ CREATE TABLE IF NOT EXISTS paciente (
   anio_nacimiento   INTEGER,
   sexo              TEXT,
   estado_codigo     TEXT REFERENCES estado(codigo),
-  anio_diagnostico  INTEGER,${comunes}
+  anio_diagnostico  INTEGER,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS vinculo_acompanante (
@@ -71,7 +119,10 @@ CREATE TABLE IF NOT EXISTS vinculo_acompanante (
   parentesco_codigo TEXT REFERENCES parentesco(codigo),
   permiso_codigo    TEXT NOT NULL REFERENCES permiso(codigo),
   estado_vinculo    TEXT NOT NULL CHECK (estado_vinculo IN ('pendiente', 'activo', 'retirado')),
-  revocado_en       TEXT,${comunes}
+  revocado_en       TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS invitacion (
@@ -81,7 +132,10 @@ CREATE TABLE IF NOT EXISTS invitacion (
   permiso_codigo TEXT NOT NULL REFERENCES permiso(codigo),
   expira_en      TEXT NOT NULL,
   usado_en       TEXT,
-  usado_por      TEXT REFERENCES usuario(id),${comunes}
+  usado_por      TEXT REFERENCES usuario(id),
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS documento_legal (
@@ -89,7 +143,10 @@ CREATE TABLE IF NOT EXISTS documento_legal (
   tipo_consentimiento_codigo TEXT NOT NULL REFERENCES tipo_consentimiento(codigo),
   version                    TEXT NOT NULL,
   vigente_desde              TEXT NOT NULL,
-  resumen                    TEXT,${comunes},
+  resumen                    TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT,
   UNIQUE (tipo_consentimiento_codigo, version)
 );
 
@@ -100,7 +157,10 @@ CREATE TABLE IF NOT EXISTS consentimiento (
   tipo_consentimiento_codigo TEXT NOT NULL REFERENCES tipo_consentimiento(codigo),
   documento_legal_id         TEXT NOT NULL REFERENCES documento_legal(id),
   otorgado                   INTEGER NOT NULL CHECK (otorgado IN (0, 1)),
-  registrado_en              TEXT NOT NULL,${comunes}
+  registrado_en              TEXT NOT NULL,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 -- ============ Tratamiento y adherencia ============
@@ -109,7 +169,10 @@ CREATE TABLE IF NOT EXISTS medicamento (
   id               TEXT PRIMARY KEY,
   nombre_generico  TEXT NOT NULL,
   nombre_comercial TEXT,
-  presentacion     TEXT,${comunes}
+  presentacion     TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS prescripcion (
@@ -121,7 +184,10 @@ CREATE TABLE IF NOT EXISTS prescripcion (
   indicaciones   TEXT,
   fecha_inicio   TEXT NOT NULL,
   fecha_fin      TEXT,
-  registrado_por TEXT REFERENCES usuario(id),${comunes}
+  registrado_por TEXT REFERENCES usuario(id),
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS horario_toma (
@@ -129,14 +195,20 @@ CREATE TABLE IF NOT EXISTS horario_toma (
   paciente_id     TEXT NOT NULL REFERENCES paciente(id),
   prescripcion_id TEXT NOT NULL REFERENCES prescripcion(id),
   hora            TEXT NOT NULL,                      -- 'HH:MM'
-  dias_semana     TEXT NOT NULL DEFAULT '0123456',    -- 0 = domingo${comunes}
+  dias_semana     TEXT NOT NULL DEFAULT '0123456',    -- 0 = domingo
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS dosis_programada (
   id                    TEXT PRIMARY KEY,
   paciente_id           TEXT NOT NULL REFERENCES paciente(id),
   horario_toma_id       TEXT NOT NULL REFERENCES horario_toma(id),
-  fecha_hora_programada TEXT NOT NULL,                -- 'YYYY-MM-DDTHH:MM'${comunes},
+  fecha_hora_programada TEXT NOT NULL,                -- 'YYYY-MM-DDTHH:MM'
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT,
   UNIQUE (horario_toma_id, fecha_hora_programada)
 );
 
@@ -148,7 +220,10 @@ CREATE TABLE IF NOT EXISTS registro_toma (
   hora_real             TEXT,
   motivo_omision_codigo TEXT REFERENCES motivo_omision(codigo),
   registrado_por        TEXT NOT NULL REFERENCES usuario(id),
-  fuente                TEXT NOT NULL CHECK (fuente IN ('paciente', 'observado')),${comunes}
+  fuente                TEXT NOT NULL CHECK (fuente IN ('paciente', 'observado')),
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS cita (
@@ -160,7 +235,10 @@ CREATE TABLE IF NOT EXISTS cita (
   fecha_hora           TEXT NOT NULL,
   recordatorio_minutos INTEGER,
   notas                TEXT,
-  registrado_por       TEXT REFERENCES usuario(id),${comunes}
+  registrado_por       TEXT REFERENCES usuario(id),
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 -- ============ Cuestionarios (los definen los especialistas) ============
@@ -175,7 +253,10 @@ CREATE TABLE IF NOT EXISTS instrumento (
   quien_responde          TEXT,
   licencia                TEXT,
   provisional             INTEGER NOT NULL DEFAULT 0,
-  activo                  INTEGER NOT NULL DEFAULT 1,${comunes},
+  activo                  INTEGER NOT NULL DEFAULT 1,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT,
   UNIQUE (codigo, version)
 );
 
@@ -189,7 +270,10 @@ CREATE TABLE IF NOT EXISTS pregunta (
   maximo                REAL,
   etiqueta_minimo       TEXT,
   etiqueta_maximo       TEXT,
-  obligatoria           INTEGER NOT NULL DEFAULT 1,${comunes}
+  obligatoria           INTEGER NOT NULL DEFAULT 1,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS opcion_respuesta (
@@ -197,7 +281,10 @@ CREATE TABLE IF NOT EXISTS opcion_respuesta (
   pregunta_id TEXT NOT NULL REFERENCES pregunta(id),
   orden       INTEGER NOT NULL,
   etiqueta    TEXT NOT NULL,
-  valor       REAL,${comunes}
+  valor       REAL,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS aplicacion (
@@ -207,7 +294,10 @@ CREATE TABLE IF NOT EXISTS aplicacion (
   registrado_por TEXT NOT NULL REFERENCES usuario(id),
   fuente         TEXT NOT NULL CHECK (fuente IN ('paciente', 'observado')),
   completado_en  TEXT NOT NULL,
-  puntaje        REAL,${comunes}
+  puntaje        REAL,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS respuesta (
@@ -217,7 +307,10 @@ CREATE TABLE IF NOT EXISTS respuesta (
   pregunta_id    TEXT NOT NULL REFERENCES pregunta(id),
   opcion_id      TEXT REFERENCES opcion_respuesta(id),
   valor_numerico REAL,
-  valor_texto    TEXT,${comunes}
+  valor_texto    TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 -- ============ Contenido y directorio ============
@@ -233,7 +326,10 @@ CREATE TABLE IF NOT EXISTS contenido (
   duracion_min          INTEGER,
   estado_publicacion    TEXT NOT NULL CHECK (estado_publicacion IN ('borrador', 'revisado', 'publicado')),
   revisado_por          TEXT,
-  publicado_en          TEXT,${comunes}
+  publicado_en          TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS contacto_directorio (
@@ -246,14 +342,20 @@ CREATE TABLE IF NOT EXISTS contacto_directorio (
   estado_codigo      TEXT REFERENCES estado(codigo),
   sitio_web          TEXT,
   verificado_en      TEXT,
-  estado_publicacion TEXT NOT NULL CHECK (estado_publicacion IN ('borrador', 'revisado', 'publicado')),${comunes}
+  estado_publicacion TEXT NOT NULL CHECK (estado_publicacion IN ('borrador', 'revisado', 'publicado')),
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS reporte_contacto (
   id          TEXT PRIMARY KEY,
   contacto_id TEXT NOT NULL REFERENCES contacto_directorio(id),
   usuario_id  TEXT REFERENCES usuario(id),
-  comentario  TEXT,${comunes}
+  comentario  TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 -- ============ Auditoría e investigación ============
@@ -265,7 +367,10 @@ CREATE TABLE IF NOT EXISTS bitacora_acceso (
   accion      TEXT NOT NULL,
   tabla       TEXT NOT NULL,
   registro_id TEXT,
-  ocurrido_en TEXT NOT NULL,${comunes}
+  ocurrido_en TEXT NOT NULL,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS exportacion_investigacion (
@@ -273,7 +378,10 @@ CREATE TABLE IF NOT EXISTS exportacion_investigacion (
   fecha         TEXT NOT NULL,
   version       TEXT NOT NULL,
   participantes INTEGER NOT NULL,
-  aprobado_por  TEXT,${comunes}
+  aprobado_por  TEXT,
+  creado_en      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  actualizado_en TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S', 'now', 'localtime')),
+  eliminado_en   TEXT
 );
 
 -- ============ Índices ============
@@ -282,48 +390,3 @@ CREATE INDEX IF NOT EXISTS ix_dosis_paciente_fecha ON dosis_programada (paciente
 CREATE INDEX IF NOT EXISTS ix_registro_dosis ON registro_toma (dosis_programada_id, creado_en);
 CREATE INDEX IF NOT EXISTS ix_aplicacion_paciente ON aplicacion (paciente_id, instrumento_id, completado_en);
 CREATE INDEX IF NOT EXISTS ix_vinculo_usuario ON vinculo_acompanante (usuario_id, estado_vinculo);
-`;
-
-/**
- * Versión 3: estado off (spec 009).
- *  - registro_estado: cada cambio de estado (off / on) es una fila nueva; deshacer = eliminado_en.
- *  - aviso_acompanante: aviso que recibe un acompañante cuando se registra un off.
- *  - vinculo_acompanante.avisar_off: el paciente elige a quién avisar.
- * Se aplica también a las bases que ya existían (ver prepararBase).
- */
-export const ESQUEMA_V3 = `
-${catalogo('estado_motor')}
-
-ALTER TABLE vinculo_acompanante ADD COLUMN avisar_off INTEGER NOT NULL DEFAULT 0;
-
-CREATE TABLE IF NOT EXISTS registro_estado (
-  id                  TEXT PRIMARY KEY,
-  paciente_id         TEXT NOT NULL REFERENCES paciente(id),
-  estado_motor_codigo TEXT NOT NULL REFERENCES estado_motor(codigo),
-  ocurrido_en         TEXT NOT NULL,                -- 'YYYY-MM-DDTHH:MM'
-  registrado_por      TEXT NOT NULL REFERENCES usuario(id),
-  fuente              TEXT NOT NULL CHECK (fuente IN ('paciente', 'observado')),${comunes}
-);
-
-CREATE TABLE IF NOT EXISTS aviso_acompanante (
-  id                 TEXT PRIMARY KEY,
-  paciente_id        TEXT NOT NULL REFERENCES paciente(id),
-  usuario_id         TEXT NOT NULL REFERENCES usuario(id),   -- quien recibe el aviso
-  registro_estado_id TEXT NOT NULL REFERENCES registro_estado(id),
-  enviado_en         TEXT NOT NULL,
-  visto_en           TEXT,${comunes}
-);
-
-CREATE INDEX IF NOT EXISTS ix_estado_paciente ON registro_estado (paciente_id, ocurrido_en);
-CREATE INDEX IF NOT EXISTS ix_aviso_usuario ON aviso_acompanante (usuario_id, visto_en);
-`;
-
-/** Las 24 tablas del modelo (sin contar catálogos). Se usa en pruebas. */
-export const TABLAS = [
-  'usuario', 'paciente', 'vinculo_acompanante', 'invitacion', 'documento_legal', 'consentimiento',
-  'medicamento', 'prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita',
-  'instrumento', 'pregunta', 'opcion_respuesta', 'aplicacion', 'respuesta',
-  'contenido', 'contacto_directorio', 'reporte_contacto',
-  'bitacora_acceso', 'exportacion_investigacion',
-  'registro_estado', 'aviso_acompanante',
-] as const;

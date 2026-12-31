@@ -8,7 +8,7 @@ Plan de la versión 1.0 (Tulipán): `docs/mvp-1.0.md`. Cómo trabajan las sesion
 
 1. **Accesibilidad:** texto de 16 px o más (18 px en cuerpo), zonas táctiles de 56 px o más,
    solo toques simples, ningún estado comunicado solo con color.
-2. **Privacidad:** todo acceso a datos de salud pasa por `exigir(...)` en `src/data/repositorio.ts`
+2. **Privacidad:** todo acceso a datos de salud pasa por `exigir(...)` en `src/data/repositorio/permisos.ts`
    (equivalente a `puede_ver` / `puede_registrar`). Nunca consultar tablas de salud sin verificar.
 3. **Autoría:** `registrado_por` y `fuente` los calcula el repositorio, nunca la pantalla.
 4. **Nunca borrar físicamente:** usar `eliminado_en`. Los registros clínicos solo se agregan.

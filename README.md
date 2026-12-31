@@ -108,9 +108,9 @@ src/
 ├── components/             Botones, textos, íconos y gráficas reutilizables
 ├── config/cuestionarios/   Cuestionarios en JSON (ánimo, síntomas, perfil inicial)
 ├── data/
-│   ├── esquema.ts          Las 24 tablas del modelo + catálogos
-│   ├── semilla.ts          Datos ficticios de la demo
-│   ├── repositorio.ts      Consultas; cada una verifica permisos
+│   ├── esquema/            Las 24 tablas del modelo + catálogos, por sección
+│   ├── semilla/            Catálogos, cuestionarios y datos ficticios de la demo
+│   ├── repositorio/        Consultas por tema; cada una verifica permisos (permisos.ts)
 │   └── db/                 Conexión: expo-sqlite (celular) y sql.js (web)
 ├── features/
 │   ├── adherencia/         Cálculo de adherencia y puntualidad (definido)
