@@ -50,7 +50,8 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "tulipan",
     "backgroundColor": "#F9F5EB",
