@@ -141,6 +141,11 @@ Supabase). Sin nombre de medicamento ni la palabra Parkinson. Requiere build pro
 
 ### Ola 3 — Investigación y acabado (en paralelo)
 
+**Comité de ética: estudio aprobado** (informado el 31 de diciembre de 2026). Faltan, para integrarlo: nombre del
+comité, folio y fecha; el consentimiento aprobado (la app debe mostrar ese texto); título del estudio e investigador
+principal; contacto del comité; qué dice sobre testigos o firma; qué datos aprobó exportar. Con eso, el
+consentimiento entra en la fase B del 013 y el 007 se enciende. Mientras tanto, el interruptor sigue oculto (005b).
+
 **007 Exportación seudonimizada** — solo participantes con consentimiento de investigación vigente; código
 seudónimo (HMAC con llave fuera de la base); fechas relativas al inicio; sin nombres, correos ni teléfonos;
 edad en rangos; cada exportación queda en `exportacion_investigacion`. **No es anónima** (con la llave se puede
@@ -154,7 +159,8 @@ la anonimización corre años después, pero se construye y prueba antes de las 
 
 **016a/b/c Diseño** — revisión pantalla por pantalla contra la constitución: estados vacíos, errores,
 cargando, textos, tamaños, contraste. (a) Hoy y dosis · (b) Tratamiento, calendario y evolución ·
-(c) Perfil, acompañantes, registro y primer uso; unificar el tulipán de la app (hoy de línea delgada) con el
+(c) Perfil, acompañantes, registro y primer uso (pendientes menores del 005b, listados en su PR: mensajes de
+reenvío, código pegado con texto de más, textos de 14–15 px en consentimiento, "Atrás" en nombre y consentimiento); unificar el tulipán de la app (hoy de línea delgada) con el
 ícono de la app (relleno), que generó el spec 012.
 
 **017 Errores y monitoreo** — reporte de fallas (p. ej. Sentry) sin datos de salud ni identificadores.

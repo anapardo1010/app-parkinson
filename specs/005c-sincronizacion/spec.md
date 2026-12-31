@@ -41,15 +41,18 @@ registrando a la vez producen dos filas, no una pelea por la misma fila.
    tolerar que un id cambie (no aplica a cuentas activas, pero el código no debe suponer que es eterno).
 6. **Primer ingreso en otro celular** ("Ya tengo cuenta", 005b): bajada completa con pantalla de espera
    ("Bajando sus datos…", con avance en texto). Después se reprograman los recordatorios locales.
-7. **Cuenta bloqueada** (cancelación, 013): si la base indica que la cuenta está bloqueada, la app deja de
+7. **Acompañantes desde otro celular** (pendiente del 005b): la lista de acompañantes de la paciente debe salir
+   de la bajada (`vinculo_acompanante`), no solo de lo guardado en su teléfono. Así ve y puede retirar a quien se
+   unió desde otro celular. **Bloquea el piloto.**
+8. **Cuenta bloqueada** (cancelación, 013): si la base indica que la cuenta está bloqueada, la app deja de
    sincronizar, vacía los datos de salud del celular y muestra un mensaje claro.
-8. **Cerrar sesión:** si la cola tiene pendientes, avisar ("Hay 3 registros sin enviar. Conéctese a internet antes de
+9. **Cerrar sesión:** si la cola tiene pendientes, avisar ("Hay 3 registros sin enviar. Conéctese a internet antes de
    salir") y ofrecer esperar o salir de todos modos. Al salir, **vaciar los datos de salud del celular** para que otra
    persona que entre en ese teléfono no los vea.
-9. **Indicador** (con ícono y texto, nunca solo color):
+10. **Indicador** (con ícono y texto, nunca solo color):
    - Perfil: "Todo guardado · hace 2 minutos" / "3 registros por enviar" / "1 registro no se pudo guardar".
    - Hoy: nada si todo va bien; un aviso discreto solo si hay pendientes de más de 24 horas.
-10. **Recordatorios:** siguen siendo locales (`src/notifications/`). Si la bajada cambia horarios, se reprograman.
+11. **Recordatorios:** siguen siendo locales (`src/notifications/`). Si la bajada cambia horarios, se reprograman.
 
 ## Reglas
 
