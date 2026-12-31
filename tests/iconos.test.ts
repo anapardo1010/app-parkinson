@@ -46,6 +46,14 @@ describe('íconos', () => {
     expect([ancho, alto]).toEqual([lado, lado]);
   });
 
+  it.each(['icon', 'android-icon-foreground', 'splash-icon', 'favicon'])('%s.png muestra el tulipán con sus colores', (nombre) => {
+    const { datos } = pixeles(`assets/${nombre}.png`);
+    const vistos = new Set<number>();
+    for (let i = 0; i < datos.length; i += 4) if (datos[i + 3] === 255) vistos.add(color(datos, i));
+    expect(vistos.has(numero(colores.coral))).toBe(true);
+    expect(vistos.has(numero(colores.verde))).toBe(true);
+  });
+
   it('icon.png es opaco, con el fondo del tema', () => {
     const { datos } = pixeles('assets/icon.png');
     let transparentes = 0;

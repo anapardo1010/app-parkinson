@@ -41,6 +41,12 @@ describe('dibujos decorativos', () => {
     expect(propsDecorativo('web')).toEqual({ 'aria-hidden': true });
   });
 
+  it('Icono.tsx no pasa propiedades nativas directo al SVG', () => {
+    const codigo = readFileSync(join(raiz, 'src/components/Icono.tsx'), 'utf8');
+    expect(codigo).not.toMatch(/accessibilityElementsHidden|importantForAccessibility/);
+    expect(codigo.match(/<Svg /g)).toHaveLength(codigo.match(/\{\.\.\.decorativo\}/g)?.length ?? 0);
+  });
+
   it.each(['ios', 'android'])('en %s se ocultan al lector de pantalla', (plataforma) => {
     expect(propsDecorativo(plataforma)).toEqual({ accessibilityElementsHidden: true, importantForAccessibility: 'no' });
   });
