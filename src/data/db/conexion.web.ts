@@ -1,7 +1,9 @@
 import initSqlJs from 'sql.js/dist/sql-asm.js';
 import type { Db, Valor } from './tipos';
 
-const CLAVE = 'parkinson-demo-db';
+const CLAVE = 'tulipan-db';
+/** Base de la demo (hasta el spec 005b). Solo tenía datos ficticios: se borra al abrir. */
+const CLAVE_DEMO = 'parkinson-demo-db';
 
 function aBase64(bytes: Uint8Array): string {
   let binario = '';
@@ -19,14 +21,15 @@ function deBase64(texto: string): Uint8Array {
 }
 
 /**
- * Conexión para la vista previa web de la demo: SQLite compilado a JavaScript (sql.js).
+ * Conexión para la versión web: SQLite compilado a JavaScript (sql.js).
  * Guarda una copia en el navegador para que los cambios sobrevivan a recargar la página.
- * Esto es solo para enseñar la demo; la app real usa expo-sqlite en el celular.
+ * En el celular la app usa expo-sqlite.
  */
 export async function abrirConexion(): Promise<Db> {
   const SQL = await initSqlJs();
   let guardada: string | null = null;
   try {
+    localStorage.removeItem(CLAVE_DEMO);
     guardada = localStorage.getItem(CLAVE);
   } catch {
     guardada = null;
@@ -42,7 +45,7 @@ export async function abrirConexion(): Promise<Db> {
         localStorage.setItem(CLAVE, aBase64(db.export()));
         db.run('PRAGMA foreign_keys = ON;');
       } catch {
-        // Sin almacenamiento disponible: la demo sigue funcionando en memoria.
+        // Sin almacenamiento disponible: la app sigue funcionando en memoria.
       }
     }, 400);
   };

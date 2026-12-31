@@ -10,6 +10,7 @@ import {
 import { fechaHoraISO, fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db } from '@/data/db/tipos';
 import { crearDbPrueba } from './dbPrueba';
+import { crearDbDemo } from './dbDemo';
 
 jest.mock('expo-crypto', () => {
   const nodeCrypto = jest.requireActual('crypto');
@@ -27,8 +28,7 @@ describe('primer uso (Rosa)', () => {
   const levodopa = { medicamentoId: 'med-levodopa', cantidad: 1, unidad: 'tableta', horas: ['00:00', '08:00', '14:00', '20:00', '23:59'] };
 
   beforeEach(async () => {
-    db = await crearDbPrueba();
-    await prepararBase(db);
+    db = await crearDbDemo();
   });
 
   it('empieza sin tratamiento, sin citas y con todos los pasos pendientes', async () => {

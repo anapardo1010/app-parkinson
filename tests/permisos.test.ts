@@ -4,6 +4,7 @@ import { fuenteDeRegistro, puedeRegistrar, puedeVer, VinculoRef } from '@/featur
 import { fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db } from '@/data/db/tipos';
 import { crearDbPrueba } from './dbPrueba';
+import { crearDbDemo } from './dbDemo';
 
 jest.mock('expo-crypto', () => {
   const nodeCrypto = jest.requireActual('crypto');
@@ -49,8 +50,7 @@ describe('base de datos con datos ficticios', () => {
   const manana = fechaISO(sumarDias(new Date(), 2)); // incluye las dosis de mañana
 
   beforeEach(async () => {
-    db = await crearDbPrueba();
-    await prepararBase(db);
+    db = await crearDbDemo();
   });
 
   it('crea las 24 tablas del modelo', async () => {

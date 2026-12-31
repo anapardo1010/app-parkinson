@@ -1,7 +1,7 @@
 import * as repositorio from '@/data/repositorio';
 import * as semilla from '@/data/semilla';
 
-/** Lo que ofrecían repositorio.ts y semilla.ts antes de dividirlos (spec 011). Las pantallas dependen de esto. */
+/** API pública de repositorio y semilla (spec 011; 005b agrega la cuenta y la semilla base). Las pantallas dependen de esto. */
 const PUBLICO_REPOSITORIO = [
   'TIPOS_CALMA', 'acompanantesDe', 'agregarCita', 'agregarPrescripcion', 'aplicacionDelDia', 'asegurarDosis',
   'avisadosDeRegistro', 'avisosPendientes', 'cambiarAvisoOff', 'catalogoMedicamentos', 'categoriasDirectorio',
@@ -14,12 +14,12 @@ const PUBLICO_REPOSITORIO = [
 ];
 
 const PUBLICO_SEMILLA = [
-  'DEMO', 'actualizarCalma', 'cargarInstrumento', 'cargarInstrumentos', 'insertar', 'sembrarDatosDemo',
+  'DEMO', 'actualizarCalma', 'cargarInstrumento', 'cargarInstrumentos', 'insertar', 'sembrarDatosBase', 'sembrarDatosDemo', 'sembrarDemo',
   'sembrarEstadoOff', 'sembrarPrimerUso',
 ];
 
 describe('API pública de los datos', () => {
-  it('repositorio ofrece exactamente las mismas funciones que antes', () => {
+  it('repositorio ofrece exactamente estas funciones', () => {
     expect(Object.keys(repositorio).sort()).toEqual([...PUBLICO_REPOSITORIO].sort());
   });
 
@@ -29,7 +29,7 @@ describe('API pública de los datos', () => {
     }
   });
 
-  it('semilla ofrece exactamente las mismas funciones que antes', () => {
+  it('semilla ofrece exactamente estas funciones', () => {
     expect(Object.keys(semilla).sort()).toEqual([...PUBLICO_SEMILLA].sort());
   });
 });

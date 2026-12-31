@@ -23,6 +23,7 @@ import {
 import { fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db } from '@/data/db/tipos';
 import { crearDbPrueba } from './dbPrueba';
+import { crearDbDemo } from './dbDemo';
 
 jest.mock('expo-crypto', () => {
   const nodeCrypto = jest.requireActual('crypto');
@@ -90,8 +91,7 @@ describe('estado off en la base de datos', () => {
   const hasta = fechaISO(sumarDias(new Date(), 1));
 
   beforeEach(async () => {
-    db = await crearDbPrueba();
-    await prepararBase(db);
+    db = await crearDbDemo();
   });
 
   it('la semilla de María deja un patrón de unas 3 horas y nadie empieza en off', async () => {
@@ -169,16 +169,19 @@ describe('estado off en la base de datos', () => {
 });
 
 describe('migración de una base que ya existía (versión 2)', () => {
-  it('agrega el estado off sin perder datos', async () => {
-    const db = await crearDbPrueba();
-    await prepararBase(db);
+  it('agrega el estado off sin perder datos ni sembrar personas nuevas', async () => {
+    const db = await crearDbDemo();
     // Simula una base de antes: sin las tablas nuevas y en versión 2.
     await db.ejecutar('DROP TABLE aviso_acompanante; DROP TABLE registro_estado; DROP TABLE estado_motor;');
     await db.ejecutar('ALTER TABLE vinculo_acompanante DROP COLUMN avisar_off');
     await db.ejecutar('PRAGMA user_version = 2');
+    const tomas = (await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM registro_toma'))!.n;
+    const usuarios = (await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM usuario'))!.n;
     await prepararBase(db);
     const version = await db.primero<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(5);
-    expect((await resumenOff(db, 'usr-maria', 'pac-maria', fechaISO(sumarDias(new Date(), -29)), fechaISO(sumarDias(new Date(), 1)))).patron).not.toBeNull();
+    expect(version?.user_version).toBe(6);
+    expect((await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM registro_toma'))!.n).toBe(tomas);
+    expect((await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM usuario'))!.n).toBe(usuarios);
+    expect(await resumenOff(db, 'usr-maria', 'pac-maria', fechaISO(sumarDias(new Date(), -29)), fechaISO(sumarDias(new Date(), 1)))).toBeTruthy();
   });
 });
