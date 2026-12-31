@@ -52,3 +52,17 @@ export function clasificarError(e: unknown, opciones: { enviadoEn?: number; ahor
   }
   return 'desconocido';
 }
+
+/** Error de una consulta a la nube, ya clasificado para mostrarlo con MENSAJES. */
+export class ErrorNube extends Error {
+  constructor(public tipo: ErrorAcceso) {
+    super(MENSAJES[tipo].titulo);
+    this.name = 'ErrorNube';
+  }
+}
+
+/** Devuelve los datos o lanza ErrorNube. Sirve para respuestas { data, error } de Supabase. */
+export function datosOError<T>(r: { data: T; error: unknown }): T {
+  if (r.error) throw new ErrorNube(clasificarError(r.error));
+  return r.data;
+}
