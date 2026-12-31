@@ -3,13 +3,11 @@ import {
   agregarPrescripcion,
   citasProximas,
   dosisEnRango,
-  prepararBase,
   primerosPasos,
   tratamientoActual,
 } from '@/data/repositorio';
 import { fechaHoraISO, fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db } from '@/data/db/tipos';
-import { crearDbPrueba } from './dbPrueba';
 import { crearDbDemo } from './dbDemo';
 
 jest.mock('expo-crypto', () => {

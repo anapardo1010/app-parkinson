@@ -1,9 +1,8 @@
-import { prepararBase, registrarToma, dosisEnRango, contextoDeUsuario, retirarAcompanante, guardarAplicacion, instrumentoActivo, crearInvitacion, registrarConsentimiento } from '@/data/repositorio';
+import { registrarToma, dosisEnRango, contextoDeUsuario, retirarAcompanante, guardarAplicacion, instrumentoActivo, crearInvitacion, registrarConsentimiento } from '@/data/repositorio';
 import { TABLAS } from '@/data/esquema';
 import { fuenteDeRegistro, puedeRegistrar, puedeVer, VinculoRef } from '@/features/permisos/permisos';
 import { fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db } from '@/data/db/tipos';
-import { crearDbPrueba } from './dbPrueba';
 import { crearDbDemo } from './dbDemo';
 
 jest.mock('expo-crypto', () => {

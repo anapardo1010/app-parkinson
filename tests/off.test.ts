@@ -22,7 +22,6 @@ import {
 } from '@/features/off/patron';
 import { fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db } from '@/data/db/tipos';
-import { crearDbPrueba } from './dbPrueba';
 import { crearDbDemo } from './dbDemo';
 
 jest.mock('expo-crypto', () => {

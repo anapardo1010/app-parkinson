@@ -1,4 +1,4 @@
-import { aFecha, fechaHoraISO, fechaISO } from '@/lib/fechas';
+import { aFecha, fechaHoraISO } from '@/lib/fechas';
 import type { Db } from '../db/tipos';
 import { DEMO } from './demo';
 import { crearAzar, insertar } from './utilidades';
