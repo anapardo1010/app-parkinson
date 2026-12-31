@@ -78,7 +78,7 @@ Parte de `docs/mvp-1.0.md`. Este spec solo construye **el servidor**: la app tod
 ## Criterios de aceptación
 
 - [x] `supabase db reset` en local crea todo sin errores; `supabase test db` pasa.
-- [ ] GitHub Actions corre las pruebas de la base en cada PR.
+- [x] GitHub Actions corre las pruebas de la base en cada PR.
 - [x] Ninguna tabla queda sin RLS (prueba que lo revisa en `pg_tables`).
 - [x] Las situaciones de `tests/permisos.test.ts` dan el mismo resultado en la base.
 - [ ] El latido y el respaldo corren manualmente (`workflow_dispatch`) con éxito; la restauración se probó en un
