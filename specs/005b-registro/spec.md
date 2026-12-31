@@ -75,14 +75,16 @@ Correo → código → Hoy. (Bajar los datos anteriores al celular es 005c; aqu�
 - [ ] `grep -ri "demo" src/app src/components` no encuentra textos visibles para el usuario.
 - [ ] `npm run typecheck`, `npm run lint`, `npm test` pasan; capturas de cada pantalla del registro en el PR.
 
-## Pendiente (decide el equipo)
+## Envío de correos (decidido por etapas)
 
-- **Servicio de envío de correos.** Resend solo envía a cualquier correo si se verifica un **dominio propio**
-  (p. ej. `tulipan.mx`, con costo anual). Opciones para el piloto:
-  1. Comprar un dominio y usar Resend (recomendado para tiendas; el correo llega como `codigo@tulipan.mx`).
-  2. Una cuenta de Gmail del proyecto con contraseña de aplicación como SMTP (gratis, ~500 correos al día;
-     llega como `tulipan.app@gmail.com`).
-  Mientras se decide, el SMTP integrado de Supabase sirve para que el equipo pruebe (pocos correos por hora).
+| Etapa | Remitente | Cómo |
+| --- | --- | --- |
+| Desarrollo (ahora) | Correo integrado de Supabase | Nada que configurar; pocos correos por hora, suficiente para probar |
+| Piloto | Gmail de la app (p. ej. `tulipan.app@gmail.com`); de forma temporal, **decidido: el correo personal de la coordinadora del proyecto** hasta crear la cuenta de la app | SMTP de Gmail con contraseña de aplicación, configurado en el panel de Supabase (Authentication → SMTP) |
+| Tiendas | Dominio propio con Resend | Verificar el dominio en Resend y cambiar el SMTP en Supabase |
+
+Cambiar de etapa es **solo configuración del panel**: el código de la app no cambia. Documentar en
+`supabase/README.md` los pasos de cada etapa. La contraseña de aplicación nunca va en el repositorio.
 
 ## Fuera de alcance
 
