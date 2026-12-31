@@ -228,39 +228,58 @@ acepta, habrá que cambiar la constitución para permitir el borrado al final de
 
 ### 9.5 La operación de anonimización
 
-**Excepción aprobada el 30 de diciembre de 2026** por el proyecto a la regla "nunca borrar", con estos límites:
+**Excepción aprobada por el proyecto el 30 de diciembre de 2026** a la regla "nunca borrar", con estos límites:
 
 | Regla | Valor |
 | --- | --- |
-| Para qué | Solo para anonimizar, al terminar el bloqueo |
+| Cuándo | Solo al terminar el bloqueo, en tres casos: la persona pidió la cancelación, la cuenta lleva 2 años sin uso, o el proyecto terminó |
 | Cómo | Una única operación, que corre **solo en el servidor**. La app no puede ejecutarla |
-| Registro | Queda en `bitacora_acceso`, sin copiar los valores que se vaciaron |
-| Qué vacía | Nombre, correo, notas libres y comentarios |
-| Qué **nunca** toca | Los datos clínicos: tomas, *off* y puntajes |
-| Filas | No se borra ninguna |
+| Registro | Queda en `bitacora_acceso`, sin copiar los valores anteriores ni la equivalencia de fechas |
+| Registros clínicos | **No se borra ninguno.** Se conservan qué se tomó u omitió, los estados *off* y los puntajes |
+
+**Qué cambia**
+
+| Dato | Campos de hoy | Qué se hace |
+| --- | --- | --- |
+| Nombre y correo | `usuario.nombre`, `usuario.correo`, `paciente.nombre_preferido` y la cuenta de acceso de Supabase | Se vacían |
+| Notas libres y comentarios | `cita.notas`, `reporte_contacto.comentario` | Se vacían |
+| Indicaciones del medicamento | `prescripcion.indicaciones` | Se vacían |
+| Médico y lugar de la cita | `cita.medico`, `cita.lugar` | Se vacían |
+| Respuestas escritas | `respuesta.valor_texto` | Se vacían. Las de opción y los números se conservan |
+| Estado donde vive | `paciente.estado_codigo` | Se vacía |
+| Año de nacimiento | `paciente.anio_nacimiento` | Rango de 5 años (por ejemplo, 1950 a 1954) |
+| Fechas | Todas las del expediente | Relativas: día 1, día 2… Se conservan la **hora del día** y el **orden** |
+
+**Cómo hacer relativas las fechas**
+
+- El día 1 es el primer registro de la persona. Se usa el **mismo** punto de partida en todas sus tablas, para conservar el orden.
+- Ese punto de partida **no se guarda** en ningún lado. Quien lo tenga recupera las fechas reales.
+- La fecha real también está en lugares menos visibles, y ahí hay que cambiarla o quitarla:
+  - las marcas del sistema (`creado_en`, `actualizado_en`, `eliminado_en`);
+  - la bitácora, los avisos, las invitaciones y los consentimientos de esa persona;
+  - el **identificador de cada dosis**, que se calcula con el horario y la fecha (hoy `dos-<horario>-<fecha>`; UUID v5 en 005c).
+    Probando fechas se puede descubrir la real, así que necesita un identificador nuevo al azar.
+- Las columnas de fecha y de año no aceptan hoy "día 1" ni un rango. El spec que construya la operación decide cómo guardarlos.
 
 El cambio a la constitución lo hace la sesión central. Mientras no esté integrado, la operación no se programa.
 
-El correo está en dos lugares: la tabla `usuario` y la cuenta de acceso de Supabase. Hay que vaciar los dos.
-
 ### 9.6 Lo que la excepción no cubre
 
-Quitar esos cuatro datos ayuda, pero **puede no bastar** para que la disociación sea real (Ley art. 2-IX). Esto queda igual y podría señalar a
-alguien:
+Con lo aprobado, reconocer a alguien es mucho más difícil. Quedan estos puntos, **sin aprobar**, que el abogado debe valorar (duda 1):
 
 | Dato que se conserva | Riesgo | Qué haría falta |
 | --- | --- | --- |
-| Fechas y horas exactas de tomas, *off* y citas | Una serie larga es casi única | Volverlas relativas. **Toca datos clínicos: hoy está prohibido** |
-| Médico y lugar de las citas; indicaciones; respuestas escritas | Pueden contener nombres | Decidir si cuentan como "notas libres" |
-| Teléfono (la tabla lo permite; hoy no se pide) | Identifica | Incluirlo, si algún día se pide |
-| Año de nacimiento, año de diagnóstico, sexo y estado | Juntos reducen mucho el grupo | Pasarlos a rangos o vaciarlos |
-| Identificadores internos, vínculos y bitácora | Unen los registros de una misma persona | Cambiarlos o romper la relación |
-| Llave del código de investigación (007) | Permite volver a relacionar | Eliminar la equivalencia de esa persona |
+| Año de diagnóstico y sexo | Junto con el rango de edad, reducen el grupo | Pasar el año a rango o a "años desde el diagnóstico" |
+| Teléfono (la tabla lo permite; hoy no se pide) | Identifica | Vaciarlo, si algún día se pide |
+| Identificadores de persona y cuenta, y vínculos con acompañantes | Un acompañante activo puede señalar a quién acompañaba | Cambiarlos o romper la relación |
+| Llave del código de investigación (007) | Permite volver a relacionar con lo exportado | Eliminar la equivalencia de esa persona |
 | Identificador de notificaciones | Apunta a su celular | Eliminarlo |
 | Respaldos, celulares de acompañantes y proveedores | Un respaldo viejo puede "revivir" datos | Vencerlos y repetir la operación al restaurar |
 
-Por eso el aviso **no promete** que sea imposible reconocer a la persona. El abogado debe decir si el alcance aprobado basta (duda 1). Si no
-basta, el proyecto tendría que ampliar la excepción.
+Por eso el aviso **no promete** que sea imposible reconocer a la persona.
+
+**Fin del proyecto:** el bloqueo dura años después de cerrar. Alguien debe quedar a cargo de los datos y del servidor hasta ejecutar la
+operación. Falta decidir quién.
 
 **La cuenta de un acompañante** se cancela igual. Lo que registró sobre la persona es dato de salud **de ella** y se conserva, sin el
 nombre del acompañante.

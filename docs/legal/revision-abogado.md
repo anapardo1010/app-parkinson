@@ -32,7 +32,7 @@ El repositorio es público. El domicilio y el correo del aviso serán visibles; 
 
 | # | Duda concreta | Qué propusimos | Si la respuesta es otra |
 | --- | --- | --- | --- |
-| 1 | ¿**Anonimizar** al terminar el bloqueo cumple con "suprimir" (Ley art. 24; Regl. art. 2-XII)? ¿Basta con vaciar nombre, correo, notas libres y comentarios, y conservar tomas, *off* y puntajes con sus fechas exactas (secciones 9.5 y 9.6)? | Es el alcance que aprobó el proyecto. Tenemos duda de que baste: una serie larga de fechas puede señalar a alguien (Ley art. 2-IX) | Ampliar la excepción a más campos o a las fechas, o permitir el borrado físico |
+| 1 | ¿**Anonimizar** al terminar el bloqueo cumple con "suprimir" (Ley art. 24; Regl. art. 2-XII)? ¿Basta con lo que cambia la sección 9.5, si se conserva lo que lista la 9.6 (Ley art. 2-IX)? | Sí. Se quitan los datos directos y los textos, y las fechas se vuelven relativas | Ampliar la excepción a los datos de la 9.6, o permitir el borrado físico |
 | 2 | ¿Un código enviado al correo más el toque en "Acepto" es un "mecanismo de autenticación" válido como consentimiento **expreso y por escrito** (Ley art. 8)? | Sí, guardando versión, fecha y cuenta | Firma electrónica u otro paso en el registro |
 | 3 | ¿Cuánto dura el **bloqueo**: 2, 5 o 10 años? | 5 años (LFPA art. 79) | Se cambia el plazo en el aviso y la configuración |
 | 4 | ¿Se puede **reactivar** la cuenta durante el bloqueo, si la persona lo pide y vuelve a aceptar? | Sí | La cancelación sería definitiva desde el inicio |
@@ -64,7 +64,7 @@ El repositorio es público. El domicilio y el correo del aviso serán visibles; 
 | 19 | ¿Quién puede pedir los datos si la persona **fallece**? | Sin resolver |
 | 20 | ¿Son válidos los **términos**, en especial las secciones 8, 10 y 11? ¿Aplica la ley de protección al consumidor a una app gratuita? | Redacción sin renuncia de derechos |
 | 21 | ¿Conviene pedir que se acepten los **términos** por separado del consentimiento de uso? | Sí, por separado |
-| 23 | ¿Es correcto bloquear cuentas tras **2 años sin uso** (Ley art. 10)? | 2 años, con aviso y 30 días para contestar |
+| 23 | ¿Es correcto bloquear cuentas tras **2 años sin uso** (Ley art. 10)? | 2 años, con aviso y 30 días para contestar. Al terminar el bloqueo se anonimizan. Lo mismo al terminar el proyecto |
 | 24 | ¿Es aceptable enviar los códigos desde el **Gmail personal** de alguien del equipo mientras se crea la cuenta de la app? Ahí quedarían los correos de quienes viven con Parkinson | Solo mientras el piloto sea de 3 personas; después, la cuenta de la app |
 
 ## 5. Visto bueno

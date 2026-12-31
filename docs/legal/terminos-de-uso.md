@@ -62,6 +62,7 @@ Puede dejarla cuando quiera y pedir la cancelación de sus datos en **Perfil →
 su cuenta.
 
 Si el proyecto termina, le avisaremos con al menos 30 días para que descargue sus datos.
+Después los bloqueamos y seguimos los pasos del aviso de privacidad.
 
 ## 11. Nuestra responsabilidad
 

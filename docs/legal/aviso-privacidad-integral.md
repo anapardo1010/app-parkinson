@@ -162,9 +162,13 @@ Gobierno**. Tiene 15 días hábiles desde nuestra respuesta. Si no le respondimo
 2. **Los guardamos bloqueados 5 años** [PENDIENTE: confirmar plazo de bloqueo]. La ley pide conservarlos por si hay que aclarar
    alguna responsabilidad. Durante ese tiempo no se usan para nada más.
 3. **Puede arrepentirse** mientras dure el bloqueo. Le pediremos aceptar de nuevo.
-4. **Al terminar, borramos para siempre** su nombre, su correo, sus notas y sus comentarios. Esto no se puede deshacer.
-5. **Conservamos sin su nombre** los demás datos de la sección 2. Entre ellos están sus tomas, momentos de *off* y puntajes, con sus
-   fechas. No los usamos para saber quién es usted.
+4. **Al terminar, quitamos lo que más le identifica.** Esto no se puede deshacer:
+   - Borramos su nombre, su correo, el estado donde vive, sus notas, sus comentarios y las respuestas que escribió.
+   - Borramos las indicaciones de sus medicamentos, y el médico y el lugar de sus citas.
+   - Cambiamos su año de nacimiento por un rango de 5 años.
+   - Cambiamos las fechas por "día 1", "día 2"… Solo queda la hora del día.
+5. **Conservamos sin su nombre** los demás datos de la sección 2. Entre ellos están sus medicamentos, tomas, momentos de *off* y
+   puntajes. No los usamos para saber quién es usted.
 6. **Le avisamos por correo** cuando esté hecho. Es lo último para lo que usamos su dirección.
 
 Guardamos constancia de que se hizo, sin copiar lo que se borró.
@@ -182,7 +186,9 @@ de la sección 8.
 ## 11. Cuánto tiempo guardamos sus datos
 
 Mientras use su cuenta. Si pasa 2 años sin usarla [PENDIENTE: confirmar plazo de inactividad], le escribiremos. Si no nos contesta en
-30 días, bloqueamos sus datos y seguimos los pasos de la sección 9. Hacemos lo mismo si el proyecto termina.
+30 días, bloqueamos sus datos y seguimos los pasos de la sección 9.
+
+Si el proyecto termina, le avisamos con al menos 30 días para que descargue sus datos. Después seguimos los mismos pasos.
 
 ## 12. Cómo los protegemos
 
