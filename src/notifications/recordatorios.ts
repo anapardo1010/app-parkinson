@@ -31,12 +31,13 @@ export async function configurarNotificaciones() {
       shouldSetBadge: false,
     }),
   });
+  // Sin `sound` usan el sonido de notificaciones del celular.
   // Los canales van primero: sin ellos, Android 13+ no muestra la pregunta del permiso.
   await Notifications.setNotificationChannelAsync(CANAL_DOSIS, {
-    name: 'Recordatorios de medicamento', importance: ALTA(), sound: 'default',
+    name: 'Recordatorios de medicamento', importance: ALTA(),
   });
   await Notifications.setNotificationChannelAsync(CANAL_OFF, {
-    name: 'Avisos de off', importance: ALTA(), sound: 'default',
+    name: 'Avisos de off', importance: ALTA(),
   });
   // Abren la app: con la app cerrada, una acción que no la abre se pierde y la toma no queda registrada.
   await Notifications.setNotificationCategoryAsync(CATEGORIA_DOSIS, [
@@ -110,28 +111,55 @@ export async function quitarRecordatorios(pacienteId: string) {
   for (const n of await programadosDe(pacienteId)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
 }
 
+/** Si hay recordatorios diarios de esta persona en este celular. */
+export async function hayRecordatorios(pacienteId: string): Promise<boolean> {
+  return disponible && (await programadosDe(pacienteId)).length > 0;
+}
+
 /**
  * Pone al día los recordatorios cuando los horarios cambiaron desde otro celular o es un celular nuevo (spec 005c). En el
- * celular del paciente se programan aunque no hubiera, y si falta el permiso, se le explica y se pide; en el del
- * acompañante, solo si ya los tenía activos. `seguir` se vuelve falso si la persona cierra la sesión.
+ * celular del paciente se programan aunque no hubiera; en el del acompañante, solo si ya los tenía activos. `seguir` se
+ * vuelve falso si la persona cierra la sesión. Nunca pregunta nada, para no detener la sincronización: devuelve si
+ * falta pedir permisos, y entonces se llama a `ofrecerRecordatorios`.
  */
-export async function actualizarRecordatorios(pacienteId: string, horas: string[], esPaciente: boolean, seguir: () => boolean) {
-  if (!disponible) return;
-  const { avisos } = await estadoAvisos();
-  const pedir = !avisos && esPaciente && horas.length > 0;
-  if (!(pedir ? await pedirAvisos() : avisos) || !seguir()) return;
-  const anteriores = await programadosDe(pacienteId);
-  if (!esPaciente && !anteriores.length) return;
+export async function actualizarRecordatorios(pacienteId: string, horas: string[], esPaciente: boolean, seguir: () => boolean): Promise<boolean> {
+  if (!disponible) return false;
+  const { avisos, aTiempo } = await estadoAvisos();
+  if (!avisos) return esPaciente && horas.length > 0;
+  const habia = await hayRecordatorios(pacienteId);
+  if (!seguir() || (!esPaciente && !habia)) return false;
   await quitarRecordatorios(pacienteId);
   await programarHoras(pacienteId, horas, seguir);
-  // Celular nuevo: es la primera vez que hay recordatorios aquí.
-  if (esPaciente && !anteriores.length && horas.length && seguir() && (await pedirPuntualidad())) await programarHoras(pacienteId, horas, seguir);
+  return esPaciente && !habia && !aTiempo && horas.length > 0; // celular nuevo: falta pedir que suenen a tiempo
+}
+
+/** Explica, pide los permisos que falten y programa. Puede tardar lo que tarde la persona en contestar. */
+export async function ofrecerRecordatorios(pacienteId: string, horas: string[], seguir: () => boolean) {
+  if (!disponible || !(await pedirAvisos()) || !seguir()) return;
+  await programarHoras(pacienteId, horas, seguir);
+  if ((await pedirPuntualidad()) && seguir()) await programarHoras(pacienteId, horas, seguir);
+}
+
+const idPospuesto = (data: Notifications.NotificationContent['data']) => `${PREFIJO_POSPUESTO}${data?.pacienteId}-${data?.hora}`;
+
+/** Al registrar la toma: que no quede el aviso en pantalla ni vuelva a sonar el pospuesto. Verlo invitaría a tomarla dos veces. */
+export async function olvidarAviso(identificador: string, data: Notifications.NotificationContent['data']) {
+  if (!disponible) return;
+  await Notifications.dismissNotificationAsync(identificador);
+  await Notifications.cancelScheduledNotificationAsync(idPospuesto(data));
+}
+
+/** Al cerrar la sesión: nada sigue sonando ni queda a la vista. */
+export async function quitarTodo() {
+  if (!disponible) return;
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  await Notifications.dismissAllNotificationsAsync();
 }
 
 export async function posponer(contenido: Notifications.NotificationContent) {
   if (!disponible) return;
   await Notifications.scheduleNotificationAsync({
-    identifier: `${PREFIJO_POSPUESTO}${Date.now()}`,
+    identifier: idPospuesto(contenido.data), // fijo: tocarlo dos veces no deja dos
     content: { title: contenido.title ?? '', body: contenido.body ?? '', categoryIdentifier: CATEGORIA_DOSIS, data: contenido.data },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + 15 * 60_000), channelId: CANAL_DOSIS, delivery: PUNTUAL },
   });

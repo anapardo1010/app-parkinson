@@ -3,14 +3,14 @@ import {
 } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
 import { fechaISO, sumarDias } from '@/lib/fechas';
-import { posponer } from '@/notifications/recordatorios';
+import { olvidarAviso, posponer } from '@/notifications/recordatorios';
 import { atenderRespuesta, fechaDeLaDosis } from '@/notifications/respuesta';
 import { crearDbPrueba } from './dbPrueba';
 import { ANA, cuentaDeAna, PACIENTE } from './personasPrueba';
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual('crypto').randomUUID() }));
 jest.mock('expo-notifications', () => ({}));
-jest.mock('@/notifications/recordatorios', () => ({ ACCION_TOMADA: 'tomada', ACCION_POSPONER: 'posponer', posponer: jest.fn() }));
+jest.mock('@/notifications/recordatorios', () => ({ ACCION_TOMADA: 'tomada', ACCION_POSPONER: 'posponer', posponer: jest.fn(), olvidarAviso: jest.fn(async () => {}) }));
 
 describe('fecha de la dosis de un aviso (spec 018a)', () => {
   it('es la del día en que sonó', () => {
@@ -58,8 +58,17 @@ describe('responder a la notificación', () => {
     expect(await estados(hoy)).toEqual([['08:00', null], ['22:00', null]]);
   });
 
-  it('si no hay dosis a esa hora, abre la app sin registrar', async () => {
-    expect(await atenderRespuesta(db, await contexto(), aviso('tomada', { hora: '14:00' }))).toBe('abrir');
+  it('tras varios días sin abrir la app, crea la dosis de ese día y la registra', async () => {
+    await db.correr('DELETE FROM cola_envio');
+    await db.correr('DELETE FROM dosis_programada');
+    expect(await atenderRespuesta(db, await contexto(), aviso('tomada'))).toBe('registrada');
+    expect(await estados(hoy)).toEqual([['08:00', 'tomada'], ['22:00', null]]);
+    expect(olvidarAviso).toHaveBeenCalledTimes(1);
+  });
+
+  it('si no hay dosis a esa hora, avisa que no se registró', async () => {
+    expect(await atenderRespuesta(db, await contexto(), aviso('tomada', { hora: '14:00' }))).toBe('sin_dosis');
+    expect(olvidarAviso).not.toHaveBeenCalled();
   });
 
   it('quien solo puede ver no registra', async () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icono } from '@/components/Icono';
@@ -6,7 +6,7 @@ import { FilaSincronizacion } from '@/components/sincronizacion';
 import { Boton, Pantalla, Secundario, Titulo } from '@/components/ui';
 import { estadoConsentimiento, quitarRechazados, reintentarFallidos, registrarConsentimiento, resumenCola, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
 import { avisar, confirmar } from '@/lib/avisar';
-import { actualizarRecordatorios, notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
+import { actualizarRecordatorios, hayRecordatorios, notificacionesDisponibles, programarRecordatorios, quitarRecordatorios } from '@/notifications/recordatorios';
 import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
 import { useRegistro } from '@/features/registro/borrador';
 import { irSinRegreso } from '@/features/registro/navegar';
@@ -46,6 +46,10 @@ export default function Perfil() {
     perfil: await ultimaAplicacion(db, u, p, 'perfil-inicial'),
     cola: await resumenCola(db),
   }));
+  const pacienteId = acceso?.pacienteId;
+  useEffect(() => {
+    if (pacienteId) hayRecordatorios(pacienteId).then(setRecordatorios, () => {});
+  }, [pacienteId, datos]);
   if (!contexto || !acceso) return null;
   const esPaciente = acceso.rol === 'paciente';
 
@@ -58,6 +62,11 @@ export default function Perfil() {
     const ok = await programarRecordatorios(acceso.pacienteId, horas, true);
     setRecordatorios(ok);
     avisar('Recordatorios', ok ? 'Listo: recibirá un aviso a cada hora de medicamento.' : 'Para recibir avisos, permita las notificaciones en la configuración del celular.');
+  };
+
+  const apagarRecordatorios = async () => {
+    await quitarRecordatorios(acceso.pacienteId).catch(() => {});
+    setRecordatorios(await hayRecordatorios(acceso.pacienteId).catch(() => true));
   };
 
   const enviarAhora = async () => {
@@ -146,7 +155,7 @@ export default function Perfil() {
           <Switch
             accessibilityLabel="Recordatorios de medicamento"
             value={recordatorios}
-            onValueChange={(v) => (v ? activarRecordatorios() : setRecordatorios(false))}
+            onValueChange={(v) => (v ? activarRecordatorios() : apagarRecordatorios())}
             trackColor={{ true: colores.coralTexto, false: '#A8A29A' }}
             thumbColor={colores.blanco}
               {...({ activeThumbColor: colores.blanco } as object)}

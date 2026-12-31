@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { preguntar } from '@/lib/avisar';
 import { pedirAvisos } from '@/notifications/permisos';
 import {
-  actualizarRecordatorios, CANAL_DOSIS, CANAL_OFF, CATEGORIA_DOSIS, configurarNotificaciones, posponer, programarAvisoOff,
+  actualizarRecordatorios, CANAL_DOSIS, CANAL_OFF, CATEGORIA_DOSIS, configurarNotificaciones, hayRecordatorios, ofrecerRecordatorios, olvidarAviso, posponer, programarAvisoOff,
   programarPrueba, programarRecordatorios, rearmarRecordatorios,
 } from '@/notifications/recordatorios';
 
@@ -18,6 +18,7 @@ jest.mock('expo-notifications', () => ({
   requestExactAlarmPermissionsAsync: jest.fn(),
   scheduleNotificationAsync: jest.fn(),
   cancelScheduledNotificationAsync: jest.fn(),
+  dismissNotificationAsync: jest.fn(),
   getAllScheduledNotificationsAsync: jest.fn(),
 }));
 jest.mock('@/lib/avisar', () => ({ avisar: jest.fn(), preguntar: jest.fn() }));
@@ -47,10 +48,10 @@ beforeEach(() => {
 });
 
 describe('canales de Android (spec 018a)', () => {
-  it('hay uno para los medicamentos y otro para el off, con importancia alta y sonido', async () => {
+  it('hay uno para los medicamentos y otro para el off, con importancia alta', async () => {
     await configurarNotificaciones();
-    expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(CANAL_DOSIS, expect.objectContaining({ name: 'Recordatorios de medicamento', importance: 6, sound: 'default' }));
-    expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(CANAL_OFF, expect.objectContaining({ importance: 6, sound: 'default' }));
+    expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(CANAL_DOSIS, expect.objectContaining({ name: 'Recordatorios de medicamento', importance: 6 }));
+    expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(CANAL_OFF, expect.objectContaining({ importance: 6 }));
   });
 
   it('las acciones abren la app: con la app cerrada, de otro modo la toma se pierde', async () => {
@@ -89,6 +90,16 @@ describe('programar recordatorios', () => {
     const [{ trigger }] = [...programadas.values()];
     expect(trigger).toMatchObject({ type: 'date', channelId: CANAL_DOSIS, delivery: 'alarmClock' });
     expect((trigger.date as Date).getTime()).toBeGreaterThanOrEqual(antes + 15 * 60_000);
+  });
+
+  it('posponer dos veces deja uno solo, y registrar la toma lo quita', async () => {
+    const contenido = { title: 't', body: 'b', data: { pacienteId: 'p1', hora: '08:00' } } as never;
+    await posponer(contenido);
+    await posponer(contenido);
+    expect(programadas.size).toBe(1);
+    await olvidarAviso('dosis-p1-08:00', { pacienteId: 'p1', hora: '08:00' });
+    expect(programadas.size).toBe(0);
+    expect(N.dismissNotificationAsync).toHaveBeenCalledWith('dosis-p1-08:00');
   });
 
   it('el aviso de off usa su propio canal', async () => {
@@ -131,9 +142,27 @@ describe('permisos', () => {
   it('un celular nuevo también recibe la explicación al bajar sus horarios', async () => {
     N.getPermissionsAsync.mockResolvedValue(no);
     N.requestPermissionsAsync.mockResolvedValue(si);
-    await actualizarRecordatorios('p1', ['08:00'], true, () => true);
+    // La sincronización no pregunta: solo dice que falta.
+    expect(await actualizarRecordatorios('p1', ['08:00'], true, () => true)).toBe(true);
+    expect(pregunta).not.toHaveBeenCalled();
+    await ofrecerRecordatorios('p1', ['08:00'], () => true);
     expect(pregunta).toHaveBeenCalled();
     expect(programadas.size).toBe(1);
+  });
+
+  it('si cierra la sesión mientras se le pregunta, no se programa nada', async () => {
+    N.getPermissionsAsync.mockResolvedValue(no);
+    N.requestPermissionsAsync.mockResolvedValue(si);
+    await ofrecerRecordatorios('p1', ['08:00'], () => false);
+    expect(programadas.size).toBe(0);
+  });
+
+  it('al acompañante no se le pregunta ni se le programa si no los tenía', async () => {
+    N.getPermissionsAsync.mockResolvedValue(no);
+    expect(await actualizarRecordatorios('p1', ['08:00'], false, () => true)).toBe(false);
+    N.getPermissionsAsync.mockResolvedValue(si);
+    expect(await actualizarRecordatorios('p1', ['08:00'], false, () => true)).toBe(false);
+    expect(await hayRecordatorios('p1')).toBe(false);
   });
 
   it('la puntualidad se pide cuando ya hay recordatorios, y al concederla se vuelven a programar', async () => {

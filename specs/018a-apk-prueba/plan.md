@@ -26,6 +26,13 @@
 7. **Botón "Probar un recordatorio"** (3 minutos): el formulario solo ofrece horas pares y la lista de prueba pide 3 minutos.
 8. **`expo-asset`** (lo exige expo-audio fuera de Expo Go) y **`expo-dev-client`** (lo exige el perfil `development`).
 
+9. **La sincronización nunca espera una pregunta** (salió de la revisión): programa lo que puede y ofrece los permisos
+   aparte. Un diálogo sin contestar detenía la sincronización y el cierre de sesión.
+10. **Al registrar la toma se quita el aviso y su pospuesto**, y si falta la dosis de ese día se crea antes de
+    registrar. Un aviso que sigue a la vista invita a tomarla dos veces.
+11. **El interruptor de Perfil ahora dice la verdad**: muestra si hay recordatorios y al apagarlo los quita. Vuelven si se
+    agrega un medicamento o si cambian los horarios desde otro celular.
+
 ## Restricciones globales
 
 - Texto de 16 px o más, zonas de 56 px o más, estados con ícono y texto. Trato de "usted".

@@ -14,12 +14,14 @@ export type EstadoAvisos = {
   avisos: boolean;
   /** El celular deja usar alarmas: los recordatorios suenan a su hora. Sin esto pueden tardar una hora o más. */
   aTiempo: boolean;
+  /** El celular todavía deja preguntar; si no, solo se cambia en sus ajustes. */
+  puedePreguntar: boolean;
 };
 
 export async function estadoAvisos(): Promise<EstadoAvisos> {
-  if (!disponible) return { avisos: false, aTiempo: false };
+  if (!disponible) return { avisos: false, aTiempo: false, puedePreguntar: false };
   const [avisos, alarmas] = await Promise.all([Notifications.getPermissionsAsync(), Notifications.getExactAlarmPermissionsAsync()]);
-  return { avisos: avisos.granted, aTiempo: alarmas.granted };
+  return { avisos: avisos.granted, aTiempo: alarmas.granted, puedePreguntar: avisos.canAskAgain };
 }
 
 /** Pide permiso para mostrar notificaciones, con una explicación antes. Devuelve si está concedido. */

@@ -1,8 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Network from 'expo-network';
-import * as Notifications from 'expo-notifications';
 import { abrirConexion } from '@/data/db/conexion';
 import type { Db } from '@/data/db/tipos';
 import { nubeConfigurada, obtenerNube } from '@/data/nube/cliente';
@@ -17,7 +16,7 @@ import {
 import { escucharCola } from '@/data/repositorio/cola';
 import { irSinRegreso } from '@/features/registro/navegar';
 import { avisar } from '@/lib/avisar';
-import { actualizarRecordatorios, quitarRecordatorios, rearmarRecordatorios } from '@/notifications/recordatorios';
+import { actualizarRecordatorios, ofrecerRecordatorios, quitarRecordatorios, quitarTodo, rearmarRecordatorios } from '@/notifications/recordatorios';
 import { abrirSesion } from './abrirSesion';
 import { guardarUsuarioActivo, leerUsuarioActivo } from './usuarioActivo';
 
@@ -124,7 +123,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     cerrarSincronizacion.current();
     await alTerminarEnCurso.current.catch(() => {});
     // Los recordatorios son de esta persona: no deben seguir sonando para quien entre después.
-    if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    await quitarTodo().catch(() => {});
     // Primero se vacía: cerrar la sesión en la nube puede tardar sin internet.
     if (db) await vaciarDatos(db);
     if (nubeConfigurada()) await cerrarSesionNube(obtenerNube());
@@ -165,7 +164,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         setCorreoSesion(null);
       }
       if (r.estado === 'bloqueada') {
-        if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+        await quitarTodo().catch(() => {});
         await guardarUsuarioActivo(null);
         setAuthId(usuarioId);
         setPacienteId(null);
@@ -179,7 +178,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         const horas = (await tratamientoActual(db, usuarioId, id)).flatMap((t) => t.horas);
         if (!dentro) return;
         try {
-          await actualizarRecordatorios(id, horas, p?.rol === 'paciente', () => dentro);
+          const faltaPedir = await actualizarRecordatorios(id, horas, p?.rol === 'paciente', () => dentro);
+          // Sin esperar: la persona puede tardar en contestar, y ni la sincronización ni cerrar sesión deben detenerse.
+          if (faltaPedir) void ofrecerRecordatorios(id, horas, () => dentro).catch(() => {});
         } catch {
           continue; // la siguiente vuelta lo intenta otra vez
         }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -23,15 +23,21 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 function RespuestaNotificacion() {
   const { db, lista, contexto, refrescar } = useSesion();
   const respuesta = Notifications.useLastNotificationResponse();
+  const atendida = useRef('');
 
   useEffect(() => {
     if (!respuesta || !db || !lista) return;
-    Notifications.clearLastNotificationResponse(); // cada respuesta se atiende una sola vez
+    Notifications.clearLastNotificationResponse();
+    // Al abrir la app, la misma respuesta puede llegar dos veces: guardada y como evento.
+    const clave = `${respuesta.notification.request.identifier} ${respuesta.notification.date} ${respuesta.actionIdentifier}`;
+    if (atendida.current === clave) return;
+    atendida.current = clave;
     atenderRespuesta(db, contexto, respuesta)
       .then((r) => {
         if (r === 'nada') return;
         if (r === 'registrada') refrescar();
         router.navigate('/hoy');
+        if (r === 'sin_dosis') avisar('No se registró', 'No encontramos esa dosis. Revise la pantalla Hoy.');
         if (r === 'pospuesta') avisar('Recordatorio', 'Le recordaremos otra vez en 15 minutos.');
       })
       .catch(() => avisar('No se pudo guardar', 'Registre su medicamento en la pantalla Hoy.'));

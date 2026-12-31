@@ -6,7 +6,7 @@ import { Boton, Cuerpo, Enlace, Pantalla, Secundario, Subtitulo, Titulo } from '
 import { tratamientoActual } from '@/data/repositorio';
 import { avisar } from '@/lib/avisar';
 import { EstadoAvisos, estadoAvisos, pedirAvisos, pedirPuntualidad } from '@/notifications/permisos';
-import { MINUTOS_PRUEBA, notificacionesDisponibles, programarPrueba, programarRecordatorios } from '@/notifications/recordatorios';
+import { hayRecordatorios, MINUTOS_PRUEBA, notificacionesDisponibles, programarPrueba, programarRecordatorios } from '@/notifications/recordatorios';
 import { useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -59,16 +59,23 @@ function Estado({ bien, titulo, detalle }: { bien: boolean; titulo: string; deta
 export default function AyudaRecordatorios() {
   const { db, contexto, acceso } = useSesion();
   const [estado, setEstado] = useState<EstadoAvisos | null>(null);
+  /** Hay medicamentos con hora, pero ningún recordatorio en este celular. Nulo mientras no se sabe. */
+  const [sinProgramar, setSinProgramar] = useState<boolean | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
-  const revisar = useCallback(() => {
-    if (notificacionesDisponibles) estadoAvisos().then(setEstado, () => {});
-  }, []);
+  const revisar = useCallback(async () => {
+    if (!notificacionesDisponibles) return;
+    setEstado(await estadoAvisos());
+    if (!db || !contexto || !acceso) return;
+    const tratamiento = await tratamientoActual(db, contexto.usuarioId, acceso.pacienteId);
+    setSinProgramar(tratamiento.some((t) => t.horas.length) && !(await hayRecordatorios(acceso.pacienteId)));
+  }, [db, contexto, acceso]);
 
   // Al volver de los ajustes del celular, los permisos pueden haber cambiado.
   useEffect(() => {
-    revisar();
-    const sub = AppState.addEventListener('change', (e) => e === 'active' && revisar());
+    const mirar = () => void revisar().catch(() => {});
+    mirar();
+    const sub = AppState.addEventListener('change', (e) => e === 'active' && mirar());
     return () => sub.remove();
   }, [revisar]);
 
@@ -82,7 +89,7 @@ export default function AyudaRecordatorios() {
       avisar('Recordatorios', 'No se pudo. Intente de nuevo en un momento.');
     } finally {
       setOcupado(false);
-      revisar();
+      await revisar().catch(() => {});
     }
   };
 
@@ -93,9 +100,8 @@ export default function AyudaRecordatorios() {
   };
 
   const permitir = enCelular(async () => {
-    // Si el celular ya no deja preguntar, solo queda abrir sus ajustes.
     if (await pedirAvisos()) await reprogramar();
-    else await Linking.openSettings();
+    else if (!(await estadoAvisos()).puedePreguntar) await Linking.openSettings();
   });
   const aTiempo = enCelular(async () => {
     if (await pedirPuntualidad()) await reprogramar();
@@ -121,6 +127,12 @@ export default function AyudaRecordatorios() {
             detalle={estado.avisos ? 'Su celular puede mostrar los recordatorios.' : 'Sin este permiso no sonará ningún recordatorio.'}
           />
           {!estado.avisos && <View style={{ paddingVertical: espacio.m }}><Boton texto="Permitir avisos" onPress={permitir} deshabilitado={ocupado} /></View>}
+          {estado.avisos && sinProgramar && (
+            <>
+              <Estado bien={false} titulo="Los recordatorios están apagados" detalle="Hay medicamentos con hora, pero este celular no le avisará." />
+              <View style={{ paddingVertical: espacio.m }}><Boton texto="Activar recordatorios" onPress={enCelular(reprogramar)} deshabilitado={ocupado} /></View>
+            </>
+          )}
           <Estado
             bien={estado.aTiempo}
             titulo={estado.aTiempo ? 'Suenan a su hora' : 'Pueden sonar tarde'}
