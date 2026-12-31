@@ -1,12 +1,15 @@
 import * as SQLite from 'expo-sqlite';
 import type { Db, Valor } from './tipos';
 
-const NOMBRE = 'parkinson-demo.db';
+const NOMBRE = 'tulipan.db';
+/** Base de la demo (hasta el spec 005b). Solo tenía datos ficticios: se borra al abrir. */
+const NOMBRE_DEMO = 'parkinson-demo.db';
 
 /** Conexión en el celular con expo-sqlite. */
 export async function abrirConexion(): Promise<Db> {
   const db = await SQLite.openDatabaseAsync(NOMBRE);
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  await SQLite.deleteDatabaseAsync(NOMBRE_DEMO).catch(() => {});
 
   return {
     ejecutar: (sql) => db.execAsync(sql),

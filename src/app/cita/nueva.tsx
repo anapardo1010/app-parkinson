@@ -2,21 +2,21 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Campo, Cuadricula, Seccion, Selector } from '@/components/formulario';
-import { Aviso, Boton, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
-import { agregarCita, citasProximas, Opcion, opcionesDe } from '@/data/repositorio';
-import { EJEMPLOS_CITA, HORAS_CITA } from '@/features/tratamiento/ejemplos';
+import { Boton, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
+import { agregarCita, Opcion, opcionesDe } from '@/data/repositorio';
+import { HORAS_CITA } from '@/features/tratamiento/horas';
 import { avisar } from '@/lib/avisar';
 import { fechaISO, fechaLarga, horaLegible, sumarDias } from '@/lib/fechas';
 import { useSesion } from '@/session/Sesion';
 import { espacio } from '@/theme';
 
-/** Agregar una cita médica. En la DEMO viene prellenada con un ejemplo; basta con tocar "Guardar". */
+/** Agregar una cita médica. El formulario empieza vacío: la persona elige especialidad y hora. */
 export default function NuevaCita() {
   const { db, contexto, acceso, refrescar } = useSesion();
   const [especialidades, setEspecialidades] = useState<Opcion[]>([]);
-  const [especialidad, setEspecialidad] = useState('neurologia');
-  const [enDias, setEnDias] = useState(3);
-  const [hora, setHora] = useState('10:00');
+  const [especialidad, setEspecialidad] = useState<string | null>(null);
+  const [enDias, setEnDias] = useState(0);
+  const [hora, setHora] = useState<string | null>(null);
   const [medico, setMedico] = useState('');
   const [lugar, setLugar] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -24,16 +24,7 @@ export default function NuevaCita() {
   useEffect(() => {
     if (!db || !contexto || !acceso) return;
     (async () => {
-      const [esp, citas] = await Promise.all([opcionesDe(db, 'especialidad'), citasProximas(db, contexto.usuarioId, acceso.pacienteId)]);
-      setEspecialidades(esp);
-      // El ejemplo es la primera especialidad que todavía no tiene cita.
-      const conCita = new Set(citas.map((c) => c.especialidadCodigo));
-      const ejemplo = EJEMPLOS_CITA.find((e) => !conCita.has(e.especialidad)) ?? EJEMPLOS_CITA[0];
-      setEspecialidad(ejemplo.especialidad);
-      setEnDias(ejemplo.enDias);
-      setHora(ejemplo.hora);
-      setMedico(ejemplo.medico);
-      setLugar(ejemplo.lugar);
+      setEspecialidades(await opcionesDe(db, 'especialidad'));
     })();
   }, [db, contexto, acceso]);
 
@@ -43,7 +34,7 @@ export default function NuevaCita() {
   const textoDia = enDias === 0 ? 'Hoy' : enDias === 1 ? 'Mañana' : fechaLarga(dia);
 
   const guardar = async () => {
-    if (!db) return;
+    if (!db || !especialidad || !hora) return;
     setGuardando(true);
     try {
       await agregarCita(db, contexto.usuarioId, acceso.pacienteId, {
@@ -69,7 +60,7 @@ export default function NuevaCita() {
         <Cuadricula
           columnas={2}
           opciones={especialidades.map((e) => ({ valor: e.codigo, texto: e.etiqueta }))}
-          elegidas={[especialidad]}
+          elegidas={especialidad ? [especialidad] : []}
           onCambio={([e]) => setEspecialidad(e)}
         />
       </Seccion>
@@ -87,7 +78,7 @@ export default function NuevaCita() {
       </Seccion>
 
       <Seccion titulo="Hora">
-        <Cuadricula columnas={4} opciones={HORAS_CITA.map((h) => ({ valor: h, texto: horaLegible(h).replace(':00', '') }))} elegidas={[hora]} onCambio={([h]) => setHora(h)} />
+        <Cuadricula columnas={4} opciones={HORAS_CITA.map((h) => ({ valor: h, texto: horaLegible(h).replace(':00', '') }))} elegidas={hora ? [hora] : []} onCambio={([h]) => setHora(h)} />
       </Seccion>
 
       <Seccion titulo="Detalles">
@@ -96,8 +87,7 @@ export default function NuevaCita() {
       </Seccion>
 
       <View style={{ marginTop: 'auto', paddingTop: espacio.xl, gap: 12 }}>
-        <Aviso>Demo: el formulario viene prellenado con un ejemplo ficticio para la presentación. Puede cambiar cualquier dato.</Aviso>
-        <Boton texto="Guardar" icono="check" onPress={guardar} deshabilitado={guardando} />
+        <Boton texto="Guardar" icono="check" onPress={guardar} deshabilitado={guardando || !especialidad || !hora} />
       </View>
     </Pantalla>
   );

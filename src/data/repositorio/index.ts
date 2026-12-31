@@ -8,6 +8,7 @@
 export * from './acompanantes';
 export * from './arranque';
 export * from './consentimientos';
+export * from './cuenta';
 export * from './contenido';
 export * from './cuestionarios';
 export * from './dosis';

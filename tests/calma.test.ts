@@ -113,7 +113,7 @@ describe('sonidos generados', () => {
   });
 });
 
-describe('contenido de calma (versión 4 de la base)', () => {
+describe('contenido de calma (base sin personas)', () => {
   it('solo relajación y juegos, todos abren una pantalla de la app', async () => {
     const db = await crearDbPrueba();
     await prepararBase(db);
@@ -129,7 +129,7 @@ describe('contenido de calma (versión 4 de la base)', () => {
     expect(quitados).toHaveLength(4);
   });
 
-  it.each([3, 4])('una base en versión %i pasa a la 5 sin duplicar contenido y sin meditación', async (anterior) => {
+  it.each([3, 4])('una base en versión %i pasa a la 6 sin duplicar contenido y sin meditación', async (anterior) => {
     const db = await crearDbPrueba();
     await prepararBase(db);
     if (anterior === 4) await db.correr("UPDATE contenido SET eliminado_en = NULL WHERE id = 'calma-2'"); // como la dejó la versión 4

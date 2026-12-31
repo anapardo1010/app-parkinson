@@ -83,7 +83,7 @@ export default function Off() {
         </Cuerpo>
       </View>
 
-      {/* Aviso al acompañante. En la demo no hay servidor: se ve al entrar como esa persona. */}
+      {/* Aviso a los acompañantes que eligió el paciente. Los avisos reales llegan en el spec 015. */}
       {esEsteRegistro && (
         <View style={{ marginTop: espacio.l, backgroundColor: colores.superficie, borderWidth: 1, borderColor: colores.borde, borderRadius: radio.tarjeta, padding: espacio.m, gap: 8 }}>
           {avisados.length ? (
@@ -100,7 +100,6 @@ export default function Off() {
                   {`${acceso.nombre} registró que está en off (${horaLegible(estado!.ocurridoEn)}).`}
                 </Text>
               </View>
-              <Secundario style={{ fontSize: 16 }}>En esta demo, el aviso se ve al entrar como esa persona.</Secundario>
             </>
           ) : (
             <Secundario style={{ fontSize: 16 }}>

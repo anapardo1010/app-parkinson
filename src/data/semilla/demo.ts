@@ -1,23 +1,20 @@
 import { idInstrumento, idOpcion, idPregunta, puntajeSimple } from '@/features/cuestionarios/definicion';
 import { aFecha, fechaHoraISO, fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db, Valor } from '../db/tipos';
-import { sembrarCatalogos } from './catalogos';
-import { cargarInstrumentos } from './instrumentos';
+import { sembrarDatosBase } from './base';
+import { DEMO } from './personasDemo';
+import { sembrarEstadoOff } from './off';
 import { crearAzar, insertar } from './utilidades';
 
-/** DATOS FICTICIOS para la demo. Ningún dato corresponde a una persona real. */
+/**
+ * DATOS FICTICIOS. Ningún dato corresponde a una persona real.
+ * Desde el spec 005b la app ya no los siembra: solo existen para las pruebas.
+ */
 
 /* ---------- Personas, tratamiento y registros ficticios ---------- */
 
-export const DEMO = {
-  maria: 'usr-maria',
-  juan: 'usr-juan',
-  laura: 'usr-laura',
-  paciente: 'pac-maria',
-  /** Persona que estrena la app: sin tratamiento, citas ni consentimientos. */
-  rosa: 'usr-rosa',
-  pacienteNuevo: 'pac-rosa',
-} as const;
+export { DEMO };
+
 
 const HORARIOS: { prescripcion: string; horas: string[] }[] = [
   { prescripcion: 'presc-levodopa', horas: ['08:00', '14:00', '20:00'] },
@@ -29,8 +26,7 @@ export async function sembrarDatosDemo(db: Db, hoy = new Date()) {
   const azar = crearAzar(42);
   const hace = (dias: number) => sumarDias(hoy, -dias);
 
-  await sembrarCatalogos(db);
-  await cargarInstrumentos(db);
+  await sembrarDatosBase(db, hoy);
 
   // Personas
   await insertar(db, 'usuario', { id: DEMO.maria, auth_id: 'demo-maria', nombre: 'María López', correo: 'maria@ejemplo.demo' });
@@ -53,24 +49,6 @@ export async function sembrarDatosDemo(db: Db, hoy = new Date()) {
     id: 'vin-laura', paciente_id: DEMO.paciente, usuario_id: DEMO.laura,
     parentesco_codigo: 'hija', permiso_codigo: 'solo_ver', estado_vinculo: 'activo',
   });
-
-  // Documentos legales (textos reales los redactará el asesor legal)
-  const vigente = fechaISO(hace(60));
-  await insertar(db, 'documento_legal', { id: 'doc-aviso-v1', tipo_consentimiento_codigo: 'aviso_privacidad', version: '1', vigente_desde: vigente, resumen: '[Texto del aviso de privacidad pendiente del asesor legal]' });
-  await insertar(db, 'documento_legal', { id: 'doc-investigacion-v1', tipo_consentimiento_codigo: 'investigacion', version: '1', vigente_desde: vigente, resumen: '[Texto del consentimiento de investigación pendiente del comité de ética]' });
-
-  // Catálogo de medicamentos (ejemplo)
-  const meds: [string, string, string][] = [
-    ['med-levodopa', 'Levodopa / Carbidopa', '100/25 mg'],
-    ['med-pramipexol', 'Pramipexol', '0.25 mg'],
-    ['med-rasagilina', 'Rasagilina', '1 mg'],
-    ['med-amantadina', 'Amantadina', '100 mg'],
-    ['med-ropinirol', 'Ropinirol', '1 mg'],
-    ['med-entacapona', 'Entacapona', '200 mg'],
-  ];
-  for (const [id, nombre, presentacion] of meds) {
-    await insertar(db, 'medicamento', { id, nombre_generico: nombre, presentacion });
-  }
 
   // Prescripciones y horarios
   const inicio = fechaISO(hace(90));
@@ -186,33 +164,6 @@ export async function sembrarDatosDemo(db: Db, hoy = new Date()) {
     recordatorio_minutos: 1440, registrado_por: DEMO.maria,
   });
 
-  // Contenido de ejemplo (títulos ilustrativos; el contenido real lo produce y revisa el equipo)
-  const contenido: [string, string, string, string | null, string | null][] = [
-    ['cont-video-1', 'video', '¿Qué es el Parkinson?', 'Explicación breve de la enfermedad y su tratamiento.', null],
-    ['cont-art-1', 'articulo', 'Ejercicio y síntomas motores: lo que dice la investigación', 'Resumen en palabras simples de un artículo científico.', '[Revista, año]'],
-    ['cont-art-2', 'articulo', 'Sueño y Parkinson: por qué cambia y qué ayuda', 'Resumen en palabras simples de un artículo científico.', '[Revista, año]'],
-    ['cont-nov-1', 'novedad', '11 de abril, Día Mundial del Parkinson', 'Actividades y campañas de concientización.', '[Fuente]'],
-  ];
-  for (const [id, tipo, titulo, resumen, fuente] of contenido) {
-    await insertar(db, 'contenido', {
-      id, tipo_contenido_codigo: tipo, titulo, resumen, fuente, estado_publicacion: 'publicado',
-      revisado_por: '[Especialista]', publicado_en: fechaISO(hace(5)),
-    });
-  }
-
-  // Directorio con espacios para que el equipo capture los contactos oficiales
-  const contactos: [string, string, string, string][] = [
-    ['dir-1', 'hospital', '[Instituto o clínica de neurología]', 'Citas lun a vie'],
-    ['dir-2', 'salud_mental', '[Línea de apoyo psicológico]', '24 horas'],
-    ['dir-3', 'estancia', '[Estancia de día para adultos mayores]', 'Lun a vie'],
-    ['dir-4', 'asociacion', '[Asociación de pacientes con Parkinson]', 'Grupos de apoyo'],
-  ];
-  for (const [id, categoria, nombre, horario] of contactos) {
-    await insertar(db, 'contacto_directorio', {
-      id, categoria_codigo: categoria, nombre, horario, telefono: null, estado_codigo: 'CDMX',
-      verificado_en: null, estado_publicacion: 'publicado',
-    });
-  }
 }
 
 /**
@@ -240,4 +191,11 @@ export async function sembrarPrimerUso(db: Db, hoy = new Date()) {
       pregunta_id: pregunta, opcion_id: idOpcion(pregunta, opcion), valor_numerico: [1, 1, 3][i],
     });
   }
+}
+
+/** Todas las personas ficticias (María, Juan, Laura y Rosa) con su historial. Solo para pruebas. */
+export async function sembrarDemo(db: Db, hoy = new Date()) {
+  await sembrarDatosDemo(db, hoy);
+  await sembrarPrimerUso(db, hoy);
+  await sembrarEstadoOff(db, hoy);
 }

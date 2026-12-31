@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Cuadricula, FilaOpcion, Seccion, Selector } from '@/components/formulario';
-import { Aviso, Boton, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
+import { Boton, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
 import {
   agregarPrescripcion,
   catalogoMedicamentos,
@@ -11,14 +11,14 @@ import {
   opcionesDe,
   tratamientoActual,
 } from '@/data/repositorio';
-import { EJEMPLOS_MEDICAMENTO, HORAS_MEDICAMENTO } from '@/features/tratamiento/ejemplos';
+import { HORAS_MEDICAMENTO } from '@/features/tratamiento/horas';
 import { avisar } from '@/lib/avisar';
 import { horaLegible } from '@/lib/fechas';
 import { notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
 import { useSesion } from '@/session/Sesion';
 import { espacio } from '@/theme';
 
-/** Agregar un medicamento. En la DEMO viene prellenado con un ejemplo; basta con tocar "Guardar". */
+/** Agregar un medicamento. El formulario empieza vacío: la persona elige el medicamento y las horas. */
 export default function NuevoMedicamento() {
   const { db, contexto, acceso, refrescar } = useSesion();
   const [medicamentos, setMedicamentos] = useState<MedicamentoCatalogo[]>([]);
@@ -37,21 +37,10 @@ export default function NuevoMedicamento() {
         opcionesDe(db, 'unidad_dosis'),
         tratamientoActual(db, contexto.usuarioId, acceso.pacienteId),
       ]);
-      // No se ofrecen los que ya toma; el ejemplo es el primero que todavía no tiene.
+      // No se ofrecen los que ya toma.
       const yaToma = new Set(actual.map((t) => t.medicamentoId));
-      const disponibles = catalogo.filter((m) => !yaToma.has(m.id));
-      setMedicamentos(disponibles);
+      setMedicamentos(catalogo.filter((m) => !yaToma.has(m.id)));
       setUnidades(uds);
-      const ejemplo = EJEMPLOS_MEDICAMENTO.find((e) => !yaToma.has(e.medicamentoId));
-      if (ejemplo) {
-        setMedicamentoId(ejemplo.medicamentoId);
-        setCantidad(ejemplo.cantidad);
-        setUnidad(ejemplo.unidad);
-        setHoras(ejemplo.horas);
-      } else {
-        setMedicamentoId(disponibles[0]?.id ?? null);
-        setHoras(['08:00']);
-      }
     })();
   }, [db, contexto, acceso]);
 
@@ -91,7 +80,7 @@ export default function NuevoMedicamento() {
         {medicamentos.map((m) => (
           <FilaOpcion key={m.id} titulo={m.nombre} detalle={m.presentacion} elegida={m.id === medicamentoId} onPress={() => setMedicamentoId(m.id)} />
         ))}
-        {medicamentos.length === 0 && <Secundario>Ya agregó todos los medicamentos del catálogo de ejemplo.</Secundario>}
+        {medicamentos.length === 0 && <Secundario>Ya agregó todos los medicamentos de la lista.</Secundario>}
       </Seccion>
 
       <Seccion titulo="Cantidad en cada toma">
@@ -121,7 +110,6 @@ export default function NuevoMedicamento() {
       </Seccion>
 
       <View style={{ marginTop: 'auto', paddingTop: espacio.xl, gap: 12 }}>
-        <Aviso>Demo: el formulario viene prellenado con un ejemplo para la presentación. Puede cambiar cualquier dato.</Aviso>
         <Boton texto="Guardar" icono="check" onPress={guardar} deshabilitado={!medicamentoId || !horas.length || guardando} />
       </View>
     </Pantalla>

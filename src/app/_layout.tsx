@@ -7,6 +7,7 @@ import * as Notifications from 'expo-notifications';
 import { useFonts, Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import { Inter_300Light, Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ProveedorRegistro } from '@/features/registro/borrador';
 import { ProveedorSesion, useSesion } from '@/session/Sesion';
 import { colores, fuentes } from '@/theme';
 import { ACCION_POSPONER, ACCION_TOMADA, configurarNotificaciones, posponer } from '@/notifications/recordatorios';
@@ -25,7 +26,8 @@ function Contenido() {
     const sub = Notifications.addNotificationResponseReceivedListener(async (r) => {
       const { pacienteId, hora } = (r.notification.request.content.data ?? {}) as { pacienteId?: string; hora?: string };
       if (r.actionIdentifier === ACCION_POSPONER) return posponer(r.notification.request.content);
-      if (r.actionIdentifier === ACCION_TOMADA && db && contexto && pacienteId && hora) {
+      const propio = !!pacienteId && !!contexto?.pacientes.some((p) => p.pacienteId === pacienteId && p.puedeRegistrar);
+      if (r.actionIdentifier === ACCION_TOMADA && db && contexto && pacienteId && hora && propio) {
         const hoy = new Date();
         const dosis = await dosisEnRango(db, contexto.usuarioId, pacienteId, fechaISO(hoy), fechaISO(sumarDias(hoy, 1)));
         for (const d of dosis.filter((x) => x.programada.endsWith(hora) && !x.estado)) {
@@ -82,8 +84,10 @@ export default function Raiz() {
   return (
     <SafeAreaProvider>
       <ProveedorSesion>
-        <StatusBar style="dark" />
-        <Contenido />
+        <ProveedorRegistro>
+          <StatusBar style="dark" />
+          <Contenido />
+        </ProveedorRegistro>
       </ProveedorSesion>
     </SafeAreaProvider>
   );

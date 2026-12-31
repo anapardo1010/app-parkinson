@@ -1,9 +1,11 @@
 # Tulipán — Parkinson día a día
 
-Demo de la app de seguimiento y divulgación sobre Parkinson. Funciona **solo en el celular**, con
-**datos ficticios** y sin servicios en la nube.
+App de seguimiento y divulgación sobre Parkinson. La persona se registra con su correo y un código de 6 números
+(sin contraseña) y usa la app con sus propios datos, guardados en el celular. La cuenta vive en Supabase
+(`supabase/README.md`); subir y bajar los registros llega con el spec 005c.
 
-> Ningún dato de esta demo corresponde a una persona real.
+Para entrar hace falta `.env.local` con la URL y la llave publicable del proyecto (copie `.env.example`).
+Las pruebas usan personas ficticias; ninguna corresponde a una persona real.
 
 ## Instalar Node 22
 
@@ -89,8 +91,9 @@ También puedes verla en el navegador con `npx expo start --web`.
 
 | Pantalla | Qué muestra |
 | --- | --- |
-| Bienvenida → Entrar | Selector con dos historias: **primer uso** (Rosa, recién instalada: cuestionario inicial, app casi vacía y formularios prellenados para agregar medicamentos y citas) y **30 días de uso** (María, paciente; Juan, acompañante que ve y registra; Laura, acompañante que solo ve) |
+| Bienvenida → Registro | "Empezar": quién usa la app, correo, código de 6 números, aviso de privacidad, nombre y primer uso. "Ya tengo cuenta": correo y código |
 | Consentimiento | Aviso de privacidad y, por separado, la participación opcional en investigación |
+| Unirse | El acompañante escribe el código que le compartió la persona |
 | Hoy | Próxima dosis, "Ya la tomé" con deshacer, botón "Estoy en off", ánimo del día y avance |
 | Estado off | Registro de un toque, aviso simulado al acompañante elegido, pantalla de calma: respiración guiada con música de fondo, sonidos generados en el celular, y juegos con niveles (memoria, sudoku, ordena las letras) |
 | Registro de dosis | Tomada, tomada tarde o no tomada con motivo |
@@ -98,7 +101,7 @@ También puedes verla en el navegador con `npx expo start --web`.
 | Mi evolución | Ánimo, adherencia y puntualidad, patrón de off después de la toma (provisional), síntomas (provisional) |
 | Calendario | Adherencia por día con color, marca y texto |
 | Aprende y Directorio | Contenido de ejemplo y directorio con espacios para teléfonos |
-| Perfil y Acompañantes | Invitar con código, retirar acompañantes, elegir a quién avisar en un off, recordatorios, investigación, reiniciar demo |
+| Perfil y Acompañantes | Invitar con código, retirar acompañantes, elegir a quién avisar en un off, recordatorios, investigación, cerrar sesión |
 
 ## Estructura
 
@@ -109,7 +112,8 @@ src/
 ├── config/cuestionarios/   Cuestionarios en JSON (ánimo, síntomas, perfil inicial)
 ├── data/
 │   ├── esquema/            Las 24 tablas del modelo + catálogos, por sección
-│   ├── semilla/            Catálogos, cuestionarios y datos ficticios de la demo
+│   ├── semilla/            Datos base (sin personas) y personas ficticias solo para pruebas
+│   ├── nube/               Supabase: cliente, entrar con código y cuenta
 │   ├── repositorio/        Consultas por tema; cada una verifica permisos (permisos.ts)
 │   └── db/                 Conexión: expo-sqlite (celular) y sql.js (web)
 ├── features/
@@ -117,7 +121,7 @@ src/
 │   ├── permisos/           puede_ver / puede_registrar (mismas reglas que tendrá Supabase)
 │   └── cuestionarios/      Lectura de los cuestionarios configurables
 ├── notifications/          Recordatorios locales
-├── session/                Sesión de la demo
+├── session/                Sesión (cuenta de Supabase + base local)
 └── theme/                  Colores, tipografía y espacios
 docs/                       Constitución del proyecto
 specs/                      Specs para spec-driven development

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Aviso, Boton, Enlace, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
 import { guardarAplicacion, instrumentoActivo, InstrumentoBD, RespuestaNueva } from '@/data/repositorio';
+import { irSinRegreso } from '@/features/registro/navegar';
 import { useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -14,7 +15,7 @@ export default function Cuestionario() {
   const { codigo, inicio } = useLocalSearchParams<{ codigo: string; inicio?: string }>();
   // inicio=1: viene del registro; al terminar (u omitir) se entra a la app.
   const alEntrar = inicio === '1';
-  const salir = () => (alEntrar ? router.replace('/hoy') : router.back());
+  const salir = () => (alEntrar ? irSinRegreso('/hoy') : router.back());
   const { db, contexto, acceso, refrescar } = useSesion();
   const [inst, setInst] = useState<InstrumentoBD | null>(null);
   const [indice, setIndice] = useState(0);

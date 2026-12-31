@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icono } from '@/components/Icono';
-import { Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
+import { Pantalla, Secundario, Titulo } from '@/components/ui';
 import { estadoConsentimiento, registrarConsentimiento, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
 import { avisar, confirmar } from '@/lib/avisar';
 import { notificacionesDisponibles, programarRecordatorios } from '@/notifications/recordatorios';
+import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
+import { irSinRegreso } from '@/features/registro/navegar';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -29,7 +31,7 @@ function Fila({ titulo, detalle, onPress }: { titulo: string; detalle?: string; 
 }
 
 export default function Perfil() {
-  const { db, contexto, acceso, salir, reiniciarDemo, refrescar } = useSesion();
+  const { db, contexto, acceso, salir, refrescar, correoSesion } = useSesion();
   const [recordatorios, setRecordatorios] = useState(false);
   const datos = useDatos(async (db, u, p) => ({
     consentimiento: await estadoConsentimiento(db, u),
@@ -79,6 +81,8 @@ export default function Perfil() {
               {...({ activeThumbColor: colores.blanco } as object)}
           />
         </View>
+        {/* Apagado hasta el texto aprobado de la fase B del 013 (src/config/investigacion.ts). */}
+        {CONSENTIMIENTO_INVESTIGACION_ACTIVO && (
         <View style={{ minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderColor: colores.borde, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 18, color: colores.texto }}>Participar en investigación</Text>
@@ -101,24 +105,22 @@ export default function Perfil() {
             />
           )}
         </View>
+        )}
         <Fila titulo="Acerca de" detalle="Versión, responsable de los datos y privacidad" onPress={() => router.push('/acerca')} />
       </View>
 
-      <View style={{ marginTop: espacio.xl, gap: 4 }}>
-        <Etiqueta>Demo</Etiqueta>
-        <View style={{ borderTopWidth: 1, borderColor: colores.borde }}>
-          <Fila titulo="Entrar como otra persona" detalle="Rosa, María, Juan o Laura" onPress={() => { salir(); router.replace('/entrar'); }} />
-          <Fila
-            titulo="Reiniciar la demo"
-            detalle="Vuelve a cargar los datos ficticios; Rosa vuelve a estar recién instalada"
-            onPress={() =>
-              confirmar('Reiniciar la demo', 'Se borrarán los registros hechos en este dispositivo y se cargarán de nuevo los datos ficticios.', 'Reiniciar', async () => {
-                await reiniciarDemo();
-                router.replace('/bienvenida');
-              })
-            }
-          />
-        </View>
+      <View style={{ marginTop: espacio.xl, borderTopWidth: 1, borderColor: colores.borde }}>
+        {!esPaciente && <Fila titulo="Acompañar a alguien más" detalle="Con el código que le compartan" onPress={() => router.push('/unirse')} />}
+        <Fila
+          titulo="Cerrar sesión"
+          detalle={correoSesion ?? 'Salir en este celular'}
+          onPress={() =>
+            confirmar('Cerrar sesión', 'Sus datos quedan guardados. Para volver a entrar necesitará su correo.', 'Cerrar sesión', async () => {
+              await salir();
+              irSinRegreso('/bienvenida');
+            })
+          }
+        />
       </View>
     </Pantalla>
   );

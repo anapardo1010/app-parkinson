@@ -3,29 +3,33 @@ import { Pressable, Switch, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { Icono } from '@/components/Icono';
 import { Boton, Cuerpo, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
-import { primerosPasos, registrarConsentimiento } from '@/data/repositorio';
+import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
+import { useRegistro } from '@/features/registro/borrador';
 import { useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
+/**
+ * Aviso de privacidad y consentimiento de uso (pantalla provisional hasta la fase B del spec 013).
+ * Va después de confirmar el correo: el "Acepto" queda ligado a una cuenta verificada. Se guarda en la nube,
+ * con documento, fecha y cuenta, al crear la cuenta en la pantalla siguiente.
+ */
 export default function Consentimiento() {
-  const { db, contexto, acceso } = useSesion();
-  const [acepta, setAcepta] = useState(false);
-  const [investigacion, setInvestigacion] = useState(false);
+  const { contexto, authId } = useSesion();
+  const registro = useRegistro();
+  const [acepta, setAcepta] = useState(registro.aviso);
+  const [investigacion, setInvestigacion] = useState(registro.investigacion);
 
-  if (!contexto) return <Redirect href="/bienvenida" />;
-  const esPaciente = acceso?.rol === 'paciente';
+  if (contexto) return <Redirect href="/hoy" />;
+  if (!authId) return <Redirect href="/bienvenida" />;
+  if (!registro.rol) return <Redirect href="/registro/rol" />;
+  const esPaciente = registro.rol === 'paciente';
 
-  const continuar = async () => {
-    if (!db) return;
-    await registrarConsentimiento(db, contexto.usuarioId, null, 'aviso_privacidad', true);
-    // La participación en investigación la decide solo el paciente, y siempre por separado.
-    if (esPaciente && acceso) await registrarConsentimiento(db, contexto.usuarioId, acceso.pacienteId, 'investigacion', investigacion);
-    // Primer uso: antes de entrar, el cuestionario para conocer a la persona (se puede omitir).
-    if (esPaciente && acceso && !(await primerosPasos(db, contexto.usuarioId, acceso.pacienteId)).perfil) {
-      router.replace('/cuestionario/perfil-inicial?inicio=1');
-      return;
-    }
-    router.replace('/hoy');
+  const continuar = () => {
+    // La participación en investigación la decide solo la persona con Parkinson, y siempre por separado.
+    registro.cambiar({
+      aviso: acepta, investigacion: CONSENTIMIENTO_INVESTIGACION_ACTIVO && esPaciente && investigacion, aceptadoEn: new Date().toISOString(),
+    });
+    router.push('/registro/nombre');
   };
 
   return (
@@ -33,7 +37,9 @@ export default function Consentimiento() {
       <View style={{ gap: 12, marginTop: espacio.l }}>
         <Titulo>Su privacidad es primero</Titulo>
         <Cuerpo style={{ color: colores.textoSecundario }}>
-          Sus datos de salud son suyos. Los usamos para mostrarle su evolución y, solo si usted lo decide, para investigación.
+          {CONSENTIMIENTO_INVESTIGACION_ACTIVO
+            ? 'Sus datos de salud son suyos. Los usamos para mostrarle su evolución y, solo si usted lo decide, para investigación.'
+            : 'Sus datos de salud son suyos. Los usamos para mostrarle su evolución y para que usted decida quién le acompaña.'}
         </Cuerpo>
       </View>
 
@@ -60,7 +66,7 @@ export default function Consentimiento() {
         <Enlace texto="Leer aviso completo" onPress={() => {}} />
       </View>
 
-      {esPaciente && (
+      {CONSENTIMIENTO_INVESTIGACION_ACTIVO && esPaciente && (
         <View style={{ borderTopWidth: 1, borderColor: colores.borde, marginTop: espacio.l, paddingTop: espacio.l, gap: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <Text style={{ fontFamily: fuentes.textoFuerte, fontSize: 18, color: colores.texto }}>Participar en investigación</Text>
@@ -84,10 +90,10 @@ export default function Consentimiento() {
         </View>
       )}
 
-      {!esPaciente && (
+      {CONSENTIMIENTO_INVESTIGACION_ACTIVO && !esPaciente && (
         <View style={{ marginTop: espacio.l }}>
           <Secundario style={{ fontSize: 15 }}>
-            Usted entra como acompañante. La participación en investigación la decide la persona a quien acompaña.
+            Usted se registra como acompañante. La participación en investigación la decide la persona a quien acompaña.
           </Secundario>
         </View>
       )}

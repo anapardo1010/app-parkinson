@@ -1,6 +1,6 @@
 # Spec 005b — Registro con correo y fin de la demo
 
-Estado: **pendiente** · Ola 1 · Depende de: 005a · Bloquea: 005c
+Estado: **implementado** (PR) · falta configurar el panel del proyecto real (`supabase/README.md`) · Ola 1 · Depende de: 005a · Bloquea: 005c
 
 Parte de `docs/mvp-1.0.md`.
 
@@ -70,12 +70,12 @@ Correo → código → Hoy. (Bajar los datos anteriores al celular es 005c; aqu�
 
 ## Criterios de aceptación
 
-- [ ] Una persona nueva completa registro → primer uso → Hoy sin ver nada de la demo.
-- [ ] Un acompañante se registra y se une con un código real de invitación.
-- [ ] "Ya tengo cuenta" funciona en otro dispositivo o navegador con el mismo correo.
-- [ ] Código incorrecto, vencido y sin internet muestran mensajes claros (pruebas con el cliente simulado).
-- [ ] `grep -ri "demo" src/app src/components` no encuentra textos visibles para el usuario.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` pasan; capturas de cada pantalla del registro en el PR.
+- [x] Una persona nueva completa registro → primer uso → Hoy sin ver nada de la demo.
+- [x] Un acompañante se registra y se une con un código real de invitación.
+- [x] "Ya tengo cuenta" funciona en otro dispositivo o navegador con el mismo correo.
+- [x] Código incorrecto, vencido y sin internet muestran mensajes claros (pruebas con el cliente simulado).
+- [x] `grep -ri "demo" src/app src/components` no encuentra textos visibles para el usuario.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` pasan; capturas de cada pantalla del registro en el PR.
 
 ## Llave de la app
 
@@ -102,6 +102,15 @@ correo."). Documentarlo en `supabase/README.md` y reflejarlo en `config.jsonc` p
 
 Cambiar de etapa es **solo configuración del panel**: el código de la app no cambia. Documentar en
 `supabase/README.md` los pasos de cada etapa. La contraseña de aplicación nunca va en el repositorio.
+
+Verificación (31 de diciembre de 2026, Supabase local + Mailpit): registro de paciente hasta Hoy, acompañante
+que canjea un código creado por la paciente, "Ya tengo cuenta" en otro navegador, cerrar sesión, código
+incorrecto y sin internet. El código vencido se prueba con el cliente simulado (`tests/nubeAcceso.test.ts`).
+Capturas en `capturas/`.
+
+**Consentimiento de investigación apagado** hasta la fase B del 013 (`src/config/investigacion.ts`): la pantalla de
+consentimiento y Perfil no lo muestran y `crearCuenta` no guarda esa fila. El comité de ética ya aprobó el estudio;
+falta que la app muestre el texto aprobado.
 
 ## Fuera de alcance
 

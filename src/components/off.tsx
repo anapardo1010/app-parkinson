@@ -126,7 +126,7 @@ export function SeccionOff({ acceso, estado, resumen, destinos, ocupado, onRegis
   );
 }
 
-/** Lo que recibe un acompañante cuando el paciente registra un off (en la demo, sin servidor). */
+/** Lo que recibe un acompañante cuando el paciente registra un off (los avisos reales llegan en el spec 015). */
 export function TarjetaAvisoRecibido({ aviso, onEnterado }: { aviso: AvisoRecibido; onEnterado: () => void }) {
   const registro = aviso.registradoPor.split(' ')[0];
   return (

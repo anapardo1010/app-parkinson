@@ -3,9 +3,13 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Boton, Enlace, Etiqueta, Pantalla, Secundario, Segmentos, Titulo } from '@/components/ui';
 import { Icono } from '@/components/Icono';
-import { acompanantesDe, cambiarAvisoOff, crearInvitacion, retirarAcompanante } from '@/data/repositorio';
+import { MensajeError } from '@/components/registro';
+import { obtenerNube } from '@/data/nube/cliente';
+import { crearInvitacionNube, retirarVinculoNube } from '@/data/nube/cuenta';
+import { ErrorAcceso, ErrorNube, MENSAJES } from '@/data/nube/errores';
+import { acompanantesDe, cambiarAvisoOff, retirarAcompanante } from '@/data/repositorio';
 import { Permiso } from '@/features/permisos/permisos';
-import { confirmar } from '@/lib/avisar';
+import { avisar, confirmar } from '@/lib/avisar';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
@@ -13,6 +17,7 @@ export default function Acompanantes() {
   const { db, contexto, acceso, refrescar } = useSesion();
   const [permiso, setPermiso] = useState<Permiso>('solo_ver');
   const [invitacion, setInvitacion] = useState<{ codigo: string } | null>(null);
+  const [errorCodigo, setErrorCodigo] = useState<ErrorAcceso | null>(null);
   const lista = useDatos((db, u, p) => acompanantesDe(db, u, p)) ?? [];
   if (!contexto || !acceso) return null;
   const administra = acceso.puedeAdministrar;
@@ -45,6 +50,12 @@ export default function Acompanantes() {
                 onPress={() =>
                   confirmar('Retirar acompañante', `${a.nombre} dejará de ver y registrar sus datos de inmediato. Lo que ya registró se conserva.`, 'Retirar', async () => {
                     if (db) await retirarAcompanante(db, contexto.usuarioId, acceso.pacienteId, a.id);
+                    // También en la nube, para que deje de ver sus datos en su celular.
+                    try {
+                      await retirarVinculoNube(obtenerNube(), a.id);
+                    } catch {
+                      avisar('Falta un paso', 'Ya no verá sus datos en este celular. Cuando tenga internet, vuelva a retirarle para que tampoco los vea en el suyo.');
+                    }
                     refrescar();
                   })
                 }
@@ -110,11 +121,19 @@ export default function Acompanantes() {
               <Secundario style={{ fontSize: 15 }}>Válido por 48 horas · un solo uso</Secundario>
             </View>
           ) : null}
+          {errorCodigo && <MensajeError {...MENSAJES[errorCodigo]} />}
           <Boton
             texto={invitacion ? 'Generar otro código' : 'Generar código de invitación'}
             deshabilitado={lista.length >= 3}
             onPress={async () => {
-              if (db) setInvitacion(await crearInvitacion(db, contexto.usuarioId, acceso.pacienteId, permiso));
+              // El código vive en la nube (solo su huella): así quien lo recibe puede canjearlo desde su celular.
+              setErrorCodigo(null);
+              try {
+                setInvitacion(await crearInvitacionNube(obtenerNube(), acceso.pacienteId, permiso));
+              } catch (e) {
+                setInvitacion(null);
+                setErrorCodigo(e instanceof ErrorNube ? e.tipo : 'desconocido');
+              }
             }}
           />
         </View>
