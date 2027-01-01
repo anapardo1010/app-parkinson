@@ -1,6 +1,6 @@
 begin;
 \ir comun/personas.psql
-select plan(40);
+select plan(43);
 
 -- Tokens ficticios con el formato de Expo.
 create function prueba.token(nombre text) returns text language sql immutable as $$ select 'ExponentPushToken[' || nombre || ']' $$;
@@ -151,6 +151,26 @@ select bloquear_cuenta(prueba.id('beto'));
 select prueba.esperar();
 select is_empty($$ select * from prueba.tomar() $$, 'a una cuenta bloqueada no se le avisa');
 select is(prueba.estado('8'), 'sin_vinculo', 'queda anotado sin vínculo');
+
+-- ============ Llamar a la función ============
+
+-- Nada listo: no se llama. Se cuentan las peticiones que pg_net dejó en su cola.
+update envio_aviso set estado = 'fallido' where estado in ('pendiente', 'tomado');
+update ticket_push set revisado_en = now();
+select vault.create_secret('http://funcion.invalid/enviar-avisos', 'avisos_url');
+select vault.create_secret('secreto-de-prueba', 'avisos_secreto');
+create function prueba.peticiones() returns int language sql as $$ select count(*)::int from net.http_request_queue $$;
+select prueba.peticiones() as antes \gset
+select interno.despachar_avisos();
+select is(prueba.peticiones(), :antes, 'sin avisos listos no se llama a la función');
+-- Uno listo: una petición.
+update envio_aviso set estado = 'pendiente', llego_en = now() - interval '61 seconds' where aviso_id = prueba.id('av-7');
+select interno.despachar_avisos();
+select is(prueba.peticiones(), :antes + 1, 'con un aviso listo se llama a la función');
+-- Uno que lleva más de 12 horas esperando (la función falla): ya no se insiste.
+update envio_aviso set llego_en = now() - interval '13 hours' where aviso_id = prueba.id('av-7');
+select interno.despachar_avisos();
+select is(prueba.peticiones(), :antes + 1, 'un aviso de hace más de 12 horas ya no hace llamar a la función');
 
 -- ============ Teléfono de la persona ============
 

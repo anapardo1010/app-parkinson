@@ -248,8 +248,9 @@ declare
   url text;
   secreto text;
 begin
+  -- Lo que lleva más de 12 horas esperando ya no se insiste (si la función falla, no se la llama cada 15 s para siempre).
   if not exists (select 1 from public.envio_aviso s
-                  where s.llego_en <= now() - interval '60 seconds'
+                  where s.llego_en <= now() - interval '60 seconds' and s.llego_en > now() - interval '12 hours'
                     and (s.estado = 'pendiente' or (s.estado = 'tomado' and s.tomado_en < now() - interval '5 minutes' and s.intentos < 5)))
      and not exists (select 1 from public.ticket_push t
                       where t.revisado_en is null and t.creado_en < now() - interval '15 minutes' and t.creado_en > now() - interval '24 hours') then
