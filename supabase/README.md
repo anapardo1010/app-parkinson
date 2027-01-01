@@ -66,6 +66,8 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
 | `personas_de_paciente(paciente_id)` | Nombres de quienes acompañan o acompañaron, sin correo ni teléfono |
 | `cuenta_bloqueada()` | Dice si la cuenta de quien pregunta está en bloqueo |
 | `latido()` | Mantiene activo el proyecto |
+| `registrar_dispositivo(token, plataforma)` / `soltar_dispositivo(token)` | El celular recibe (o deja de recibir) los avisos de apoyo (015) |
+| `telefono_de_paciente(paciente_id)` | Teléfono de la persona para "Llamar" desde un aviso; null si no lo escribió (015) |
 
 `resultado` puede ser `ok`, `codigo_invalido`, `codigo_vencido`, `codigo_usado`, `es_su_paciente` o
 `demasiados_intentos` (5 fallos en una hora; límite provisional).
@@ -193,6 +195,72 @@ salen de `npx supabase@3.8.0 status`. Deja personas ficticias en la base local: 
 SUPABASE_LOCAL_URL=http://127.0.0.1:54321 SUPABASE_LOCAL_PUBLICA=<Publishable> SUPABASE_LOCAL_SECRETA=<Secret> \
 npx jest tests/integracion
 ```
+
+## Avisos al acompañante (015)
+
+Cuando la persona registra un *off*, el celular de quien eligió suena aunque esté bloqueado. El aviso dice solo
+"Tulipán · María avisó que necesita apoyo." (nunca "Parkinson", "off" ni medicamentos).
+
+| Pieza | Qué hace |
+| --- | --- |
+| `dispositivo` | Celulares que reciben avisos (token de Expo). La app lo llena con `registrar_dispositivo` y lo suelta con `soltar_dispositivo` al cerrar sesión |
+| `envio_aviso` | Bandeja: cada `aviso_acompanante` nuevo entra como `pendiente` y termina en `enviado`, `deshecho`, `visto`, `limitado`, `sin_vinculo`, `sin_dispositivo`, `vencido` o `fallido`. Sin datos de salud |
+| `ticket_push` | Respuestas de Expo por revisar: si un celular ya no existe, se desactiva |
+| `pg_cron` `tulipan-avisos` | Cada 15 s revisa si hay algo listo y solo entonces llama a la función |
+| `functions/enviar-avisos` | Pide a la base qué mandar (`tomar_avisos`), lo manda por Expo Push y anota el resultado |
+| `telefono_de_paciente` | El teléfono que la persona escribió en Perfil, para el botón "Llamar". Solo para quien la acompaña |
+
+Reglas (en `tomar_avisos`): espera **1 minuto** desde que el aviso llega, por si la persona lo deshace; como mucho uno por
+persona cada 10 minutos; no se manda si se deshizo, ya se vio, el vínculo ya no avisa, alguna cuenta está bloqueada o
+llegó con más de 12 horas de atraso. Los valores de tiempo son provisionales.
+
+### Poner en marcha (una sola vez, después del PR)
+
+Lo hace una persona con acceso al proyecto, desde `main`. Primero la base, después la función, después el APK.
+
+1. Aplicar la migración: `npx supabase@3.8.0 db push --remote` (como en "Aplicar migraciones al proyecto real").
+2. Inventar un secreto largo para que solo la base pueda llamar a la función, y guardarlo **solo** en la terminal:
+   `SECRETO=$(openssl rand -hex 32)`
+3. Darlo a la función: `npx supabase@3.8.0 secrets set AVISOS_SECRETO="$SECRETO"`
+4. Desplegar la función **sin verificar JWT** (la protege ese secreto):
+   `npx supabase@3.8.0 functions deploy enviar-avisos --no-verify-jwt`
+5. En el panel → SQL Editor, guardar la dirección y el mismo secreto en Vault (cambie `PEGUE_AQUI` por el valor de
+   `echo $SECRETO`):
+
+   ```sql
+   select vault.create_secret('https://vgtlwkhmuqfvkekoilfk.supabase.co/functions/v1/enviar-avisos', 'avisos_url');
+   select vault.create_secret('PEGUE_AQUI', 'avisos_secreto');
+   ```
+
+6. Cierre la terminal (el secreto solo queda en Supabase). No es la llave del servidor: solo sirve para pedir una vuelta.
+
+Si se activa la "seguridad reforzada" de Expo (expo.dev → Access tokens), agregue `EXPO_ACCESS_TOKEN` con
+`secrets set`. No hace falta para el piloto.
+
+### Revisar que funciona
+
+```sql
+-- Qué pasó con los últimos avisos (sin datos de salud).
+select estado, count(*), max(llego_en) from public.envio_aviso group by estado order by 3 desc;
+-- ¿La base está llamando a la función? (cada 15 s solo si hay algo listo)
+select status_code, left(content::text, 80), created from net._http_response order by created desc limit 5;
+```
+
+`status_code` 401 = el secreto de Vault y el de la función no coinciden. 404 = falta desplegar la función. Los registros
+de la función están en el panel → Edge Functions → enviar-avisos → Logs.
+
+### Probar en local
+
+Con una instancia local completa (`npx supabase@3.8.0 start`): guarde los dos secretos de Vault con
+`http://host.docker.internal:54321/functions/v1/enviar-avisos`, y sirva la función con un archivo de secretos que tenga
+`AVISOS_SECRETO` y, si no quiere mandar a Expo, `EXPO_PUSH_URL` apuntando a un servidor falso:
+
+```bash
+npx supabase@3.8.0 functions serve --no-verify-jwt --env-file /ruta/fuera/del/repositorio/funciones.env
+```
+
+La lógica de envío (`functions/_compartido/avisos.ts`) se prueba con Jest (`tests/avisosPush.test.ts`); la selección de
+destinatarios, con pgTAP (`tests/13_avisos.test.sql`).
 
 ## Llaves
 
