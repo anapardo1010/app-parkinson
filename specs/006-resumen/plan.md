@@ -43,7 +43,7 @@ Las notas para el médico van en una tabla nueva, `nota_consulta`, donde solo se
 
 ---
 
-### Tarea 1: tabla `nota_consulta` en el celular y en la nube
+### Task 1 (tarea 1): tabla `nota_consulta` en el celular y en la nube
 
 **Archivos:**
 - Modificar: `src/data/esquema/versiones.ts` (ESQUEMA_V13), `src/data/esquema/index.ts` (exportarlo, `TABLAS` pasa a 25),
@@ -93,7 +93,7 @@ y las políticas `ver` / `registrar` / `cambiar` iguales a las de `cita` en 0002
 - [ ] **Paso 7:** agregar `006 (\`nota_consulta.texto\`)` a la lista de campos del punto 7 de `specs/021-derechos-arco/spec.md`.
 - [ ] **Paso 8:** commit `006: tabla nota_consulta (celular, nube y pruebas)`.
 
-### Tarea 2: repositorio del resumen
+### Task 2 (tarea 2): repositorio del resumen
 
 **Archivos:**
 - Crear: `src/data/repositorio/resumen.ts`; reexportar en `src/data/repositorio/index.ts`
@@ -124,7 +124,7 @@ y las políticas `ver` / `registrar` / `cambiar` iguales a las de `cita` en 0002
 - [ ] **Paso 4:** `npm test -- resumen` → PASA.
 - [ ] **Paso 5:** commit `006: repositorio del resumen y notas para el médico`.
 
-### Tarea 3: cálculo del resumen (funciones puras)
+### Task 3 (tarea 3): cálculo del resumen (funciones puras)
 
 **Archivos:**
 - Crear: `src/features/resumen/calculo.ts`
@@ -180,7 +180,7 @@ Secciones, en este orden y con este texto (`n` en singular cuando vale 1):
 - [ ] **Paso 4:** `npm test -- resumen` → PASA.
 - [ ] **Paso 5:** commit `006: cálculo del resumen, sin interpretaciones`.
 
-### Tarea 4: PDF sin internet
+### Task 4 (tarea 4): PDF sin internet
 
 **Archivos:**
 - Instalar: `npx expo install expo-print expo-sharing` (antes, leer https://docs.expo.dev/versions/v58.0.0/sdk/print/ y …/sharing/ y …/filesystem/)
@@ -211,7 +211,7 @@ Secciones, en este orden y con este texto (`n` en singular cuando vale 1):
 - [ ] **Paso 4:** `npm test -- resumen` y `npm run typecheck` → PASAN.
 - [ ] **Paso 5:** commit `006: resumen en PDF armado en el celular`.
 
-### Tarea 5: pantalla y accesos
+### Task 5 (tarea 5): pantalla y accesos
 
 **Archivos:**
 - Crear: `src/app/resumen.tsx`
@@ -234,7 +234,7 @@ al final `Boton` `Enviar como PDF`. Sin colores de semáforo ni gráficas.
 - [ ] **Paso 3:** revisar en el navegador con `browser-automation` (Evolución → Resumen; cambiar periodo; guardar nota; "Enviar como PDF" abre la impresión); guardar capturas en el scratchpad para el PR.
 - [ ] **Paso 4:** commit `006: pantalla del resumen para la consulta`.
 
-### Tarea 6: cierre
+### Task 6 (tarea 6): cierre
 
 - [ ] **Supabase local aparte:** copiar `supabase/` a `$SCRATCHPAD/supa006/supabase`, cambiar ahí `project_id` a `tulipan-006` y cada puerto
   (+100), `npx supabase@3.8.0 db start --workdir $SCRATCHPAD/supa006` y `test db`; al terminar `stop --workdir …`. No tocar `supabase/config.jsonc`.
