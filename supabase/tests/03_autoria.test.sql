@@ -16,8 +16,8 @@ insert into registro_estado (id, paciente_id, estado_motor_codigo, ocurrido_en, 
 values (prueba.id('est-beto'), prueba.id('pac-ana'), 'off', '2026-01-02T10:00', prueba.id('ana'), 'paciente');
 insert into aplicacion (id, instrumento_id, paciente_id, completado_en, puntaje, registrado_por, fuente)
 values (prueba.id('apl-beto'), 'animo-diario-v1', prueba.id('pac-ana'), '2026-01-02T10:00', 4, prueba.id('ana'), 'paciente');
-insert into cita (id, paciente_id, fecha_hora, registrado_por)
-values (prueba.id('cita-beto'), prueba.id('pac-ana'), '2026-02-01T10:00', prueba.id('ana'));
+insert into cita (id, paciente_id, especialidad_codigo, fecha_hora, registrado_por)
+values (prueba.id('cita-beto'), prueba.id('pac-ana'), 'neurologia', '2026-02-01T10:00', prueba.id('ana'));
 insert into prescripcion (id, paciente_id, medicamento_id, dosis_cantidad, unidad_codigo, fecha_inicio, registrado_por)
 values (prueba.id('presc-beto'), prueba.id('pac-ana'), 'med-rasagilina', 1, 'tableta', '2026-01-02', prueba.id('ana'));
 select results_eq($$ select registrado_por, fuente from registro_toma where id = prueba.id('toma-beto')

@@ -33,6 +33,7 @@ const CATALOGOS: Record<string, [string, string][]> = {
     ['mg', 'mg'],
     ['ml', 'ml'],
     ['gotas', 'gotas'],
+    ['parche', 'parche'],
   ],
   especialidad: [
     ['neurologia', 'Neurología'],

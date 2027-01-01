@@ -123,7 +123,7 @@ export type ResumenCola = {
 };
 
 /** Viajan en la cola, pero para la persona son parte de otro registro o los genera la app. */
-const NO_SE_CUENTAN = "('dosis_programada', 'horario_toma', 'respuesta', 'aviso_acompanante')";
+const NO_SE_CUENTAN = "('medicamento', 'dosis_programada', 'horario_toma', 'respuesta', 'aviso_acompanante')";
 
 export async function resumenCola(db: Db): Promise<ResumenCola> {
   const contar = (filtro: string) => db.primero<{ n: number; masAntiguo: string | null }>(
@@ -145,6 +145,7 @@ export async function reintentarFallidos(db: Db) {
 
 /** Lo que solo tiene sentido junto con su registro: si se quita el registro, se quita con él. */
 const DEPENDEN: Record<string, [tabla: string, columna: string][]> = {
+  medicamento: [['prescripcion', 'medicamento_id']],
   prescripcion: [['horario_toma', 'prescripcion_id']],
   horario_toma: [['dosis_programada', 'horario_toma_id']],
   dosis_programada: [['registro_toma', 'dosis_programada_id']],
@@ -186,7 +187,7 @@ export async function quitarRechazados(db: Db, usuarioId: string): Promise<{ hor
       // app a partir de su horario: nadie la registró y sigue haciendo falta en pantalla. Solo se descarta el envío.
       if (r.operacion === 'insertar' && r.tabla !== 'dosis_programada') await quitar(r.tabla, r.registro_id);
       else await db.correr('UPDATE cola_envio SET descartado_en = ? WHERE id = ? AND descartado_en IS NULL', [ahora.toISOString(), r.id]);
-      if (r.operacion === 'insertar' && r.paciente_id && ['prescripcion', 'horario_toma'].includes(r.tabla)) horariosDe.add(r.paciente_id);
+      if (r.operacion === 'insertar' && r.paciente_id && ['medicamento', 'prescripcion', 'horario_toma'].includes(r.tabla)) horariosDe.add(r.paciente_id);
     }
   });
   return { horariosDe: [...horariosDe] };

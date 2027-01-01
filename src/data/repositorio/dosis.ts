@@ -61,13 +61,14 @@ export type DosisDetalle = DosisConEstado & {
   unidad: string;
   registradoPor: string | null;
   fuente: 'paciente' | 'observado' | null;
+  esParkinson: 0 | 1;
 };
 
 const SQL_DOSIS = `
   SELECT d.id, d.fecha_hora_programada AS programada,
          m.nombre_generico AS medicamento, m.presentacion, p.dosis_cantidad AS cantidad, p.unidad_codigo AS unidad,
          r.estado_toma_codigo AS estado, r.hora_real AS horaReal, r.motivo_omision_codigo AS motivo,
-         u.nombre AS registradoPor, r.fuente
+         u.nombre AS registradoPor, r.fuente, m.es_parkinson AS esParkinson
     FROM dosis_programada d
     JOIN horario_toma h ON h.id = d.horario_toma_id
     JOIN prescripcion p ON p.id = h.prescripcion_id

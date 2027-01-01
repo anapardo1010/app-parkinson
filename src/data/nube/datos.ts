@@ -39,8 +39,11 @@ export interface NubeDatos {
 
 type Respuesta = { data: unknown; error: { code?: string; message?: string } | null; status: number };
 
-/** Fallas de la base que se quitan solas: conexión, transacción, recursos, reinicio. El resto depende del registro. */
-const PASAJERO = /^(08|40|53|57|58|PGRST0|PGRST3)/;
+/**
+ * Fallas de la base que se quitan solas: conexión, transacción, recursos, reinicio. También una columna que la base aún
+ * no tiene (42703, PGRST204): la app es más nueva y falta aplicar la migración. El resto depende del registro.
+ */
+const PASAJERO = /^(08|40|53|57|58|42703|PGRST0|PGRST204|PGRST3)/;
 
 export function clasificarRespuesta(r: Pick<Respuesta, 'error' | 'status'>): ErrorDatos {
   const codigo = r.error?.code ?? '';
@@ -91,6 +94,8 @@ export function nubeSupabase(c: SupabaseClient): NubeDatos {
     pagina(tabla, { pacienteId, desde, limite }) {
       let q = c.from(tabla).select(columnasDe(tabla));
       if (pacienteId !== null) q = q.eq(tabla === 'paciente' ? 'id' : 'paciente_id', pacienteId);
+      // `medicamento` también guarda lo que escribió cada persona: eso baja con su paciente (spec 022).
+      else if (tabla === 'medicamento') q = q.is('paciente_id', null);
       if (desde) {
         q = desde.id === null
           ? q.gte('actualizado_en', desde.momento)

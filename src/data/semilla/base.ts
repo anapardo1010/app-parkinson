@@ -4,6 +4,7 @@ import { actualizarCalma } from './calma';
 import { sembrarCatalogos } from './catalogos';
 import { sembrarDirectorio } from './directorio';
 import { cargarInstrumentos } from './instrumentos';
+import { MEDICAMENTOS } from './medicamentos';
 import { insertar } from './utilidades';
 
 /**
@@ -21,17 +22,14 @@ export async function sembrarDatosBase(db: Db, hoy = new Date()) {
   await insertar(db, 'documento_legal', { id: 'doc-aviso-v1', tipo_consentimiento_codigo: 'aviso_privacidad', version: '1', vigente_desde: vigente, resumen: '[Texto del aviso de privacidad pendiente del asesor legal]' });
   await insertar(db, 'documento_legal', { id: 'doc-investigacion-v1', tipo_consentimiento_codigo: 'investigacion', version: '1', vigente_desde: vigente, resumen: '[Texto del consentimiento de investigación pendiente del comité de ética]' });
 
-  // Catálogo de medicamentos (ejemplo)
-  const meds: [string, string, string][] = [
-    ['med-levodopa', 'Levodopa / Carbidopa', '100/25 mg'],
-    ['med-pramipexol', 'Pramipexol', '0.25 mg'],
-    ['med-rasagilina', 'Rasagilina', '1 mg'],
-    ['med-amantadina', 'Amantadina', '100 mg'],
-    ['med-ropinirol', 'Ropinirol', '1 mg'],
-    ['med-entacapona', 'Entacapona', '200 mg'],
-  ];
-  for (const [id, nombre, presentacion] of meds) {
-    await insertar(db, 'medicamento', { id, nombre_generico: nombre, presentacion });
+  // Catálogo general de medicamentos. También actualiza los que ya estaban en el celular.
+  for (const [id, generico, comercial, presentacion] of MEDICAMENTOS) {
+    await db.correr(
+      `INSERT INTO medicamento (id, nombre_generico, nombre_comercial, presentacion, es_parkinson) VALUES (?, ?, ?, ?, 1)
+       ON CONFLICT(id) DO UPDATE SET nombre_generico = excluded.nombre_generico, nombre_comercial = excluded.nombre_comercial,
+         presentacion = excluded.presentacion, es_parkinson = excluded.es_parkinson`,
+      [id, generico, comercial, presentacion],
+    );
   }
 
   // Contenido de ejemplo (títulos ilustrativos; el contenido real lo produce y revisa el equipo)

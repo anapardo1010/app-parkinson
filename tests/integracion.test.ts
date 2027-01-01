@@ -3,7 +3,7 @@ import { canjearCodigo, crearCuenta, crearInvitacionNube, buscarCuenta } from '@
 import { FilaNube, Marca, nubeSupabase } from '@/data/nube/datos';
 import { sincronizar } from '@/data/nube/sincronizar';
 import {
-  acompanantesDe, agregarCita, agregarPrescripcion, avisosPendientes, cambiarAvisoOff, contactosDirectorio, contextoDeUsuario, deshacerReporte, deshacerRegistro, dosisEnRango,
+  acompanantesDe, agregarCita, agregarPrescripcion, avisosPendientes, cambiarAvisoOff, catalogoMedicamentos, citasProximas, contactosDirectorio, contextoDeUsuario, tratamientoActual, deshacerReporte, deshacerRegistro, dosisEnRango,
   entrarConCuenta, estadoActual, guardarAplicacion, instrumentoActivo, marcarAvisoVisto, prepararBase, quitarRechazados, registrarEstado, registrarToma, reportarContacto, resumenCola, retirarAcompanante, sugerirContacto,
   ultimaAplicacion,
 } from '@/data/repositorio';
@@ -161,6 +161,35 @@ const rango = [fechaISO(new Date()), fechaISO(sumarDias(new Date(), 3))] as cons
     expect((await sincronizar(ana.db, ana.nube, ana.id)).estado).toBe('bloqueada');
     expect(await ana.db.todos('SELECT id FROM paciente')).toEqual([]);
     await expect(buscarCuenta(ana.c, ana.id)).rejects.toMatchObject({ tipo: 'cuenta_bloqueada' });
+  });
+
+  it('un medicamento y una especialidad escritos por la persona llegan a su acompañante y a nadie más (spec 022)', async () => {
+    const [ana, luis, eva] = [await persona('Ana', 'paciente'), await persona('Luis', 'acompanante'), await persona('Eva', 'paciente')];
+    const pac = (await contextoDeUsuario(ana.db, ana.id)).pacientes[0].pacienteId;
+    const pacEva = (await contextoDeUsuario(eva.db, eva.id)).pacientes[0].pacienteId;
+    await agregarPrescripcion(ana.db, ana.id, pac, { otro: { nombre: 'Aspirina', presentacion: '100 mg' }, cantidad: 1, unidad: 'tableta', horas: ['23:59'] });
+    await agregarPrescripcion(ana.db, ana.id, pac, { medicamentoId: 'med-rotigotina-4', cantidad: 1, unidad: 'parche', horas: ['23:59'] });
+    await agregarCita(ana.db, ana.id, pac, { especialidad: null, especialidadOtra: 'Cardiología', fechaHora: '2030-01-04T10:00', medico: null, lugar: null });
+    await bien(ana);
+    const { codigo } = await crearInvitacionNube(ana.c, pac, 'ver_registrar');
+    expect((await canjearCodigo(luis.c, codigo)).resultado).toBe('ok');
+    await entrarConCuenta(luis.db, (await buscarCuenta(luis.c, luis.id))!);
+    await bien(luis);
+    await bien(eva);
+    const propios = async (p: typeof ana, de: string) => (await catalogoMedicamentos(p.db, p.id, de)).filter((m) => m.propio).map((m) => m.nombre);
+    expect(await propios(luis, pac)).toEqual(['Aspirina']);
+    expect(await propios(eva, pacEva)).toEqual([]);
+    expect(await eva.db.primero("SELECT id FROM medicamento WHERE nombre_generico = 'Aspirina'")).toBeNull();
+    expect((await citasProximas(luis.db, luis.id, pac))[0].especialidad).toBe('Cardiología');
+    // La bajada del catálogo general no trae lo de nadie, tampoco lo propio.
+    expect((await ana.nube.pagina('medicamento', { pacienteId: null, desde: null, limite: 500 })).filter((m) => m.paciente_id)).toEqual([]);
+    // Luis agrega otro y Ana lo recibe.
+    await agregarPrescripcion(luis.db, luis.id, pac, { otro: { nombre: 'Levodopa genérica', presentacion: null, esParkinson: true }, cantidad: 1, unidad: 'tableta', horas: ['23:58'] });
+    await bien(luis);
+    await bien(ana);
+    expect(await propios(ana, pac)).toEqual(['Aspirina', 'Levodopa genérica']);
+    expect((await tratamientoActual(ana.db, ana.id, pac)).map((t) => [t.medicamento, t.esParkinson]))
+      .toEqual(expect.arrayContaining([['Aspirina', 0], ['Levodopa genérica', 1]]));
   });
 
   it('directorio: bajan solo los publicados, y un reporte sube y se deshace (spec 014)', async () => {

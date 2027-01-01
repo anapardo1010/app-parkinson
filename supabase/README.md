@@ -35,6 +35,12 @@ npx supabase@3.8.0 db push --remote --dry-run   # muestra qué se aplicaría
 npx supabase@3.8.0 db push --remote             # pide confirmación
 ```
 
+**Primero la migración, después la app.** Aplique las migraciones antes de repartir un APK que las necesite. Si la app
+llega antes, no baja datos ni sube registros hasta que se apliquen (los guarda y reintenta; no se pierden).
+
+Antes de la 0005, esta consulta debe dar 0; si no, la migración se detiene sin cambiar nada:
+`select count(*) from cita where especialidad_codigo is null;`
+
 Sin `--remote`, la CLI 3 trabaja sobre la base **local**.
 
 ## Cómo se protege la información
@@ -92,7 +98,7 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
 Los contactos viven en `contacto_directorio`. La app recibe solo los `publicado` y guarda una copia en el celular.
 De dónde salió cada dato: `specs/014-directorio/fuentes.md`. Qué falta confirmar: `specs/014-directorio/verificar.md`.
 
-**Orden al publicar la app:** primero se aplica `0005_directorio.sql` al proyecto real y después se reparte la app que la usa. Sin
+**Orden al publicar la app:** primero se aplica `0006_directorio.sql` al proyecto real y después se reparte la app que la usa. Sin
 ella, el directorio no se actualiza y los lugares sugeridos se rechazan.
 
 **Publicar, corregir o retirar un contacto** es una migración nueva, más el mismo cambio en `src/data/semilla/directorio.ts`

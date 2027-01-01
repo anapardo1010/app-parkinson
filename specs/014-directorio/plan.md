@@ -31,7 +31,7 @@ sincronización. Los reportes usan la cola de envío. Los enlaces (llamar, mapa)
 
 ## Foco de revisión
 
-1. Celular ya instalado, versión 8: los ficticios desaparecen sin borrarse y los reales aparecen (T1).
+1. Celular ya instalado, versión 9 o anterior: los ficticios desaparecen sin borrarse y los reales aparecen (T1).
 2. Un contacto corregido o retirado en la nube llega al celular (T2).
 3. Cerrar la app a medio cambio de versión: al abrir otra vez termina sin error (T1).
 4. Paciente sin estado en su perfil: empieza en Puebla (T3).
@@ -39,17 +39,17 @@ sincronización. Los reportes usan la cola de envío. Los enlaces (llamar, mapa)
 
 ## Tareas
 
-### T1 · Base local versión 9 y contactos reales
+### T1 · Base local versión 10 y contactos reales
 Archivos: `src/data/esquema/versiones.ts`, `esquema/index.ts`, `repositorio/arranque.ts`, `semilla/directorio.ts`, `semilla/base.ts`,
 `semilla/catalogos.ts`; pruebas `tests/directorio.test.ts`, `tests/arranque.test.ts`.
-- `ESQUEMA_V9`: `contacto_directorio.direccion`; `reporte_contacto` se rehace con `contacto_id` opcional, `estado_codigo` y
+- `ESQUEMA_V10`: `contacto_directorio.direccion`; `reporte_contacto` se rehace con `contacto_id` opcional, `estado_codigo` y
   `CHECK (contacto_id IS NOT NULL OR estado_codigo IS NOT NULL)`, en una transacción.
 - `CONTACTOS: ContactoSemilla[]` · `sembrarDirectorio(db): Promise<void>`
-- [x] Pruebas: base nueva con 5 publicados y 10 revisados; de la 8 a la 9 los `dir-1..4` quedan con `eliminado_en` y un
+- [x] Pruebas: base nueva con 5 publicados y 10 revisados; de la 9 a la 10 los `dir-1..4` quedan con `eliminado_en` y un
       reporte previo se conserva; repetir no duplica.
 
-### T2 · Migración 0005 y sincronización
-Archivos: `supabase/migrations/0005_directorio.sql`, `supabase/tests/06,07,08,09`, `src/data/nube/tablas.ts`, `bajar.ts`, `repositorio/cola.ts`.
+### T2 · Migración 0006 y sincronización
+Archivos: `supabase/migrations/0006_directorio.sql`, `supabase/tests/06,07,08,10`, `src/data/nube/tablas.ts`, `bajar.ts`, `repositorio/cola.ts`.
 - `TablaBajada.actualiza?: boolean`; `contacto_directorio` lo lleva en `true`.
 - [x] Pruebas: las migraciones dan los mismos contactos que la semilla; un contacto cambiado o retirado en la nube cambia en el
       celular; pgTAP: se publican 5, no se ven los revisados, el reporte sin contacto pide estado, solo su autor lo deshace.
