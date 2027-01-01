@@ -40,17 +40,17 @@ la sincronización. Al abrir Aprende se lee el feed público, y lo descargado se
 ### T1 · Datos: versión local 11, semilla, migración 0007 y bajada
 `esquema/versiones.ts`, `repositorio/arranque.ts`, `semilla/aprende.ts` (`FUENTES`, `sembrarAprende(db)`), `semilla/base.ts`,
 `semilla/catalogos.ts`, `nube/tablas.ts`, `supabase/migrations/0007_aprende.sql`, `supabase/tests/`.
-- [ ] Pruebas: base nueva, paso de la 10 a la 11, semilla igual a las migraciones, una fuente nueva o retirada llega al celular.
+- [x] Pruebas: base nueva, paso de la 10 a la 11, semilla igual a las migraciones, una fuente nueva o retirada llega al celular.
 
 ### T2 · Leer el feed
 `features/aprende/feed.ts`: `canalDe(enlace): string | null` · `feedDe(canal): string` · `leerFeed(xml): EpisodioFeed[]`.
-- [ ] Pruebas con `tests/feed-ejemplo.xml`: título, fecha, enlace, miniatura, acentos, orden, máximo 10.
+- [x] Pruebas con `tests/feed-ejemplo.xml`: título, fecha, enlace, miniatura, acentos, orden, máximo 10.
 
 ### T3 · Guardar y actualizar
 `repositorio/contenido.ts`: `fuentesAprende(db): Fuente[]` · `guardarEpisodios(db, fuenteId, episodios, momento)`.
 `features/aprende/actualizar.ts`: `actualizarFuentes(db, pedir?, ahora?): Promise<boolean>` (cierto si guardó algo).
-- [ ] Pruebas: sin red, feed vacío, 6 horas, miniaturas y los puntos 2 a 5 del foco.
+- [x] Pruebas: sin red, feed vacío, 6 horas, miniaturas y los puntos 2 a 5 del foco.
 
 ### T4 · Pantalla
 `components/aprende.tsx`, `app/(tabs)/aprende.tsx`, `lib/fechas.ts` (`fechaConAnio`).
-- [ ] Navegador con capturas: con episodios, sin internet con lista guardada, sin nada descargado; el toque abre el enlace.
+- [x] Navegador con capturas: con episodios, sin internet con lista guardada, sin nada descargado; el toque abre el enlace.

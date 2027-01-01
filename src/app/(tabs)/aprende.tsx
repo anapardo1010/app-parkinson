@@ -14,7 +14,8 @@ export default function Aprende() {
   const { db, version } = useSesion();
   const [descargas, setDescargas] = useState(0);
   const [buscando, setBuscando] = useState(true);
-  const datos = useDatos(fuentesAprende, [descargas]) ?? [];
+  const datos = useDatos(async (base) => ({ lista: await fuentesAprende(base), descargas }), [descargas]);
+  const lista = datos?.lista ?? [];
 
   // `version` también cambia al recuperar internet: así se intenta otra vez sin salir de la pantalla.
   useFocusEffect(
@@ -24,8 +25,8 @@ export default function Aprende() {
       setBuscando(true);
       actualizarFuentes(db).catch(() => false).then((hubo) => {
         if (!vigente) return;
+        setBuscando(false);
         if (hubo) setDescargas((n) => n + 1);
-        else setBuscando(false);
       });
       return () => {
         vigente = false;
@@ -42,7 +43,7 @@ export default function Aprende() {
       </View>
 
       <View style={{ gap: espacio.l, marginTop: espacio.m }}>
-        {datos.map((f) => <TarjetaFuente key={f.id} fuente={f} />)}
+        {lista.map((f) => <TarjetaFuente key={f.id} fuente={f} />)}
       </View>
 
       <Pressable
@@ -57,7 +58,8 @@ export default function Aprende() {
         <Icono nombre="adelante" tamano={20} color={colores.coralTexto} />
       </Pressable>
 
-      {datos.map((f) => <Episodios key={f.id} fuente={f} buscando={buscando} varias={datos.length > 1} />)}
+      {/* Hasta leer lo recién guardado sigue "Buscando": así no aparece un aviso de conexión por un instante. */}
+      {lista.map((f) => <Episodios key={f.id} fuente={f} buscando={buscando || datos?.descargas !== descargas} varias={lista.length > 1} />)}
     </Pantalla>
   );
 }

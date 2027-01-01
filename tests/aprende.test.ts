@@ -14,6 +14,7 @@ import { crearServidor } from './servidorEnMemoria';
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual('crypto').randomUUID() }));
 
 const XML = readFileSync(join(__dirname, 'feed-ejemplo.xml'), 'utf8');
+const JPEG = new Uint8Array([0xff, 0xd8, 1, 0xff, 0xd9]);
 const AHORA = new Date(2027, 0, 16, 10, 0);
 const horasDespues = (h: number) => new Date(AHORA.getTime() + h * 3600_000);
 
@@ -99,7 +100,7 @@ describe('actualizar los episodios (spec 020)', () => {
     pedidos.push({ url, init });
     return red(url);
   }) as typeof fetch;
-  const conInternet = (url: string) => (url.includes('/feeds/') ? new Response(XML) : new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } }));
+  const conInternet = (url: string) => (url.includes('/feeds/') ? new Response(XML) : new Response(JPEG, { headers: { 'content-type': 'image/jpeg' } }));
   const sinInternet = () => Promise.reject(new TypeError('Network request failed'));
   const episodios = async () => (await fuentesAprende(db))[0].episodios;
 
@@ -113,7 +114,7 @@ describe('actualizar los episodios (spec 020)', () => {
     expect(await actualizarFuentes(db, pedir, AHORA)).toBe(true);
     const [fuente] = await fuentesAprende(db);
     expect(fuente.actualizado).toBe('2027-01-16T10:00:00');
-    expect(fuente.episodios.map((e) => [e.id, e.imagen])).toEqual([['yt:video:dos', 'data:image/jpeg;base64,AQID'], ['yt:video:uno', 'data:image/jpeg;base64,AQID']]);
+    expect(fuente.episodios.map((e) => [e.id, e.imagen])).toEqual([['yt:video:dos', 'data:image/jpeg;base64,/9gB/9k='], ['yt:video:uno', 'data:image/jpeg;base64,/9gB/9k=']]);
     expect(pedidos[0].url).toBe(feedDe(canalDe(FUENTES[0].enlace)!));
     expect(pedidos.every((p) => p.init?.credentials === 'omit')).toBe(true);
   });
@@ -125,13 +126,15 @@ describe('actualizar los episodios (spec 020)', () => {
     expect(pedidos).toEqual([]);
     expect(await actualizarFuentes(db, pedir, horasDespues(6))).toBe(true);
     expect(pedidos).toHaveLength(1);
-    expect((await episodios())[0].imagen).toBe('data:image/jpeg;base64,AQID');
+    expect((await episodios())[0].imagen).toBe('data:image/jpeg;base64,/9gB/9k=');
   });
 
   it.each<[string, () => Response | Promise<Response>]>([
     ['sin internet', sinInternet],
     ['con error del servidor', () => new Response(XML, { status: 500 })],
     ['con un feed vacío', () => new Response('<feed></feed>')],
+    // En Android, expo/fetch entrega lo que alcanzó a llegar como si estuviera completo.
+    ['con el feed a medias', () => new Response(XML.slice(0, XML.lastIndexOf('<entry>')))],
     ['con la descarga cortada', () => ({ ok: true, text: sinInternet }) as unknown as Response],
   ])('%s se conserva lo guardado y se intenta otra vez al volver', async (_, falla) => {
     await actualizarFuentes(db, pedir, AHORA);
@@ -143,13 +146,15 @@ describe('actualizar los episodios (spec 020)', () => {
     expect(await actualizarFuentes(db, pedir, horasDespues(7))).toBe(true);
   });
 
-  it('una miniatura que falla no quita el episodio y se pide en la siguiente descarga', async () => {
-    red = (url) => (url.includes('/dos/') ? sinInternet() : conInternet(url));
+  it.each<[string, () => Response | Promise<Response>]>([
+    ['que falla', sinInternet], ['a medias', () => new Response(JPEG.slice(0, 3))], ['vacía', () => new Response(new Uint8Array())],
+  ])('una miniatura %s no quita el episodio y se pide en la siguiente descarga', async (_, falla) => {
+    red = (url) => (url.includes('/dos/') ? falla() : conInternet(url));
     await actualizarFuentes(db, pedir, AHORA);
-    expect((await episodios()).map((e) => e.imagen)).toEqual([null, 'data:image/jpeg;base64,AQID']);
+    expect((await episodios()).map((e) => e.imagen)).toEqual([null, 'data:image/jpeg;base64,/9gB/9k=']);
     red = conInternet;
     await actualizarFuentes(db, pedir, horasDespues(6));
-    expect((await episodios())[0].imagen).toBe('data:image/jpeg;base64,AQID');
+    expect((await episodios())[0].imagen).toBe('data:image/jpeg;base64,/9gB/9k=');
   });
 
   it('un reloj adelantado que después se corrige no detiene las actualizaciones', async () => {

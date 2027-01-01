@@ -1,6 +1,7 @@
 -- Spec 020 · Aprende: el podcast como fuente de contenido.
 -- Misma fuente que src/data/semilla/aprende.ts (lo compara tests/aprende.test.ts).
 -- El id del canal va en `enlace`: con él la app lee los episodios. Para retirar una fuente se usa eliminado_en, no despublicar.
+-- Desde este spec, `contenido` baja a los celulares: un enlace app:/… nuevo solo sirve en las versiones que ya tengan esa pantalla.
 
 insert into public.tipo_contenido (codigo, etiqueta, orden) values ('fuente', 'Fuente', 3);
 

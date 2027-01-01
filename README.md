@@ -102,7 +102,7 @@ También puedes verla en el navegador con `npx expo start --web`.
 | Tratamiento | Medicamentos con horarios y citas |
 | Mi evolución | Ánimo, adherencia y puntualidad, patrón de off después de la toma (provisional), síntomas (provisional) |
 | Calendario | Adherencia por día con color, marca y texto |
-| Aprende y Directorio | Contenido de ejemplo y directorio con espacios para teléfonos |
+| Aprende y Directorio | Episodios del podcast (se ven también sin internet) y directorio de apoyo de Puebla |
 | Perfil y Acompañantes | Invitar con código, retirar acompañantes, elegir a quién avisar en un off, recordatorios, investigación, cerrar sesión |
 
 ## Estructura

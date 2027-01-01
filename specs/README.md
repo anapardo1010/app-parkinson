@@ -27,7 +27,7 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | 2 | 014 Directorio de Puebla | **Implementado (en PR)** (falta aplicar la migración 0006, verificar por teléfono y probar en Android) | 005c | 013, 002, 006, 020 |
 | 2 | 015 Avisos reales al acompañante | Spec listo | 005c, 018a | 013, 014, 020 |
 | 2 | 006 Resumen para consulta | Spec listo | 002, 022 | 013, 014, 020 |
-| 2 | 020 Aprende (podcast) | Spec listo | 005c | 013, 002, 014, 006 |
+| 2 | 020 Aprende (podcast) | **Implementado (en PR)** (falta aplicar la migración 0007 y probar en Android) | 005c | 013, 002, 014, 006 |
 | 3 | 007 Exportación seudonimizada | Por escribir | ola 2 | 016a/b/c, 017, 021 |
 | 3 | 021 Cancelación y anonimización | Por escribir | 005a, 013 | 007, 016 |
 | 3 | 016a/b/c Diseño | Por escribir | ola 2 | entre sí, 007, 017 |
