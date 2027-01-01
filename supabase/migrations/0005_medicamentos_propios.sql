@@ -12,7 +12,8 @@ comment on column public.medicamento.paciente_id is
   'Nulo: catálogo general. Con valor: lo escribió ese paciente o quien le acompaña; nadie más lo ve.';
 comment on column public.medicamento.nombre_generico is
   'En los propios es texto libre y puede llevar nombres: no se exporta (spec 007) y se vacía al anonimizar (spec 021).';
-comment on column public.medicamento.es_parkinson is 'Los propios nacen en falso.';
+comment on column public.medicamento.es_parkinson is
+  'Cuenta en el patrón del off. En los propios, lo que contestó la persona a "¿Es para el Parkinson?": verdadero solo con "Sí"; "No" y "No sé" quedan en falso.';
 
 -- La sincronización baja por paciente lo que cambió.
 create index ix_medicamento_cambios on public.medicamento (paciente_id, actualizado_en);

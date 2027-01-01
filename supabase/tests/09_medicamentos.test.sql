@@ -20,7 +20,7 @@ select is((select nombre_comercial from medicamento where id = 'med-levodopa-car
 select prueba.entrar('ana');
 select lives_ok(prueba.agregar('med-ana', 'pac-ana'), 'la paciente agrega un medicamento que no está en la lista');
 select lives_ok(prueba.agregar('med-ana', 'pac-ana') || ' on conflict (id) do nothing', 'reenviarlo no falla');
-select is((select es_parkinson from medicamento where id = prueba.id('med-ana')::text), false, 'lo escrito no se marca como de Parkinson');
+select is((select es_parkinson from medicamento where id = prueba.id('med-ana')::text), false, 'lo escrito no cuenta como de Parkinson si no se indica');
 select lives_ok(prueba.recetar('med-ana', 'pac-ana'), 'y lo usa en su tratamiento');
 select prueba.entrar('beto');
 select lives_ok(prueba.agregar('med-beto', 'pac-ana'), 'el acompañante con permiso también agrega');
