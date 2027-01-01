@@ -16,18 +16,18 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | --- | --- | --- | --- | --- |
 | 0 | 011 Preparación para agentes | Implementado (CI en el PR) | — | — |
 | 0 | 012 Identidad (Tulipán) | Implementado | 011 | — |
-| 1 | 005a Supabase: esquema y seguridad | Implementado en local · faltan secretos, destino del respaldo y aplicar migraciones | 011 | 012, 013 fase A |
-| 1 | 005b Registro con correo y fin de la demo | Implementado (PR) · falta configurar el panel del proyecto real | 005a | 013 (investigación) |
-| 1 | 005c Sin internet y sincronización | Implementado (PR) · falta probar en un Android | 005b | 013 (investigación) |
-| 1½ | 018a APK de prueba | Implementado (PR) · falta compilar y probar en un Android | 005c | — |
+| 1 | 005a Supabase: esquema y seguridad | ✅ Integrado y aplicado al proyecto real | 011 | 012, 013 fase A |
+| 1 | 005b Registro con correo y fin de la demo | ✅ Integrado y probado en el proyecto real | 005a | 013 (investigación) |
+| 1 | 005c Sin internet y sincronización | ✅ Integrado | 005b | 013 (investigación) |
+| 1½ | 018a APK de prueba | ✅ Integrado · recordatorio probado en Samsung | 005c | — |
 | 2 | 013 Legal (aviso de privacidad, ARCO) | **Fase A implementada** (falta revisión del abogado) · fase B: spec listo | Fase B: 005c | Fase A: todo · Fase B: 002, 003, 014, 006, 020 |
-| 2 | 002 Ánimo (diario, GDS-15, PAS) | Por escribir | 005c | 013, 014, 006, 020 |
-| 2 | 003 Síntomas (WOQ y cuidadores, ocultos) | Por escribir | 002 | 013, 014, 006, 020 |
-| 2 | 022 Medicamentos y especialidades propios | Por escribir | 005c | 013, 002, 014, 020 |
-| 2 | 014 Directorio de Puebla | Por escribir | 005c | 013, 002, 006, 020 |
-| 2 | 015 Avisos reales al acompañante | Por escribir | 005c | 013, 014, 020 |
-| 2 | 006 Resumen para consulta | Por escribir | 002 | 013, 014, 020 |
-| 2 | 020 Aprende (podcast) | Por escribir | 005c | 013, 002, 014, 006 |
+| 2 | 002 Ánimo (diario, GDS-15, PAS) | Spec listo | 005c | 013, 014, 006, 020 |
+| 2 | 003 Síntomas (WOQ y cuidadores, ocultos) | Spec listo | 002 | 013, 014, 006, 020 |
+| 2 | 022 Medicamentos y especialidades propios | Spec listo | 005c | 013, 002, 014, 020 |
+| 2 | 014 Directorio de Puebla | Spec listo | 005c | 013, 002, 006, 020 |
+| 2 | 015 Avisos reales al acompañante | Spec listo | 005c, 018a | 013, 014, 020 |
+| 2 | 006 Resumen para consulta | Spec listo | 002, 022 | 013, 014, 020 |
+| 2 | 020 Aprende (podcast) | Spec listo | 005c | 013, 002, 014, 006 |
 | 3 | 007 Exportación seudonimizada | Por escribir | ola 2 | 016a/b/c, 017, 021 |
 | 3 | 021 Cancelación y anonimización | Por escribir | 005a, 013 | 007, 016 |
 | 3 | 016a/b/c Diseño | Por escribir | ola 2 | entre sí, 007, 017 |

@@ -53,6 +53,13 @@ Puedes tener 2 o 3 terminales así al mismo tiempo, **solo con specs que el tabl
 
 - Una sesión toca solo lo de su spec. Si necesita cambiar algo de otro, lo anota en el PR; no lo hace.
 - Las migraciones de base se numeran y nunca se edita una ya integrada a `main`.
+- **Número de migración y de versión local del esquema:** varias sesiones pueden necesitar el siguiente número a
+  la vez. Se trabaja con el siguiente libre, y **justo antes de abrir el PR** se integra `main` otra vez: si otra
+  sesión ya tomó ese número, se renumera (archivo de `supabase/migrations/` y `ESQUEMA_Vn` de
+  `src/data/esquema/versiones.ts`) y se vuelven a correr las pruebas. Nunca dos migraciones con el mismo número.
+- **Datos de catálogo** (medicamentos, contactos, cuestionarios, contenido): viven en dos lugares y se cambian en
+  los dos: la semilla local (`src/data/semilla/`, con su versión de esquema que los actualiza en celulares ya
+  instalados) y una migración de Supabase.
 - Archivos compartidos (`src/theme`, `src/components/ui.tsx`, `app.json`, `package.json`): cambios mínimos y
   mencionados en el PR.
 - Todo lo que deba definir un especialista o el abogado se marca **provisional**.
