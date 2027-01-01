@@ -1,5 +1,5 @@
 import { File } from 'expo-file-system';
-import * as Print from 'expo-print';
+import { printToFileAsync } from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import { preguntar } from '@/lib/avisar';
@@ -32,14 +32,35 @@ export async function compartirCon(dep: Dependencias, r: ResumenConsulta, nota: 
   }
 }
 
+/**
+ * Vista previa web: expo-print imprime la página completa de la app, así que el resumen se imprime desde un marco
+ * oculto, que se quita al cerrar la impresión (o al minuto).
+ */
+function imprimirEnWeb(html: string) {
+  const marco = document.createElement('iframe');
+  marco.setAttribute('aria-hidden', 'true');
+  marco.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.appendChild(marco);
+  const ventana = marco.contentWindow;
+  if (!ventana) return;
+  ventana.document.open();
+  ventana.document.write(html);
+  ventana.document.close();
+  const quitar = () => marco.remove();
+  ventana.addEventListener('afterprint', quitar);
+  setTimeout(quitar, 60000);
+  ventana.focus();
+  ventana.print();
+}
+
 const reales: Dependencias = {
   preguntar,
   imprimir: async (html) => {
     if (Platform.OS === 'web') {
-      await Print.printAsync({ html });
+      imprimirEnWeb(html);
       return null;
     }
-    return (await Print.printToFileAsync({ html })).uri;
+    return (await printToFileAsync({ html })).uri;
   },
   compartir: async (uri) => {
     if (!(await Sharing.isAvailableAsync())) throw new Error('Este celular no permite compartir archivos.');
