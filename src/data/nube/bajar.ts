@@ -46,7 +46,7 @@ async function guardarFila(db: Db, tabla: string, fila: FilaNube, soloAgregar: b
   );
 }
 
-async function bajarTabla(db: Db, nube: NubeDatos, { tabla }: TablaBajada, pacienteId: string | null, seguir: Seguir) {
+async function bajarTabla(db: Db, nube: NubeDatos, { tabla, actualiza }: TablaBajada, pacienteId: string | null, seguir: Seguir) {
   const clave = [tabla, pacienteId ?? ''];
   const visto = await db.primero<{ ultimo_visto: string | null }>('SELECT ultimo_visto FROM estado_sincronizacion WHERE tabla = ? AND paciente_id = ?', clave);
   let desde: Marca | null = visto?.ultimo_visto
@@ -62,7 +62,7 @@ async function bajarTabla(db: Db, nube: NubeDatos, { tabla }: TablaBajada, pacie
       await enTransaccion(db, seguir, async () => {
         for (const fila of pagina) {
           try {
-            await guardarFila(db, tabla, fila, pacienteId === null);
+            await guardarFila(db, tabla, fila, pacienteId === null && !actualiza);
           } catch {
             completa = false;
           }
@@ -101,7 +101,7 @@ export async function bajarPaciente(db: Db, nube: NubeDatos, pacienteId: string,
   return { filas };
 }
 
-/** Medicamentos y cuestionarios que publicó el equipo y esta versión de la app no trae. */
+/** Lo que publicó el equipo y esta versión de la app no trae: medicamentos, cuestionarios y contactos del directorio. */
 export async function bajarReferencia(db: Db, nube: NubeDatos, seguir: Seguir) {
   for (const t of TABLAS_REFERENCIA) await bajarTabla(db, nube, t, null, seguir);
 }

@@ -1,5 +1,5 @@
 /** Qué se baja y en qué orden: los padres antes que los hijos (spec 005c). Mismos nombres en la nube y en el celular. */
-export type TablaBajada = { tabla: string; nombre: string; columnas: string };
+export type TablaBajada = { tabla: string; nombre: string; columnas: string; actualiza?: boolean };
 
 const COMUNES = 'creado_en, actualizado_en, eliminado_en';
 const t = (tabla: string, nombre: string, columnas: string): TablaBajada => ({ tabla, nombre, columnas: `${columnas}, ${COMUNES}` });
@@ -19,13 +19,15 @@ export const TABLAS_PACIENTE: TablaBajada[] = [
   t('respuesta', 'respuestas', 'id, paciente_id, aplicacion_id, pregunta_id, opcion_id, valor_numerico, valor_texto'),
 ];
 
-/** Lo que publica el equipo y mencionan los registros. Solo se agrega lo que falte: lo demás ya viene en la app. */
+/** Lo que publica el equipo y mencionan los registros. Solo se agrega lo que falte: lo demás ya viene en la app.
+ * Con `actualiza`, lo que cambie en la nube también cambia en el celular: un teléfono corregido o un contacto retirado. */
 export const TABLAS_REFERENCIA: TablaBajada[] = [
   t('documento_legal', '', 'id, tipo_consentimiento_codigo, version, vigente_desde, resumen'),
   t('medicamento', '', 'id, nombre_generico, nombre_comercial, presentacion'),
   t('instrumento', '', 'id, codigo, nombre, version, tipo_instrumento_codigo, frecuencia, quien_responde, licencia, provisional, activo'),
   t('pregunta', '', 'id, instrumento_id, orden, texto, tipo_respuesta_codigo, minimo, maximo, etiqueta_minimo, etiqueta_maximo, obligatoria'),
   t('opcion_respuesta', '', 'id, pregunta_id, orden, etiqueta, valor'),
+  { ...t('contacto_directorio', '', 'id, categoria_codigo, nombre, descripcion, telefono, horario, direccion, estado_codigo, sitio_web, verificado_en, estado_publicacion'), actualiza: true },
 ];
 
 export const columnasDe = (tabla: string) => [...TABLAS_PACIENTE, ...TABLAS_REFERENCIA].find((x) => x.tabla === tabla)!.columnas;

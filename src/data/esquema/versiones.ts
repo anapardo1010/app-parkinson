@@ -70,3 +70,24 @@ CREATE TABLE IF NOT EXISTS estado_sincronizacion (
 export const ESQUEMA_V8 = `
 ALTER TABLE cola_envio ADD COLUMN descartado_en TEXT;
 `;
+
+/**
+ * Versión 9 (spec 014): dirección de los contactos, y avisos de lugares que aún no están en el directorio.
+ * SQLite no quita un NOT NULL: reporte_contacto se copia a una tabla nueva. Se corre completa dentro de una transacción.
+ */
+export const ESQUEMA_V9 = `
+ALTER TABLE contacto_directorio ADD COLUMN direccion TEXT;
+
+CREATE TABLE reporte_contacto_v9 (
+  id            TEXT PRIMARY KEY,
+  contacto_id   TEXT REFERENCES contacto_directorio(id),
+  estado_codigo TEXT REFERENCES estado(codigo),     -- lugar sugerido en un estado, sin contacto
+  usuario_id    TEXT REFERENCES usuario(id),
+  comentario    TEXT,${comunes},
+  CHECK (contacto_id IS NOT NULL OR estado_codigo IS NOT NULL)
+);
+INSERT INTO reporte_contacto_v9 (id, contacto_id, usuario_id, comentario, creado_en, actualizado_en, eliminado_en)
+  SELECT id, contacto_id, usuario_id, comentario, creado_en, actualizado_en, eliminado_en FROM reporte_contacto;
+DROP TABLE reporte_contacto;
+ALTER TABLE reporte_contacto_v9 RENAME TO reporte_contacto;
+`;

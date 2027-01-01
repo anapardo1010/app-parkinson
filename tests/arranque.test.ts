@@ -1,5 +1,5 @@
-import { prepararBase } from '@/data/repositorio';
-import { ESQUEMA_V1, ESQUEMA_V3 } from '@/data/esquema';
+import { contactosDirectorio, prepararBase } from '@/data/repositorio';
+import { ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8 } from '@/data/esquema';
 import { idDosis } from '@/lib/id';
 import type { Db } from '@/data/db/tipos';
 import { crearDbPrueba } from './dbPrueba';
@@ -23,7 +23,7 @@ describe('arranque de la base local (spec 005b)', () => {
     expect(await contar(db, 'usuario')).toBe(0);
     expect(await contar(db, 'paciente')).toBe(0);
     expect(await contar(db, 'registro_toma')).toBe(0);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
     expect(await db.primero('SELECT id FROM documento_legal WHERE id = ?', ['doc-aviso-v1'])).not.toBeNull();
     expect(await contar(db, 'medicamento')).toBeGreaterThan(0);
     expect(await contar(db, 'instrumento')).toBeGreaterThan(0);
@@ -36,7 +36,7 @@ describe('arranque de la base local (spec 005b)', () => {
     const antes = await contar(db, 'medicamento');
     await prepararBase(db);
     expect(await contar(db, 'medicamento')).toBe(antes);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
   });
 
   it('una base de la versión 5 no recibe personas nuevas', async () => {
@@ -46,7 +46,7 @@ describe('arranque de la base local (spec 005b)', () => {
     await db.ejecutar('PRAGMA user_version = 5');
     await prepararBase(db);
     expect(await contar(db, 'usuario')).toBe(0);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
   });
 
   it('una base de la versión 6 anota en la cola lo que ya se había registrado, con el id nuevo de la dosis (spec 005c)', async () => {
@@ -81,7 +81,31 @@ describe('arranque de la base local (spec 005b)', () => {
     await db.ejecutar('ALTER TABLE cola_envio DROP COLUMN descartado_en; PRAGMA user_version = 7');
     await db.correr("INSERT INTO cola_envio (usuario_id, tabla, registro_id, operacion, carga, creado_en) VALUES ('u', 'cita', 'c', 'insertar', '{}', 'x')");
     await prepararBase(db);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
     expect(await db.todos('SELECT registro_id, descartado_en FROM cola_envio')).toEqual([{ registro_id: 'c', descartado_en: null }]);
+  });
+
+  it('de la versión 8 a la 9 retira los contactos ficticios sin borrarlos, pone los reales y conserva los reportes (spec 014)', async () => {
+    const db = await crearDbPrueba();
+    await db.ejecutar(ESQUEMA_V1);
+    await db.ejecutar(ESQUEMA_V3);
+    await db.ejecutar(ESQUEMA_V7);
+    await db.ejecutar(ESQUEMA_V8);
+    await db.ejecutar(`
+      INSERT INTO categoria_directorio (codigo, etiqueta) VALUES ('hospital', 'Hospitales');
+      INSERT INTO contacto_directorio (id, categoria_codigo, nombre, estado_publicacion) VALUES ('dir-1', 'hospital', '[Instituto]', 'publicado');
+      INSERT INTO reporte_contacto (id, contacto_id, comentario) VALUES ('rep', 'dir-1', 'x');
+      PRAGMA user_version = 8`);
+    await prepararBase(db);
+    expect(await version(db)).toBe(9);
+    expect(await db.todos("SELECT id FROM contacto_directorio WHERE id LIKE 'dir-_' AND eliminado_en IS NOT NULL")).toEqual([{ id: 'dir-1' }]);
+    expect((await contactosDirectorio(db, 'PUE')).length).toBe(5);
+    expect(await db.todos('SELECT id, contacto_id, comentario, estado_codigo FROM reporte_contacto')).toEqual([{ id: 'rep', contacto_id: 'dir-1', comentario: 'x', estado_codigo: null }]);
+    // La app se cerró antes de anotar la versión: al abrir otra vez no falla ni duplica.
+    const antes = await contar(db, 'contacto_directorio');
+    await db.ejecutar('PRAGMA user_version = 8');
+    await prepararBase(db);
+    expect(await contar(db, 'contacto_directorio')).toBe(antes);
+    expect(await contar(db, 'reporte_contacto')).toBe(1);
   });
 });

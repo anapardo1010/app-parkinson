@@ -67,7 +67,7 @@ export function crearServidor({ permisoLuis = 'ver_registrar', conLuis = true } 
         async insertar(tabla, fila) {
           await pedir(`insertar ${tabla}`);
           s.envios.push(`insertar ${tabla}`);
-          if (!registrar(fila.paciente_id)) throw new ErrorDatos('rechazo', '42501');
+          if (tabla === 'reporte_contacto' ? fila.usuario_id !== yo : !registrar(fila.paciente_id)) throw new ErrorDatos('rechazo', '42501');
           if (!tablas[tabla]?.some((f) => f.id === fila.id)) {
             const autor: FilaNube = 'registrado_por' in fila ? { registrado_por: yo } : {};
             const fuente: FilaNube = 'fuente' in fila ? { fuente: dueno(fila.paciente_id) ? 'paciente' : 'observado' } : {};
@@ -79,7 +79,7 @@ export function crearServidor({ permisoLuis = 'ver_registrar', conLuis = true } 
           await pedir(`actualizar ${tabla}`);
           s.envios.push(`actualizar ${tabla}`);
           const f = tablas[tabla]?.find((x) => x.id === id);
-          if (!f || !registrar(f.paciente_id)) return 0;
+          if (!f || (tabla === 'reporte_contacto' ? f.usuario_id !== yo : !registrar(f.paciente_id))) return 0;
           s.cambiar(tabla, id, cambios);
           responder();
           return 1;

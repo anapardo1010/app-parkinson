@@ -143,7 +143,8 @@ select set_eq(
             ('prescripcion', '''dosis_cantidad'', ''unidad_codigo'', ''indicaciones'', ''fecha_fin'', ''eliminado_en'''),
             ('horario_toma', '''hora'', ''dias_semana'', ''eliminado_en'''),
             ('vinculo_acompanante', '''estado_vinculo'', ''revocado_en'', ''avisar_off'', ''parentesco_codigo'''),
-            ('aviso_acompanante', '''visto_en'', ''eliminado_en''') $$, 'qué se puede cambiar en cada tabla');
+            ('aviso_acompanante', '''visto_en'', ''eliminado_en'''),
+            ('reporte_contacto', '''eliminado_en''') $$, 'qué se puede cambiar en cada tabla');
 select set_eq($$ select c.relname::text from pg_trigger g join pg_class c on c.oid = g.tgrelid where g.tgname = 't5_bitacora' and g.tgenabled = 'O' $$,
   array['prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita', 'registro_estado', 'aviso_acompanante', 'aplicacion', 'respuesta', 'vinculo_acompanante'],
   'la bitácora vigila las 10 tablas');

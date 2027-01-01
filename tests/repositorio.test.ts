@@ -4,13 +4,14 @@ import * as semilla from '@/data/semilla';
 /** API pública de repositorio y semilla (spec 011; 005b agrega la cuenta y la semilla base). Las pantallas dependen de esto. */
 const PUBLICO_REPOSITORIO = [
   'TIPOS_CALMA', 'acompanantesDe', 'agregarCita', 'agregarPrescripcion', 'aplicacionDelDia', 'asegurarDosis',
-  'avisadosDeRegistro', 'avisosPendientes', 'cambiarAvisoOff', 'catalogoMedicamentos', 'categoriasDirectorio',
+  'avisadosDeRegistro', 'avisosPendientes', 'cambiarAvisoOff', 'catalogoMedicamentos', 
   'citasProximas', 'contactosDirectorio', 'contenidoCalma', 'contenidoPublicado', 'contextoDeUsuario',
   'crearInvitacion', 'deshacerEstado', 'deshacerRegistro', 'destinatariosAviso', 'dosisEnRango', 'estadoActual',
   'estadoConsentimiento', 'guardarAplicacion', 'instrumentoActivo', 'marcarAvisoVisto', 'motivosOmision',
   'obtenerDosis', 'opcionesDe', 'prepararBase', 'primerosPasos', 'registrarConsentimiento', 'registrarEstado',
   'registrarToma', 'resumenOff', 'retirarAcompanante', 'serieAnimo', 'tratamientoActual', 'ultimaAplicacion',
   'guardarCuentaLocal', 'entrarConCuenta', 'vaciarDatos', 'vaciarPaciente', 'prepararDosis', 'resumenCola', 'reintentarFallidos', 'quitarRechazados',
+  'estadosDirectorio', 'estadoInicialDirectorio', 'reportarContacto', 'sugerirContacto', 'deshacerReporte',
 ];
 
 const PUBLICO_SEMILLA = [
