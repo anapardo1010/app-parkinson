@@ -10,7 +10,7 @@ select set_eq('select id from instrumento where activo and provisional', array['
   'están los cuestionarios vigentes, marcados como provisionales');
 select is_empty($$ select 1 from pregunta p where tipo_respuesta_codigo = 'opcion' and not exists (select 1 from opcion_respuesta o where o.pregunta_id = p.id) $$,
   'toda pregunta de opción tiene opciones');
-select set_eq($$ select id from contenido where estado_publicacion = 'publicado' $$, array['calma-1', 'calma-3', 'calma-7', 'calma-8', 'calma-9'], 'está el contenido de calma');
+select set_eq($$ select id from contenido where estado_publicacion = 'publicado' and tipo_contenido_codigo <> 'fuente' $$, array['calma-1', 'calma-3', 'calma-7', 'calma-8', 'calma-9'], 'está el contenido de calma');
 select set_eq('select tipo_consentimiento_codigo from documento_legal', array['aviso_privacidad', 'investigacion'], 'hay un documento por tipo de consentimiento');
 
 select * from finish();

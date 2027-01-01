@@ -48,6 +48,9 @@ export function fechaLarga(d: Date): string {
   return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
 }
 
+/** "15 de enero de 2027" */
+export const fechaConAnio = (d: Date) => `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+
 /** "17 oct" */
 export function fechaCorta(d: Date): string {
   return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`;

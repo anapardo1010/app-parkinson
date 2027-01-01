@@ -101,13 +101,13 @@ export async function bajarPaciente(db: Db, nube: NubeDatos, pacienteId: string,
   return { filas };
 }
 
-/** Lo que publicó el equipo y esta versión de la app no trae: medicamentos, cuestionarios y contactos del directorio. */
+/** Lo que publicó el equipo y esta versión de la app no trae: medicamentos, cuestionarios, contactos del directorio y contenido. */
 export async function bajarReferencia(db: Db, nube: NubeDatos, seguir: Seguir) {
   for (const t of TABLAS_REFERENCIA) {
     try {
       await bajarTabla(db, nube, t, null, seguir);
     } catch (e) {
-      // Ningún registro depende del directorio: si la nube no lo puede dar (le falta una migración), los datos de salud siguen.
+      // Ningún registro depende del directorio ni del contenido: si la nube no los puede dar (le falta una migración), los datos de salud siguen.
       if (!(t.actualiza && e instanceof ErrorDatos && e.tipo === 'rechazo')) throw e;
     }
   }

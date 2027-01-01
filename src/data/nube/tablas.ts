@@ -24,7 +24,7 @@ export const TABLAS_PACIENTE: TablaBajada[] = [
 ];
 
 /** Lo que publica el equipo y mencionan los registros. Solo se agrega lo que falte: lo demás ya viene en la app.
- * Con `actualiza`, lo que cambie en la nube también cambia en el celular: un teléfono corregido o un contacto retirado. */
+ * Con `actualiza`, lo que cambie en la nube también cambia en el celular: un teléfono corregido, un contacto retirado o una fuente nueva de Aprende. */
 export const TABLAS_REFERENCIA: TablaBajada[] = [
   t('documento_legal', '', 'id, tipo_consentimiento_codigo, version, vigente_desde, resumen'),
   t('medicamento', '', MEDICAMENTO),
@@ -32,6 +32,7 @@ export const TABLAS_REFERENCIA: TablaBajada[] = [
   t('pregunta', '', 'id, instrumento_id, orden, texto, tipo_respuesta_codigo, minimo, maximo, etiqueta_minimo, etiqueta_maximo, obligatoria'),
   t('opcion_respuesta', '', 'id, pregunta_id, orden, etiqueta, valor'),
   { ...t('contacto_directorio', '', 'id, categoria_codigo, nombre, descripcion, telefono, horario, direccion, estado_codigo, sitio_web, verificado_en, estado_publicacion'), actualiza: true },
+  { ...t('contenido', '', 'id, tipo_contenido_codigo, titulo, resumen, enlace, fuente, anio, duracion_min, estado_publicacion, revisado_por, publicado_en'), actualiza: true },
 ];
 
 export const columnasDe = (tabla: string) => [...TABLAS_PACIENTE, ...TABLAS_REFERENCIA].find((x) => x.tabla === tabla)!.columnas;

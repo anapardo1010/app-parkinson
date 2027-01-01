@@ -1,6 +1,6 @@
 # Spec 020 — Aprende: el podcast y fuentes confiables
 
-Estado: **pendiente** · Ola 2 · Depende de: 005c · Paralelo con: 022, 014, 002
+Estado: **implementado (en PR), falta probar en Android** · Ola 2 · Depende de: 005c · Paralelo con: 022, 014, 002
 
 Hoy Aprende muestra contenido ficticio y, al tocarlo, dice "Contenido de ejemplo". La 1.0 empieza con el podcast
 **Resignificando el Parkinson MX** (https://www.youtube.com/@resignificandoelparkinsonmx), que publica episodios
@@ -30,13 +30,13 @@ cada semana.
 
 ## Pruebas
 
-- [ ] Con un feed de ejemplo guardado en las pruebas (no la red), se leen título, fecha, enlace y miniatura;
+- [x] Con un feed de ejemplo guardado en las pruebas (no la red), se leen título, fecha, enlace y miniatura;
       acentos y caracteres especiales se ven bien.
-- [ ] Feed que falla o viene vacío: se muestra lo guardado, sin error en pantalla.
-- [ ] Modo avión: se ven los últimos episodios descargados.
-- [ ] El toque abre el enlace correcto.
+- [x] Feed que falla o viene vacío: se muestra lo guardado, sin error en pantalla.
+- [x] Modo avión: se ven los últimos episodios descargados.
+- [x] El toque abre el enlace correcto.
 - [ ] En el Android, con internet: aparecen los episodios reales del canal.
-- [ ] `npm run typecheck`, `npm run lint` y `npm test` pasan.
+- [x] `npm run typecheck`, `npm run lint` y `npm test` pasan.
 
 ## Fuera de alcance
 
