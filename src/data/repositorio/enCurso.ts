@@ -46,30 +46,34 @@ const activo = (db: Db, codigo: string) =>
 
 export type CuestionarioPendiente = { codigo: string; aMedias: boolean };
 
-/** El cuestionario que toca hoy, uno a la vez. Solo para la persona con Parkinson: a un acompañante nunca le toca. */
+/**
+ * El cuestionario que toca hoy. Solo para la persona con Parkinson: a un acompañante nunca le toca.
+ * Como máximo uno por día: si hoy contestó o pospuso uno, el otro espera. Las dos tarjetas dicen lo mismo, y ver otra
+ * enseguida parecería que no se guardó.
+ */
 export async function cuestionarioPendiente(db: Db, usuarioId: string, pacienteId: string, hoy: string): Promise<CuestionarioPendiente | null> {
   const paciente = await exigir(db, usuarioId, pacienteId, 'ver');
   if (!esElPaciente(usuarioId, paciente)) return null;
   const { creado_en } = (await db.primero<{ creado_en: string }>('SELECT creado_en FROM paciente WHERE id = ?', [pacienteId]))!;
+  let pendiente: CuestionarioPendiente | null = null;
   for (const { codigo, cadaDias } of INSTRUMENTOS) {
-    if (!cadaDias) continue;
-    const inst = await activo(db, codigo);
-    if (!inst) continue;
+    const inst = cadaDias ? await activo(db, codigo) : null;
+    if (!cadaDias || !inst) continue;
     const ultima = await db.primero<{ completado_en: string }>(
       `SELECT a.completado_en FROM aplicacion a JOIN instrumento i ON i.id = a.instrumento_id
         WHERE a.paciente_id = ? AND i.codigo = ? AND a.eliminado_en IS NULL ORDER BY a.completado_en DESC LIMIT 1`,
       [pacienteId, codigo],
     );
-    const toca = ultima ? diasDespues(ultima.completado_en, cadaDias) : diasDespues(creado_en, DIAS_PRIMERA_VEZ);
-    if (hoy < toca) continue;
-    const pospuesto = await db.primero<{ pospuesto_hasta: string | null }>(
+    if (ultima?.completado_en.startsWith(hoy)) return null;
+    const curso = await db.primero<{ pospuesto_hasta: string | null }>(
       'SELECT pospuesto_hasta FROM cuestionario_en_curso WHERE usuario_id = ? AND paciente_id = ? AND instrumento_id = ?',
       [usuarioId, pacienteId, inst.id],
     );
-    if (pospuesto?.pospuesto_hasta && hoy < pospuesto.pospuesto_hasta) continue;
-    return { codigo, aMedias: !!(await leer(db, usuarioId, pacienteId, inst.id, hoy)) };
+    if (curso?.pospuesto_hasta && hoy < curso.pospuesto_hasta) return null;
+    const toca = ultima ? diasDespues(ultima.completado_en, cadaDias) : diasDespues(creado_en, DIAS_PRIMERA_VEZ);
+    if (!pendiente && hoy >= toca) pendiente = { codigo, aMedias: !!(await leer(db, usuarioId, pacienteId, inst.id, hoy)) };
   }
-  return null;
+  return pendiente;
 }
 
 /** `hasta`: el día en que vuelve a salir; null la regresa (deshacer). No toca lo que ya se contestó. */

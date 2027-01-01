@@ -96,12 +96,14 @@ describe('cuestionarios en la base (spec 002)', () => {
     expect(await ultimaAplicacion(db, ANA, PACIENTE, 'gds-15')).toMatchObject({ puntaje: 10, fuente: 'paciente' });
   });
 
-  it('la primera vez sale al tercer día de uso, uno a la vez', async () => {
+  it('la primera vez sale al tercer día de uso, y como máximo uno por día', async () => {
     expect(await toca(dia(0))).toBeNull();
     expect(await toca(dia(1))).toBeNull();
     expect(await toca(dia(2))).toEqual({ codigo: 'gds-15', aMedias: false });
     await contestar('gds-15', NO);
-    expect(await toca(dia(2))).toEqual({ codigo: 'pas', aMedias: false });
+    await contestadoEl('gds-15', dia(2));
+    expect(await toca(dia(2))).toBeNull();
+    expect(await toca(dia(3))).toEqual({ codigo: 'pas', aMedias: false });
   });
 
   it('después sale a los 30 y a los 14 días, no antes', async () => {
@@ -112,12 +114,12 @@ describe('cuestionarios en la base (spec 002)', () => {
     expect(await toca('2027-02-01')).toBeNull(); // 29 y 12 días
     expect(await toca('2027-02-02')).toEqual({ codigo: 'gds-15', aMedias: false });
     await contestadoEl('gds-15', '2027-02-02');
-    expect(await toca('2027-02-02')).toBeNull(); // PAS: 13 días
-    expect(await toca('2027-02-03')).toEqual({ codigo: 'pas', aMedias: false });
+    await contestadoEl('pas', '2027-01-21');
+    expect(await toca('2027-02-03')).toBeNull(); // PAS: 13 días
+    expect(await toca('2027-02-04')).toEqual({ codigo: 'pas', aMedias: false });
   });
 
   it('posponer lo mueve un día y se puede deshacer', async () => {
-    await contestar('pas', 0);
     await posponerCuestionario(db, ANA, PACIENTE, 'gds-15', dia(3));
     expect(await toca(dia(2))).toBeNull();
     expect(await toca(dia(3))).toEqual({ codigo: 'gds-15', aMedias: false });

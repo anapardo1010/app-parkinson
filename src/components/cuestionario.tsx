@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { LINEA_DE_LA_VIDA } from '@/config/ayuda';
 import type { InstrumentoConfig } from '@/features/cuestionarios/definicion';
@@ -46,9 +47,17 @@ export function InicioCuestionario({ inst, aMedias, onEmpezar }: { inst: Instrum
   );
 }
 
+/** "Volver a Hoy" queda donde estaba "Guardar": con temblor, un segundo toque se saltaría el mensaje. */
+const PAUSA_MS = 1000;
+
 /** Al terminar. Nunca muestra el puntaje. La línea de ayuda sale siempre, para no revelar el resultado. */
 export function FinCuestionario({ inst, puntaje, onSalir }: { inst: InstrumentoConfig; puntaje: number; onSalir: () => void }) {
   const { telefono, texto } = LINEA_DE_LA_VIDA;
+  const [listo, setListo] = useState(false);
+  useEffect(() => {
+    const reloj = setTimeout(() => setListo(true), PAUSA_MS);
+    return () => clearTimeout(reloj);
+  }, []);
   return (
     <>
       <View accessibilityLiveRegion="polite" style={{ gap: espacio.m, marginTop: espacio.xl }}>
@@ -67,7 +76,7 @@ export function FinCuestionario({ inst, puntaje, onSalir }: { inst: InstrumentoC
             </View>
           </View>
         )}
-        <Boton texto="Volver a Hoy" onPress={onSalir} />
+        <Boton texto="Volver a Hoy" deshabilitado={!listo} onPress={onSalir} />
       </View>
     </>
   );
@@ -78,7 +87,7 @@ export function OpcionRespuesta({ etiqueta, activa, onPress }: { etiqueta: strin
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: activa }}
+      aria-checked={activa}
       onPress={onPress}
       style={{
         minHeight: TOQUE_MINIMO, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5,

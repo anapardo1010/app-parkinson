@@ -157,7 +157,7 @@ export default function Cuestionario() {
                 <Pressable
                   key={v}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked: activo }}
+                  aria-checked={activo}
                   accessibilityLabel={`${v}`}
                   onPress={() => responder({ preguntaId: pregunta.id, valor: v })}
                   style={{

@@ -19,7 +19,7 @@ decide puntaje, mensaje y cuándo toca. Lo que está a medias y lo pospuesto viv
 4. **Los puntos van en la opción:** en una pregunta inversa, "No" vale 1. La suma simple da el puntaje aquí y en la nube.
 5. **La nube también exige que conteste la persona** (política de `aplicacion`), no solo la app.
 6. **Sin palabras clínicas a la vista:** los nombres son "Cuestionario de ánimo" y "Cuestionario de preocupaciones".
-7. **Una tarjeta a la vez**, primero el GDS-15. Día del registro = día 1; la primera vez es el día 3.
+7. **Un cuestionario por día como máximo**, primero el GDS-15; posponer uno también hace esperar al otro. Día del registro = día 1; la primera vez es el día 3.
 8. **Lo que quedó a medias vale 7 días**: las preguntas son sobre la última semana o las últimas cuatro.
 
 ## Restricciones globales
