@@ -134,3 +134,19 @@ CREATE TABLE IF NOT EXISTS cuestionario_en_curso (
   PRIMARY KEY (usuario_id, paciente_id, instrumento_id)
 );
 `;
+
+/**
+ * Versión 13 (spec 006): notas para el médico. Solo se agregan: al guardar otra vez se agrega una fila y se muestra la más
+ * reciente. `cita_id` es nula si no había próxima cita. `texto` vacío = la persona borró sus notas.
+ * Es texto libre con datos de salud: no se exporta (spec 007) y se vacía al anonimizar (spec 021).
+ */
+export const ESQUEMA_V13 = `
+CREATE TABLE IF NOT EXISTS nota_consulta (
+  id             TEXT PRIMARY KEY,
+  paciente_id    TEXT NOT NULL REFERENCES paciente(id),
+  cita_id        TEXT REFERENCES cita(id),
+  texto          TEXT NOT NULL,
+  registrado_por TEXT REFERENCES usuario(id),${comunes}
+);
+CREATE INDEX IF NOT EXISTS ix_nota_consulta ON nota_consulta (paciente_id, cita_id, creado_en);
+`;

@@ -13,8 +13,8 @@ describe('esquema', () => {
     expect(ESQUEMA_V3).toBe(original('v3.sql'));
   });
 
-  it('conserva las 24 tablas y los 12 catálogos', () => {
-    expect(TABLAS).toHaveLength(24);
+  it('tiene las 25 tablas y los 12 catálogos', () => {
+    expect(TABLAS).toHaveLength(25);
     expect(CATALOGOS).toHaveLength(12);
   });
 });

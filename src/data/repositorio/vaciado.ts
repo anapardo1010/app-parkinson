@@ -12,12 +12,12 @@ import { guardarCuentaLocal } from './cuenta';
 const DE_PACIENTE = [
   'cuestionario_en_curso',
   'respuesta', 'aplicacion', 'aviso_acompanante', 'registro_estado', 'registro_toma', 'dosis_programada', 'horario_toma',
-  'prescripcion', 'medicamento', 'cita', 'consentimiento', 'invitacion', 'vinculo_acompanante', 'bitacora_acceso', 'cola_envio', 'estado_sincronizacion',
+  'prescripcion', 'medicamento', 'nota_consulta', 'cita', 'consentimiento', 'invitacion', 'vinculo_acompanante', 'bitacora_acceso', 'cola_envio', 'estado_sincronizacion',
 ];
 
 /** Dónde se menciona a una persona: si nadie la menciona, su nombre tampoco tiene por qué seguir aquí. */
 const MENCIONES = [
-  'paciente.usuario_id', 'vinculo_acompanante.usuario_id', 'prescripcion.registrado_por', 'registro_toma.registrado_por', 'cita.registrado_por',
+  'paciente.usuario_id', 'vinculo_acompanante.usuario_id', 'prescripcion.registrado_por', 'registro_toma.registrado_por', 'cita.registrado_por', 'nota_consulta.registrado_por',
   'registro_estado.registrado_por', 'aplicacion.registrado_por', 'aviso_acompanante.usuario_id', 'consentimiento.usuario_id',
   'invitacion.usado_por', 'bitacora_acceso.usuario_id', 'reporte_contacto.usuario_id',
 ].map((m) => m.split('.'));
