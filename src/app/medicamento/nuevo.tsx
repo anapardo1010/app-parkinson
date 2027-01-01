@@ -54,8 +54,9 @@ export default function NuevoMedicamento() {
       refrescar();
       // En el celular se programan los recordatorios con todas las horas del tratamiento.
       if (notificacionesDisponibles) {
-        const todas = (await tratamientoActual(db, contexto.usuarioId, acceso.pacienteId)).flatMap((t) => t.horas);
-        await programarRecordatorios(acceso.pacienteId, todas);
+        // Lo del permiso de alarmas se pregunta solo con el primero. Si algo falla, el medicamento ya quedó guardado.
+        const tratamiento = await tratamientoActual(db, contexto.usuarioId, acceso.pacienteId);
+        await programarRecordatorios(acceso.pacienteId, tratamiento.flatMap((t) => t.horas), tratamiento.length === 1).catch(() => {});
       }
       router.back();
     } catch (e) {

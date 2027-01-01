@@ -78,3 +78,40 @@ git branch -d spec/011-preparacion-agentes
 
 Para planear (nuevos specs, cambiar el orden, resolver notas entre specs), abre Claude en la carpeta principal
 en `main` y pide, por ejemplo: "Escribe el spec 005a siguiendo docs/mvp-1.0.md".
+
+## 6. Probar en Android
+
+El APK lo arma EAS Build en los servidores de Expo. Expo Go y el navegador no sirven para probar los recordatorios.
+
+**Solo la primera vez** (en la carpeta del spec, con la cuenta de Expo de la coordinadora):
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init          # agrega el projectId a app.json: hay que guardarlo en un commit
+
+# Variables públicas de la app. Se leen de su .env.local, que no se sube.
+set -a; source "../app-parkinson/.env.local"; set +a
+npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value "$EXPO_PUBLIC_SUPABASE_URL" --environment preview --visibility plaintext
+npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "$EXPO_PUBLIC_SUPABASE_ANON_KEY" --environment preview --visibility plaintext
+npx eas-cli@latest env:list --environment preview
+```
+
+La llave debe empezar con `sb_publishable_`. **Nunca** subir a EAS la llave secreta (`service_role` o `sb_secret_`).
+(`env:set` reemplaza a `env:create`, que quedó obsoleto.)
+
+**Cada vez que se quiera un APK:**
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+
+La primera vez pregunta por la firma (*keystore*): responder que sí, que la cree Expo. **Nunca borrarla**: es la misma que
+usará la Play Store, y sin ella no se puede actualizar la app instalada. Al terminar da un enlace y un código QR.
+Cómo instalarlo: `docs/instalar-apk.md`. El `versionCode` sube solo y lo guarda EAS.
+
+**Para depurar con la computadora:** crear las mismas variables con `--environment development`, compilar con
+`--profile development` y abrir `npx expo start`.
+
+**Permiso de alarmas y Play Store.** La app pide `SCHEDULE_EXACT_ALARM`: la persona lo activa en los ajustes, y sin él los
+recordatorios llegan a una hora aproximada. No se usa `USE_EXACT_ALARM`, que se concede solo pero Google Play lo reserva a
+apps de alarma o calendario. Antes de publicar en la tienda, revisar otra vez la política vigente.

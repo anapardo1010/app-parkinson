@@ -21,6 +21,8 @@ const iconos = [
   { nombre: 'android-icon-background', lado: 1024, vista: 98, dibujo: '', fondo: colores.fondo },
   { nombre: 'android-icon-monochrome', lado: 1024, vista: 98, dibujo: blanco },
   { nombre: 'splash-icon', lado: 1024, vista: 98, dibujo: tulipan },
+  // Barra de estado de Android: solo cuenta la silueta, por eso va en blanco.
+  { nombre: 'notification-icon', lado: 96, vista: 62, dibujo: blanco },
   { nombre: 'favicon', lado: 48, vista: 62, dibujo: tulipan, fondo: colores.fondo },
 ];
 

@@ -1,6 +1,6 @@
 # Spec 018a — APK de prueba
 
-Estado: **pendiente** · Entre la ola 1 y la ola 2 · Depende de: 005c · Adelanta una parte del 018
+Estado: **implementado; falta compilar y la prueba en un Android** (plan y decisiones: `plan.md`) · Entre la ola 1 y la ola 2 · Depende de: 005c · Adelanta una parte del 018
 
 Parte de `docs/mvp-1.0.md`. La ola 1 se probó en el navegador, donde **no hay recordatorios** ni almacenamiento
 cifrado. Antes de seguir con la ola 2 hay que ver la app completa en un Android real.
@@ -51,7 +51,8 @@ La firma de la app (keystore) la crea y guarda EAS. **Nunca se borra**: es la mi
 
 - [ ] Se instala como "Tulipán" con su ícono; la pantalla de inicio se ve bien.
 - [ ] Registro con correo y código de 6 números (correo real del equipo, nunca de un paciente).
-- [ ] Agregar un medicamento con una hora 3 minutos adelante: el recordatorio **suena** con la app abierta,
+- [ ] Perfil → "Si los recordatorios no suenan…" → "Probar un recordatorio" (3 minutos; el formulario solo
+      ofrece horas pares), y luego uno de verdad a la siguiente hora par: **suena** con la app abierta,
       cerrada y con el celular bloqueado. Anotar cuántos minutos tardó.
 - [ ] "Tomada" desde la notificación registra la toma; "Recordarme en 15 minutos" funciona.
 - [ ] Modo avión: registrar una toma y un *off*; quitar el modo avión y ver "Todo guardado" en Perfil.

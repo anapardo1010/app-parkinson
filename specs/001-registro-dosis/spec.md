@@ -40,4 +40,5 @@ Estado: **implementado en la demo**
 ## Fuera de alcance
 
 - Ventana de puntualidad distinta por medicamento (la puede pedir el neurólogo).
-- Registro desde el botón "Tomada" de la notificación sin abrir la app: implementado de forma básica, falta probar en celulares reales.
+- Registro desde el botón "Tomada" de la notificación sin abrir la app: desde el 018a el botón abre la app, porque con la
+  app cerrada la toma se perdía.
