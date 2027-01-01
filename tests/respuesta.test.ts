@@ -4,7 +4,7 @@ import {
 import type { Db } from '@/data/db/tipos';
 import { fechaISO, sumarDias } from '@/lib/fechas';
 import { olvidarAviso, posponer } from '@/notifications/recordatorios';
-import { atenderRespuesta, fechaDeLaDosis } from '@/notifications/respuesta';
+import { atenderRespuesta, avisoDeApoyo, fechaDeLaDosis } from '@/notifications/respuesta';
 import { crearDbPrueba } from './dbPrueba';
 import { ANA, cuentaDeAna, PACIENTE } from './personasPrueba';
 
@@ -98,5 +98,21 @@ describe('responder a la notificación', () => {
 
   it('tocar el aviso solo abre la app', async () => {
     expect(await atenderRespuesta(db, await contexto(), aviso('expo.modules.notifications.actions.DEFAULT'))).toBe('abrir');
+  });
+});
+
+describe('tocar un aviso de apoyo (spec 015)', () => {
+  const contexto = { usuarioId: 'beto', pacientes: [{ pacienteId: 'pac-ana' }] } as never;
+  const data = { tipo: 'aviso_apoyo', avisoId: 'av-1', pacienteId: 'pac-ana', destino: 'beto' };
+
+  it('abre el aviso de la persona que acompaña', () => {
+    expect(avisoDeApoyo(data, contexto)).toEqual({ avisoId: 'av-1', pacienteId: 'pac-ana' });
+  });
+
+  it('no abre nada si es de otra cuenta, de alguien que ya no acompaña o sin sesión', () => {
+    expect(avisoDeApoyo({ ...data, destino: 'fabio' }, contexto)).toBeNull();
+    expect(avisoDeApoyo({ ...data, pacienteId: 'pac-otra' }, contexto)).toBeNull();
+    expect(avisoDeApoyo(data, null)).toBeNull();
+    expect(avisoDeApoyo({ pacienteId: 'pac-ana', hora: '08:00' }, contexto)).toBeNull();
   });
 });

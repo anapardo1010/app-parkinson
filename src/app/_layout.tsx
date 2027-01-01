@@ -12,7 +12,7 @@ import { ProveedorSesion, useSesion } from '@/session/Sesion';
 import { colores, fuentes } from '@/theme';
 import { avisar } from '@/lib/avisar';
 import { configurarNotificaciones } from '@/notifications/recordatorios';
-import { atenderRespuesta } from '@/notifications/respuesta';
+import { atenderRespuesta, avisoDeApoyo } from '@/notifications/respuesta';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -21,9 +21,19 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
  * base esté abierta y se sepa quién entró (spec 018a).
  */
 function RespuestaNotificacion() {
-  const { db, lista, contexto, refrescar } = useSesion();
+  const { db, lista, contexto, refrescar, elegirPaciente, sincronizarAhora } = useSesion();
   const respuesta = Notifications.useLastNotificationResponse();
   const atendida = useRef('');
+  const sincronizar = useRef(sincronizarAhora);
+  sincronizar.current = sincronizarAhora;
+
+  // Un aviso de apoyo que llega con la app abierta: que aparezca ya en Hoy (spec 015).
+  useEffect(() => {
+    const s = Notifications.addNotificationReceivedListener((n) => {
+      if (avisoDeApoyo(n.request.content.data, contexto)) void sincronizar.current?.().catch(() => {});
+    });
+    return () => s.remove();
+  }, [contexto]);
 
   useEffect(() => {
     if (!respuesta || !db || !lista) return;
@@ -32,6 +42,14 @@ function RespuestaNotificacion() {
     const clave = `${respuesta.notification.request.identifier} ${respuesta.notification.date} ${respuesta.actionIdentifier}`;
     if (atendida.current === clave) return;
     atendida.current = clave;
+    // Aviso de apoyo (spec 015): abre el aviso de esa persona. Puede no haber llegado aún: la pantalla lo busca.
+    const apoyo = avisoDeApoyo(respuesta.notification.request.content.data, contexto);
+    if (apoyo) {
+      elegirPaciente(apoyo.pacienteId);
+      void sincronizar.current?.().catch(() => {});
+      router.navigate(`/aviso/${apoyo.avisoId}`);
+      return;
+    }
     atenderRespuesta(db, contexto, respuesta)
       .then((r) => {
         if (r === 'nada') return;
@@ -41,7 +59,7 @@ function RespuestaNotificacion() {
         if (r === 'pospuesta') avisar('Recordatorio', 'Le recordaremos otra vez en 15 minutos.');
       })
       .catch(() => avisar('No se pudo guardar', 'Registre su medicamento en la pantalla Hoy.'));
-  }, [respuesta, db, lista, contexto, refrescar]);
+  }, [respuesta, db, lista, contexto, refrescar, elegirPaciente]);
 
   return null;
 }

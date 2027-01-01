@@ -1,7 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { AccesoPaciente, AvisoRecibido, CambioEstadoDetalle, ResumenOff } from '@/data/repositorio';
+import { enlaceLlamar } from '@/features/directorio/enlaces';
 import { anticiparOff, duracionLegible } from '@/features/off/patron';
+import { telefonoLegible } from '@/features/off/telefono';
+import { avisar } from '@/lib/avisar';
 import { fechaHoraISO, horaLegible } from '@/lib/fechas';
 import { colores, espacio, fuentes, radio, TOQUE_MINIMO } from '@/theme';
 import { Icono } from './Icono';
@@ -126,9 +129,18 @@ export function SeccionOff({ acceso, estado, resumen, destinos, ocupado, onRegis
   );
 }
 
-/** Lo que recibe un acompañante cuando el paciente registra un off (los avisos reales llegan en el spec 015). */
+/**
+ * Lo que recibe un acompañante cuando el paciente registra un off (spec 009). Desde el spec 015 también le llega como
+ * notificación; tocarla abre esta misma tarjeta. "Llamar" abre el teléfono con el número que la persona escribió en
+ * Perfil; si no lo escribió, abre el teléfono para que lo marque.
+ */
 export function TarjetaAvisoRecibido({ aviso, onEnterado }: { aviso: AvisoRecibido; onEnterado: () => void }) {
   const registro = aviso.registradoPor.split(' ')[0];
+  const nombre = aviso.paciente.split(' ')[0];
+  const llamar = () => {
+    Linking.openURL(aviso.telefono ? enlaceLlamar(aviso.telefono) : 'tel:').catch(() =>
+      avisar(`Llamar a ${nombre}`, aviso.telefono ? `Marque el ${telefonoLegible(aviso.telefono)}.` : 'Abra el teléfono de su celular para llamarle.'));
+  };
   return (
     <View
       accessibilityLiveRegion="polite"
@@ -136,16 +148,26 @@ export function TarjetaAvisoRecibido({ aviso, onEnterado }: { aviso: AvisoRecibi
     >
       <Etiqueta style={{ color: colores.coralTexto }}>Aviso</Etiqueta>
       <Text style={{ fontFamily: fuentes.tituloMedio, fontSize: 22, color: colores.texto, letterSpacing: -0.3 }}>
-        {`${aviso.paciente} registró que está en off`}
+        {`${aviso.paciente} avisó que necesita apoyo`}
       </Text>
-      <Secundario style={{ fontSize: 15 }}>
-        {`A las ${horaLegible(aviso.ocurridoEn)}${registro !== aviso.paciente ? ` · lo registró ${registro}` : ''}`}
+      <Secundario style={{ fontSize: 16 }}>
+        {`Registró que está en off a las ${horaLegible(aviso.ocurridoEn)}${registro !== nombre ? ` · lo registró ${registro}` : ''}`}
       </Secundario>
       <Cuerpo style={{ fontSize: 17 }}>
-        {aviso.sigueEnOff ? `Puede llamarle o acompañarle un rato.` : `${aviso.paciente} ya registró que se siente mejor.`}
+        {aviso.sigueEnOff ? 'Puede llamarle o acompañarle un rato.' : `${nombre} ya registró que se siente mejor.`}
       </Cuerpo>
-      <View style={{ marginTop: 4 }}>
-        <Boton texto="Enterado" variante="contorno" icono="check" onPress={onEnterado} />
+      <View style={{ marginTop: 4, gap: 10 }}>
+        <Boton
+          texto={`Llamar a ${nombre}`}
+          icono="telefono"
+          etiquetaAccesible={aviso.telefono ? `Llamar a ${nombre}, ${telefonoLegible(aviso.telefono)}` : `Llamar a ${nombre}`}
+          onPress={llamar}
+        />
+        {aviso.visto ? (
+          <Secundario style={{ fontSize: 16, textAlign: 'center' }}>Usted ya vio este aviso.</Secundario>
+        ) : (
+          <Boton texto="Ya lo vi" variante="contorno" icono="check" onPress={onEnterado} />
+        )}
       </View>
     </View>
   );

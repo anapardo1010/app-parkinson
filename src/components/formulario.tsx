@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardTypeOptions, Pressable, Text, TextInput, View } from 'react-native';
 import { colores, espacio, fuentes, radio, TOQUE_MINIMO } from '@/theme';
 import { Icono } from './Icono';
 
@@ -142,13 +142,15 @@ export function Selector({
 }
 
 /** Campo de texto con etiqueta visible. */
-export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector }: {
+export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector, teclado }: {
   etiqueta: string;
   valor: string;
   onCambio: (t: string) => void;
   opcional?: boolean;
   /** Para nombres de medicamentos: el corrector del celular los cambia. */
   sinCorrector?: boolean;
+  /** Por ejemplo "phone-pad" para un teléfono (spec 015). */
+  teclado?: KeyboardTypeOptions;
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -162,6 +164,7 @@ export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector }: {
         onChangeText={onCambio}
         autoCorrect={!sinCorrector}
         spellCheck={!sinCorrector}
+        keyboardType={teclado}
         style={{
           minHeight: TOQUE_MINIMO, borderWidth: 1.5, borderColor: colores.bordeFuerte, borderRadius: radio.boton, backgroundColor: colores.blanco,
           paddingHorizontal: 16, fontFamily: fuentes.texto, fontSize: 18, color: colores.texto,

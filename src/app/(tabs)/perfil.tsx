@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 import { Icono } from '@/components/Icono';
 import { FilaSincronizacion } from '@/components/sincronizacion';
 import { Boton, Pantalla, Secundario, Titulo } from '@/components/ui';
-import { estadoConsentimiento, quitarRechazados, reintentarFallidos, registrarConsentimiento, resumenCola, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
+import { estadoConsentimiento, quitarRechazados, reintentarFallidos, registrarConsentimiento, resumenCola, telefonoPropio, tratamientoActual, ultimaAplicacion } from '@/data/repositorio';
+import { telefonoLegible } from '@/features/off/telefono';
 import { avisar, confirmar } from '@/lib/avisar';
 import { actualizarRecordatorios, hayRecordatorios, notificacionesDisponibles, programarRecordatorios, quitarRecordatorios } from '@/notifications/recordatorios';
 import { CONSENTIMIENTO_INVESTIGACION_ACTIVO } from '@/config/investigacion';
@@ -45,6 +46,7 @@ export default function Perfil() {
     consentimiento: await estadoConsentimiento(db, u),
     perfil: await ultimaAplicacion(db, u, p, 'perfil-inicial'),
     cola: await resumenCola(db),
+    telefono: await telefonoPropio(db, u),
   }));
   const pacienteId = acceso?.pacienteId;
   useEffect(() => {
@@ -142,6 +144,13 @@ export default function Perfil() {
           </View>
         )}
         <Fila titulo="Acompañantes" detalle={esPaciente ? 'Quién le ayuda con su seguimiento' : `Quién acompaña a ${acceso.nombre}`} onPress={() => router.push('/acompanantes')} />
+        {esPaciente && (
+          <Fila
+            titulo="Su teléfono"
+            detalle={datos?.telefono ? telefonoLegible(datos.telefono) : 'Para que le llamen si pide apoyo'}
+            onPress={() => router.push('/telefono')}
+          />
+        )}
         <Fila
           titulo="Conocerle mejor"
           detalle={datos?.perfil ? 'Cuestionario inicial contestado' : 'Cuestionario inicial pendiente'}
