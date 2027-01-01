@@ -1,5 +1,6 @@
-import { fechaISO, sumarDias } from '@/lib/fechas';
+import { fechaISO } from '@/lib/fechas';
 import type { Db } from '../db/tipos';
+import { sembrarAprende } from './aprende';
 import { actualizarCalma } from './calma';
 import { sembrarCatalogos } from './catalogos';
 import { sembrarDirectorio } from './directorio';
@@ -32,20 +33,7 @@ export async function sembrarDatosBase(db: Db, hoy = new Date()) {
     );
   }
 
-  // Contenido de ejemplo (títulos ilustrativos; el contenido real lo produce y revisa el equipo)
-  const contenido: [string, string, string, string | null, string | null][] = [
-    ['cont-video-1', 'video', '¿Qué es el Parkinson?', 'Explicación breve de la enfermedad y su tratamiento.', null],
-    ['cont-art-1', 'articulo', 'Ejercicio y síntomas motores: lo que dice la investigación', 'Resumen en palabras simples de un artículo científico.', '[Revista, año]'],
-    ['cont-art-2', 'articulo', 'Sueño y Parkinson: por qué cambia y qué ayuda', 'Resumen en palabras simples de un artículo científico.', '[Revista, año]'],
-    ['cont-nov-1', 'novedad', '11 de abril, Día Mundial del Parkinson', 'Actividades y campañas de concientización.', '[Fuente]'],
-  ];
-  for (const [id, tipo, titulo, resumen, fuente] of contenido) {
-    await insertar(db, 'contenido', {
-      id, tipo_contenido_codigo: tipo, titulo, resumen, fuente, estado_publicacion: 'publicado',
-      revisado_por: '[Especialista]', publicado_en: fechaISO(sumarDias(hoy, -5)),
-    });
-  }
-
+  await sembrarAprende(db);
   await sembrarDirectorio(db);
 
   // Estado off (spec 009) y contenido para un momento de calma.

@@ -103,3 +103,15 @@ INSERT INTO reporte_contacto_v10 (id, contacto_id, usuario_id, comentario, cread
 DROP TABLE reporte_contacto;
 ALTER TABLE reporte_contacto_v10 RENAME TO reporte_contacto;
 `;
+
+/**
+ * Versión 11 (spec 020). Solo existe en el celular: la última lista de episodios de cada fuente de Aprende.
+ * Una fila por fuente; cada descarga reemplaza la lista completa. `episodios` es JSON, con las miniaturas incluidas.
+ */
+export const ESQUEMA_V11 = `
+CREATE TABLE IF NOT EXISTS fuente_descarga (
+  contenido_id  TEXT PRIMARY KEY REFERENCES contenido(id),
+  descargado_en TEXT NOT NULL,
+  episodios     TEXT NOT NULL
+);
+`;
