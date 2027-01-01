@@ -21,7 +21,7 @@ quedó vacío en la app. "Publicado" = se ve en la app. "Revisado" = guardado, n
 - Otra página del DIF pone el número 1818 y la colonia Santa Anita: https://difestatal.puebla.gob.mx/quienes-somos
 
 ### Hospital Ángeles Puebla · `dir-pue-angeles`
-- Teléfono 222 303 6600, neurología y dirección "Av. Kepler 2143, Reserva Territorial Atlixcáyotl, 72190 Puebla": https://hospitalangeles.com/puebla
+- Teléfono 222 303 6600, atención las 24 horas (del hospital, no de la consulta), neurología y dirección "Av. Kepler 2143, Reserva Territorial Atlixcáyotl, 72190 Puebla": https://hospitalangeles.com/puebla
 
 ### Hospital Puebla · `dir-pue-hospital-puebla`
 - Teléfono 222 594 0600 (conmutador) y dirección "Privada de las Ramblas 4, Desarrollo Atlixcáyotl, 72197 Puebla": pie de página de https://www.hospitalpuebla.com.mx/

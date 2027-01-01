@@ -2,7 +2,7 @@ import { momentoLocal } from '@/lib/fechas';
 import type { Db, Valor } from '../db/tipos';
 import { cambiarIdDosis } from '../repositorio/cola';
 import { enTransaccion, Seguir } from './cancelar';
-import type { FilaNube, Marca, NubeDatos } from './datos';
+import { ErrorDatos, FilaNube, Marca, NubeDatos } from './datos';
 import { TablaBajada, TABLAS_PACIENTE, TABLAS_REFERENCIA } from './tablas';
 
 /* ============ Bajada (spec 005c) ============ */
@@ -103,5 +103,12 @@ export async function bajarPaciente(db: Db, nube: NubeDatos, pacienteId: string,
 
 /** Lo que publicó el equipo y esta versión de la app no trae: medicamentos, cuestionarios y contactos del directorio. */
 export async function bajarReferencia(db: Db, nube: NubeDatos, seguir: Seguir) {
-  for (const t of TABLAS_REFERENCIA) await bajarTabla(db, nube, t, null, seguir);
+  for (const t of TABLAS_REFERENCIA) {
+    try {
+      await bajarTabla(db, nube, t, null, seguir);
+    } catch (e) {
+      // Ningún registro depende del directorio: si la nube no lo puede dar (le falta una migración), los datos de salud siguen.
+      if (!(t.actualiza && e instanceof ErrorDatos && e.tipo === 'rechazo')) throw e;
+    }
+  }
 }

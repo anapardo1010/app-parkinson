@@ -28,7 +28,7 @@ export const CONTACTOS: ContactoSemilla[] = [
   contacto({
     id: 'dir-pue-angeles', categoria_codigo: 'hospital', nombre: 'Hospital Ángeles Puebla', estado_publicacion: 'publicado',
     descripcion: 'Hospital privado. Tiene neurología.',
-    telefono: '222 303 6600', direccion: 'Av. Kepler 2143, Reserva Territorial Atlixcáyotl, 72190 Puebla', sitio_web: 'https://hospitalangeles.com/puebla',
+    telefono: '222 303 6600', horario: 'Hospital: todos los días, las 24 horas. Consulta de neurología: pregunte antes de ir.', direccion: 'Av. Kepler 2143, Reserva Territorial Atlixcáyotl, 72190 Puebla', sitio_web: 'https://hospitalangeles.com/puebla',
   }),
   contacto({
     id: 'dir-pue-hospital-puebla', categoria_codigo: 'hospital', nombre: 'Hospital Puebla', estado_publicacion: 'publicado',

@@ -57,7 +57,13 @@ export function Pantalla({ children, desplazable = true, fondo = colores.fondo, 
     return <View style={[{ flex: 1, backgroundColor: fondo }, relleno, style]}>{children}</View>;
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: fondo }} contentContainerStyle={[relleno, { flexGrow: 1 }, style]}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: fondo }}
+      contentContainerStyle={[relleno, { flexGrow: 1 }, style]}
+      // Con el teclado abierto, un botón responde al primer toque; en iOS el teclado no tapa el campo.
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
       {children}
     </ScrollView>
   );

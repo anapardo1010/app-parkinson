@@ -31,7 +31,6 @@ export default function Directorio() {
   // Solo las categorías que tienen algo en este estado: ningún filtro lleva a una lista vacía.
   const categorias = [...new Map(contactos.map((c) => [c.categoria, c.categoriaEtiqueta]))];
   const vigente = categorias.some(([codigo]) => codigo === categoria) ? categoria : 'todas';
-  const visibles = contactos.filter((c) => vigente === 'todas' || c.categoria === vigente);
 
   return (
     <Pantalla sinPestanas>
@@ -64,13 +63,15 @@ export default function Directorio() {
           )}
 
           <View style={{ gap: espacio.m, marginTop: espacio.m }}>
-            {visibles.map((c) => (
-              <TarjetaContacto
-                key={c.id}
-                contacto={c}
-                onReportar={(comentario) => reportarContacto(db, contexto.usuarioId, c.id, comentario)}
-                onDeshacer={(id) => deshacerReporte(db, contexto.usuarioId, id)}
-              />
+            {/* El filtro oculta, no quita: así no se pierde un comentario a medias ni la opción de deshacer. */}
+            {contactos.map((c) => (
+              <View key={c.id} style={vigente !== 'todas' && c.categoria !== vigente && { display: 'none' }}>
+                <TarjetaContacto
+                  contacto={c}
+                  onReportar={(comentario) => reportarContacto(db, contexto.usuarioId, c.id, comentario)}
+                  onDeshacer={(id) => deshacerReporte(db, contexto.usuarioId, id)}
+                />
+              </View>
             ))}
           </View>
 

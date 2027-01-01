@@ -28,7 +28,7 @@ insert into public.contacto_directorio
    'https://difestatal.puebla.gob.mx/casas-de-asistencia/casa-del-abue'),
   ('dir-pue-angeles', 'hospital', 'publicado', 'PUE', 'Hospital Ángeles Puebla',
    'Hospital privado. Tiene neurología.',
-   '222 303 6600', null, 'Av. Kepler 2143, Reserva Territorial Atlixcáyotl, 72190 Puebla',
+   '222 303 6600', 'Hospital: todos los días, las 24 horas. Consulta de neurología: pregunte antes de ir.', 'Av. Kepler 2143, Reserva Territorial Atlixcáyotl, 72190 Puebla',
    'https://hospitalangeles.com/puebla'),
   ('dir-pue-hospital-puebla', 'hospital', 'publicado', 'PUE', 'Hospital Puebla',
    'Hospital privado.',

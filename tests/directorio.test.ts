@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { AccesoDenegado } from '@/features/permisos/permisos';
 import { enlaceLlamar, enlaceMapa, textoVerificado } from '@/features/directorio/enlaces';
+import { ErrorDatos } from '@/data/nube/datos';
 import { sincronizar } from '@/data/nube/sincronizar';
 import {
   contactosDirectorio, deshacerReporte, entrarConCuenta, estadoInicialDirectorio, estadosDirectorio, prepararBase, reportarContacto, resumenCola, sugerirContacto,
@@ -86,6 +87,19 @@ describe('directorio (spec 014)', () => {
     const ids = contactos.map((c) => c.id);
     expect(ids).not.toContain(segundo.id);
     expect(ids).toEqual(expect.arrayContaining([revisado.id, 'dir-nuevo']));
+  });
+
+  it('si la nube no puede dar el directorio, los datos de salud bajan igual', async () => {
+    s.poner('cita', {
+      id: 'cita-1', paciente_id: PACIENTE, especialidad_codigo: 'neurologia', medico: null, lugar: null, fecha_hora: '2030-01-01T10:00',
+      recordatorio_minutos: null, notas: null, registrado_por: ANA,
+    });
+    s.alPedir = async (que) => {
+      if (que === 'pagina contacto_directorio') throw new ErrorDatos('rechazo', '42703 column does not exist');
+    };
+    expect((await sincroniza()).estado).toBe('ok');
+    expect(await db.todos('SELECT id FROM cita')).toEqual([{ id: 'cita-1' }]);
+    expect(await contactosDirectorio(db, 'PUE')).toHaveLength(5);
   });
 
   it('un reporte se guarda sin conexión, con o sin comentario, y sube al reconectar a nombre de quien lo hizo', async () => {
