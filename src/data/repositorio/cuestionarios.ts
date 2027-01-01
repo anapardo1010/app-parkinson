@@ -1,5 +1,5 @@
 import { puntajeSimple } from '@/features/cuestionarios/definicion';
-import { fuenteDeRegistro } from '@/features/permisos/permisos';
+import { AccesoDenegado, fuenteDeRegistro } from '@/features/permisos/permisos';
 import { nuevoId } from '@/lib/id';
 import type { Db } from '../db/tipos';
 import { registrarFila } from './cola';
@@ -13,11 +13,11 @@ export type PreguntaBD = {
   minimo: number | null; maximo: number | null; etiqueta_minimo: string | null; etiqueta_maximo: string | null;
   opciones: { id: string; etiqueta: string; valor: number | null }[];
 };
-export type InstrumentoBD = { id: string; codigo: string; nombre: string; version: number; provisional: number; preguntas: PreguntaBD[] };
+export type InstrumentoBD = { id: string; codigo: string; nombre: string; version: number; provisional: number; quien_responde: string | null; preguntas: PreguntaBD[] };
 
 export async function instrumentoActivo(db: Db, codigo: string): Promise<InstrumentoBD | null> {
   const inst = await db.primero<Omit<InstrumentoBD, 'preguntas'>>(
-    `SELECT id, codigo, nombre, version, provisional FROM instrumento
+    `SELECT id, codigo, nombre, version, provisional, quien_responde FROM instrumento
       WHERE codigo = ? AND activo = 1 AND eliminado_en IS NULL ORDER BY version DESC LIMIT 1`,
     [codigo],
   );
@@ -41,11 +41,15 @@ export async function guardarAplicacion(
   db: Db, usuarioId: string, pacienteId: string, instrumentoId: string, respuestas: RespuestaNueva[],
 ) {
   const paciente = await exigir(db, usuarioId, pacienteId, 'registrar');
+  const fuente = fuenteDeRegistro(usuarioId, paciente);
+  const inst = await db.primero<{ quien_responde: string | null }>('SELECT quien_responde FROM instrumento WHERE id = ?', [instrumentoId]);
+  // Un autoinforme solo lo contesta la persona con Parkinson. La nube aplica la misma regla.
+  if (inst?.quien_responde === 'paciente' && fuente !== 'paciente') throw new AccesoDenegado('contestar este cuestionario por otra persona');
   const aplicacionId = nuevoId();
   await db.transaccion(async () => {
     await registrarFila(db, usuarioId, 'aplicacion', {
       id: aplicacionId, instrumento_id: instrumentoId, paciente_id: pacienteId, registrado_por: usuarioId,
-      fuente: fuenteDeRegistro(usuarioId, paciente), completado_en: localAhora(),
+      fuente, completado_en: localAhora(),
       puntaje: puntajeSimple(respuestas.map((r) => r.valor ?? null)),
     });
     for (const r of respuestas) {
@@ -54,6 +58,12 @@ export async function guardarAplicacion(
         opcion_id: r.opcionId ?? null, valor_numerico: r.valor ?? null, valor_texto: r.texto ?? null,
       });
     }
+    // Lo que iba a medias (enCurso.ts) ya quedó en `respuesta`.
+    await db.correr(
+      `UPDATE cuestionario_en_curso SET indice = 0, respuestas = NULL, pospuesto_hasta = NULL
+        WHERE usuario_id = ? AND paciente_id = ? AND instrumento_id = ?`,
+      [usuarioId, pacienteId, instrumentoId],
+    );
     await bitacora(db, usuarioId, pacienteId, 'crear', 'aplicacion', aplicacionId);
   });
   return aplicacionId;

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { InsigniaQuien } from '@/components/Encabezado';
 import { Icono } from '@/components/Icono';
 import { BarraProgreso } from '@/components/graficas';
+import { TarjetaCuestionario } from '@/components/cuestionario';
 import { SeccionOff, TarjetaAvisoRecibido } from '@/components/off';
 import { AvisoSinEnviar } from '@/components/sincronizacion';
 import { Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
@@ -11,6 +12,7 @@ import {
   aplicacionDelDia,
   avisosPendientes,
   citasProximas,
+  cuestionarioPendiente,
   deshacerEstado,
   deshacerRegistro,
   destinatariosAviso,
@@ -19,6 +21,7 @@ import {
   guardarAplicacion,
   instrumentoActivo,
   marcarAvisoVisto,
+  posponerCuestionario,
   primerosPasos,
   PrimerosPasos,
   registrarEstado,
@@ -55,7 +58,8 @@ export default function Hoy() {
     const off = await resumenOff(db, usuarioId, pacienteId, fechaISO(sumarDias(ahora, -29)), fechaISO(sumarDias(ahora, 1)));
     const destinos = (await destinatariosAviso(db, usuarioId, pacienteId)).map((d) => d.nombre);
     const avisos = (await avisosPendientes(db, usuarioId)).filter((a) => a.pacienteId === pacienteId);
-    return { dosis, animo, animoHoy, cita: cita[0] ?? null, pasos, estado, off, destinos, avisos, sinEnviar: avisoEnHoy(await resumenCola(db), new Date(), sesionVencida) };
+    const cuestionario = await cuestionarioPendiente(db, usuarioId, pacienteId, hoy);
+    return { dosis, animo, animoHoy, cuestionario, cita: cita[0] ?? null, pasos, estado, off, destinos, avisos, sinEnviar: avisoEnHoy(await resumenCola(db), new Date(), sesionVencida) };
   }, [fuente]);
 
   useEffect(() => {
@@ -117,6 +121,13 @@ export default function Hoy() {
     } finally {
       setOcupado(false);
     }
+  };
+
+  const posponer = async (codigo: string) => {
+    if (!db) return;
+    await posponerCuestionario(db, contexto.usuarioId, acceso.pacienteId, codigo, fechaISO(sumarDias(new Date(), 1)));
+    setDeshacer({ texto: 'Le recordaremos mañana', accion: () => posponerCuestionario(db, contexto.usuarioId, acceso.pacienteId, codigo, null) });
+    refrescar();
   };
 
   const elegirAnimo = async (valor: number) => {
@@ -245,13 +256,22 @@ export default function Hoy() {
               })}
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Secundario style={{ fontSize: 14 }}>{preguntaAnimo.etiqueta_minimo}</Secundario>
-              <Secundario style={{ fontSize: 14 }}>{preguntaAnimo.etiqueta_maximo}</Secundario>
+              <Secundario>{preguntaAnimo.etiqueta_minimo}</Secundario>
+              <Secundario>{preguntaAnimo.etiqueta_maximo}</Secundario>
             </View>
             {datos?.animo?.provisional ? (
-              <Secundario style={{ fontSize: 13 }}>Pregunta provisional: la definirán el neurólogo y el psicólogo.</Secundario>
+              <Secundario>Registro personal, provisional. No es un diagnóstico.</Secundario>
             ) : null}
           </View>
+        )}
+
+        {/* Cuestionario que toca (spec 002): solo a la persona con Parkinson */}
+        {datos?.cuestionario && (
+          <TarjetaCuestionario
+            aMedias={datos.cuestionario.aMedias}
+            onContestar={() => router.push(`/cuestionario/${datos.cuestionario!.codigo}`)}
+            onPosponer={() => posponer(datos.cuestionario!.codigo)}
+          />
         )}
 
         {datos?.cita && (

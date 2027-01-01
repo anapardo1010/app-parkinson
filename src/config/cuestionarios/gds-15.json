@@ -1,0 +1,118 @@
+{
+  "codigo": "gds-15",
+  "nombre": "Cuestionario de ánimo",
+  "version": 1,
+  "tipo": "animo",
+  "frecuencia": "mensual",
+  "quienResponde": "paciente",
+  "cadaDias": 30,
+  "licencia": "Dominio público, según su autor (web.stanford.edu/~yesavage/GDS.html, consultada el 31 de diciembre de 2026).",
+  "fuente": "Sheikh y Yesavage, 1986",
+  "cita": "Sheikh JI, Yesavage JA. Geriatric Depression Scale (GDS): Recent evidence and development of a shorter version. Clinical Gerontology: A Guide to Assessment and Intervention, 165-173. NY: The Haworth Press, 1986. Traducción al español: Alexandra Marie Velasquez (El Salvador), con Rafael Gochez y Sonia Marie Velasquez, circa 1998, web.stanford.edu/~yesavage/Spanish5.html",
+  "provisional": true,
+  "nota": "PROVISIONAL: falta que un especialista revise el texto y el corte. Las palabras son las de la fuente; solo se corrigieron espacios y acentos. Por qué esta traducción y no otra: specs/002-animo/fuentes.md.",
+  "corte": {
+    "minimo": 6,
+    "provisional": true,
+    "cita": "Más de 5 puntos: web.stanford.edu/~yesavage/GDS.english.short.score.html. Coincide con la guía mexicana IMSS-194-10, cuadro 5 (0 a 5, normal)."
+  },
+  "lineaDeAyuda": true,
+  "partes": [
+    {
+      "codigo": "A",
+      "instruccion": "Conteste sí o no, según cómo se sintió usted la semana pasada.",
+      "opciones": [
+        {
+          "etiqueta": "Sí",
+          "valor": 1
+        },
+        {
+          "etiqueta": "No",
+          "valor": 0
+        }
+      ]
+    }
+  ],
+  "preguntas": [
+    {
+      "texto": "¿Está usted básicamente, satisfecho(a) con su vida?",
+      "tipoRespuesta": "opcion",
+      "parte": "A",
+      "inversa": true
+    },
+    {
+      "texto": "¿Ha suspendido usted muchas de sus actividades e intereses?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Siente usted que su vida está vacía?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Se aburre usted a menudo?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Está usted de buen humor la mayor parte del tiempo?",
+      "tipoRespuesta": "opcion",
+      "parte": "A",
+      "inversa": true
+    },
+    {
+      "texto": "¿Tiene usted miedo de que algo malo le vaya a pasar?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Se siente feliz la mayor parte del tiempo?",
+      "tipoRespuesta": "opcion",
+      "parte": "A",
+      "inversa": true
+    },
+    {
+      "texto": "¿Se siente usted a menudo indefenso(a)?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Prefiere usted quedarse en la casa, en vez de salir y hacer cosas nuevas?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "Con respecto a su memoria: ¿Siente usted que tiene más problemas que la mayoría de la gente?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Piensa usted que es maravilloso estar vivo(a) en este momento?",
+      "tipoRespuesta": "opcion",
+      "parte": "A",
+      "inversa": true
+    },
+    {
+      "texto": "De la forma de como se siente usted en este momento, ¿Se siente usted inútil?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Se siente usted con mucha energía?",
+      "tipoRespuesta": "opcion",
+      "parte": "A",
+      "inversa": true
+    },
+    {
+      "texto": "¿Siente usted que su situación es irremediable?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "¿Piensa usted que la mayoría de las personas están en mejores condiciones que usted?",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    }
+  ]
+}

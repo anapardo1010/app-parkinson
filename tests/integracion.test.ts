@@ -83,6 +83,9 @@ const rango = [fechaISO(new Date()), fechaISO(sumarDias(new Date(), 3))] as cons
     await agregarCita(ana.db, ana.id, pac, { especialidad: 'neurologia', fechaHora: '2030-01-04T10:00', medico: 'Dra. Prueba', lugar: null });
     const animo = (await instrumentoActivo(ana.db, 'animo-diario'))!;
     await guardarAplicacion(ana.db, ana.id, pac, animo.id, [{ preguntaId: animo.preguntas[0].id, valor: 4 }]);
+    // Un autoinforme (spec 002): la nube conoce sus preguntas y opciones, y acepta que lo conteste la persona.
+    const gds = (await instrumentoActivo(ana.db, 'gds-15'))!;
+    await guardarAplicacion(ana.db, ana.id, pac, gds.id, gds.preguntas.map((p) => ({ preguntaId: p.id, opcionId: p.opciones[0].id, valor: p.opciones[0].valor })));
     const [d1, d2] = await dosisEnRango(ana.db, ana.id, pac, ...rango);
     await registrarToma(ana.db, ana.id, d1.id, 'tomada');
     await deshacerRegistro(ana.db, ana.id, d1.id);
@@ -108,6 +111,10 @@ const rango = [fechaISO(new Date()), fechaISO(sumarDias(new Date(), 3))] as cons
     const ver = async (p: typeof ana) => (await dosisEnRango(p.db, p.id, pac, ...rango)).map((d) => [d.id, d.estado, d.motivo, d.cantidad, d.registradoPor, d.fuente]);
     expect(await ver(luis)).toEqual(await ver(ana));
     expect((await ultimaAplicacion(luis.db, luis.id, pac, 'animo-diario'))?.puntaje).toBe(4);
+
+    expect((await ultimaAplicacion(luis.db, luis.id, pac, 'gds-15'))?.puntaje).toBe(10);
+    const porAna = { id: jest.requireActual('crypto').randomUUID(), instrumento_id: 'gds-15-v1', paciente_id: pac, completado_en: '2030-01-04T10:00', fuente: 'paciente', registrado_por: ana.id };
+    expect((await luis.c.from('aplicacion').insert(porAna)).error?.code).toBe('42501');
 
     // Off con aviso para Luis, que lo marca como visto.
     await cambiarAvisoOff(ana.db, ana.id, pac, vinculo.id, true);

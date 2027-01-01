@@ -7,13 +7,17 @@ import { Aviso, Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Segmentos
 import { DosisDetalle, dosisEnRango, resumenOff, serieAnimo, ultimaAplicacion } from '@/data/repositorio';
 import { calcularAdherencia, ETIQUETA_CLASIFICACION } from '@/features/adherencia/calculo';
 import { duracionLegible, MAXIMO_MINUTOS_DESDE_TOMA, MINIMO_REGISTROS_PATRON } from '@/features/off/patron';
+import { INSTRUMENTOS } from '@/features/cuestionarios/definicion';
 import { avisar } from '@/lib/avisar';
-import { aFecha, fechaCorta, fechaHoraISO, fechaISO, sumarDias } from '@/lib/fechas';
+import { aFecha, fechaCorta, fechaHoraISO, fechaISO, nombreMes, sumarDias } from '@/lib/fechas';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
 
 type Periodo = 'semana' | 'mes';
 const DIAS: Record<Periodo, number> = { semana: 7, mes: 30 };
+
+/** Escalas publicadas (spec 002): aquí solo se dice cuándo se contestaron, nunca el puntaje. */
+const ESCALAS = INSTRUMENTOS.filter((i) => i.cadaDias);
 
 /** Off por tramos de 30 minutos después de la toma, de 0 a 6 horas. */
 function tramosOff(minutos: number[]) {
@@ -38,6 +42,9 @@ export default function Evolucion() {
       dosis: await dosisEnRango(db, u, p, desde, hasta),
       animo: await serieAnimo(db, u, p, desde, hasta),
       sintomas: await ultimaAplicacion(db, u, p, 'sintomas-semanal'),
+      escalas: (await Promise.all(ESCALAS.map(async (i) => ({ nombre: i.nombre, ultima: await ultimaAplicacion(db, u, p, i.codigo) })))).flatMap(({ nombre, ultima }) =>
+        ultima ? [{ nombre, fecha: aFecha(ultima.completado_en) }] : [],
+      ),
       off: await resumenOff(db, u, p, desde, hasta),
     }),
     [periodo],
@@ -116,6 +123,11 @@ export default function Evolucion() {
           <Secundario style={{ fontSize: 13 }}>{inicio}</Secundario>
           <Secundario style={{ fontSize: 13 }}>{fin}</Secundario>
         </View>
+        {datos?.escalas.map((e) => (
+          <Secundario key={e.nombre}>
+            {`${acceso.rol === 'paciente' ? 'Contestó' : `${acceso.nombre} contestó`} el ${e.nombre.toLowerCase()} el ${e.fecha.getDate()} de ${nombreMes(e.fecha.getMonth())}.`}
+          </Secundario>
+        ))}
       </View>
 
       <View style={{ gap: 6, marginTop: espacio.l, paddingTop: espacio.l, borderTopWidth: 1, borderColor: colores.borde }}>
