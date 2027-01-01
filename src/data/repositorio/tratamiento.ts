@@ -33,7 +33,7 @@ export type Cita = { id: string; especialidadCodigo: string | null; especialidad
 export async function citasProximas(db: Db, usuarioId: string, pacienteId: string): Promise<Cita[]> {
   await exigir(db, usuarioId, pacienteId, 'ver');
   return db.todos<Cita>(
-    `SELECT c.id, c.especialidad_codigo AS especialidadCodigo, COALESCE(e.etiqueta, c.especialidad_otra) AS especialidad, c.medico, c.lugar, c.fecha_hora
+    `SELECT c.id, c.especialidad_codigo AS especialidadCodigo, COALESCE(e.etiqueta, c.especialidad_otra, 'Cita médica') AS especialidad, c.medico, c.lugar, c.fecha_hora
        FROM cita c LEFT JOIN especialidad e ON e.codigo = c.especialidad_codigo
       WHERE c.paciente_id = ? AND c.eliminado_en IS NULL AND c.fecha_hora >= ?
       ORDER BY c.fecha_hora`,
@@ -60,13 +60,13 @@ export async function opcionesDe(db: Db, catalogo: 'unidad_dosis' | 'especialida
   return db.todos<Opcion>(`SELECT codigo, etiqueta FROM ${catalogo} WHERE activo = 1 ORDER BY orden`);
 }
 
-/** Un medicamento de la lista (`medicamentoId`) o uno que escribió la persona (`otro`). */
+/** Un medicamento de la lista (`medicamentoId`) o uno que escribió la persona (`otro`). `esParkinson`: lo que ella contestó. */
 export type PrescripcionNueva = { cantidad: number; unidad: string; horas: string[] } &
-  ({ medicamentoId: string } | { otro: { nombre: string; presentacion: string | null } });
+  ({ medicamentoId: string } | { otro: { nombre: string; presentacion: string | null; esParkinson?: boolean } });
 
 const limpiar = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
 
-/** Id del medicamento que se receta. Lo escrito se guarda ligado al paciente, o se reutiliza si ya estaba. Dentro de una transacción. */
+/** Id del medicamento que se receta. Lo escrito se guarda ligado al paciente, o se reutiliza si ya estaba (también en el catálogo). Dentro de una transacción. */
 async function medicamentoDe(db: Db, usuarioId: string, pacienteId: string, p: PrescripcionNueva): Promise<string> {
   const lista = await catalogoMedicamentos(db, usuarioId, pacienteId);
   if ('medicamentoId' in p) {
@@ -75,11 +75,11 @@ async function medicamentoDe(db: Db, usuarioId: string, pacienteId: string, p: P
   }
   const otro = { nombre: limpiar(p.otro.nombre), presentacion: limpiar(p.otro.presentacion) || null };
   if (!otro.nombre) throw new Error('Escriba el nombre del medicamento');
-  const ya = lista.find((m) => m.propio && mismoMedicamento(m, otro));
+  const ya = lista.find((m) => mismoMedicamento(m, otro));
   if (ya) return ya.id;
   const id = nuevoId();
   await registrarFila(db, usuarioId, 'medicamento', {
-    id, paciente_id: pacienteId, nombre_generico: otro.nombre, presentacion: otro.presentacion, es_parkinson: false,
+    id, paciente_id: pacienteId, nombre_generico: otro.nombre, presentacion: otro.presentacion, es_parkinson: !!p.otro.esParkinson,
   });
   await bitacora(db, usuarioId, pacienteId, 'crear', 'medicamento', id);
   return id;

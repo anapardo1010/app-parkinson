@@ -52,6 +52,21 @@ describe('medicamentos propios (spec 022)', () => {
     expect((await propios()).map((m) => m.presentacion).sort()).toEqual(['100 mg', '500 mg']);
   });
 
+  it('si lo escrito ya está en el catálogo, por su genérico o su marca, usa el del catálogo', async () => {
+    await agregarPrescripcion(db, 'usr-rosa', 'pac-rosa', receta('pramipexol', '0.5mg'));
+    await agregarPrescripcion(db, 'usr-rosa', 'pac-rosa', receta('SINEMET', '250/25 mg'));
+    expect(await propios()).toEqual([]);
+    expect((await tratamientoActual(db, 'usr-rosa', 'pac-rosa')).map((t) => [t.medicamentoId, t.esParkinson]))
+      .toEqual(expect.arrayContaining([['med-pramipexol-0-5', 1], ['med-levodopa-carbidopa-250-25', 1]]));
+  });
+
+  it('lo escrito cuenta para el Parkinson solo si la persona lo dice', async () => {
+    const otro = { nombre: 'Levodopa genérica', presentacion: null, esParkinson: true };
+    await agregarPrescripcion(db, 'usr-rosa', 'pac-rosa', { otro, cantidad: 1, unidad: 'tableta', horas: ['23:59'] });
+    expect((await propios()).map((m) => m.es_parkinson)).toEqual([1]);
+    expect(JSON.parse((await db.primero<{ carga: string }>("SELECT carga FROM cola_envio WHERE tabla = 'medicamento'"))!.carga).es_parkinson).toBe(true);
+  });
+
   it('un nombre vacío no se guarda y uno largo queda completo', async () => {
     await expect(agregarPrescripcion(db, 'usr-rosa', 'pac-rosa', receta('   ', null))).rejects.toThrow('Escriba el nombre');
     const largo = 'Ácido acetilsalicílico '.repeat(10).trim();

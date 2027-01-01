@@ -19,9 +19,11 @@ los medicamentos de la lista". Lo mismo con las especialidades de las citas.
 3. **"Otro medicamento"** siempre visible al final de los resultados (y cuando no hay resultados):
    - Nombre (obligatorio, texto libre: "Aspirina") y presentación (opcional: "100 mg").
    - Después sigue igual que uno del catálogo: cantidad, unidad y horas.
+   - Se pregunta "¿Es para el Parkinson?" (Sí / No / No sé). Solo con "Sí" cuenta en el patrón del off. Si lo escrito
+     ya está en el catálogo, se usa el del catálogo.
    - Se guarda **ligado al paciente**, no al catálogo general: nadie más lo ve.
    - Si el mismo paciente ya escribió ese nombre antes, se reutiliza (no crea otro igual).
-4. **Medicamentos que no son de Parkinson:** los de "Otro" entran a recordatorios, tomas y adherencia igual que
+4. **Medicamentos que no son de Parkinson:** los de "Otro" para otro padecimiento entran a recordatorios, tomas y adherencia igual que
    los demás. En el resumen (006) y la evolución se pueden distinguir ("Para el Parkinson" / "Otros").
 5. **Citas:** la especialidad se elige de la lista **o** con "Otra especialidad" (texto libre: "Cardiología").
    El médico y el lugar ya son texto libre; revisar que no tengan límite de caracteres que corte nombres normales.

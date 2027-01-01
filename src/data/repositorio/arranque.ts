@@ -8,6 +8,19 @@ import { anotarLoAnterior } from './cola';
 /** 7 y 8 (spec 005c): cola de envío, estado de la sincronización y descarte. 9 (spec 022): medicamentos y especialidades propios. */
 const VERSION_ACTUAL = 9;
 
+/**
+ * La versión 8 pudo bajar registros de alguien con la app más nueva sin sus columnas nuevas (spec 022).
+ *  - Citas: se olvida hasta dónde se había bajado, para pedirlas otra vez con su especialidad.
+ *  - Medicamentos escritos: se ligan a su paciente. Los que nadie usa aquí se quitan de este celular, porque quedarían
+ *    como catálogo a la vista de otra persona; si hay permiso, vuelven a bajar con su paciente.
+ */
+async function completarLoBajado(db: Db) {
+  await db.correr("DELETE FROM estado_sincronizacion WHERE tabla = 'cita'");
+  const sinDueno = "paciente_id IS NULL AND id NOT LIKE 'med-%'";
+  await db.correr(`UPDATE medicamento SET paciente_id = (SELECT p.paciente_id FROM prescripcion p WHERE p.medicamento_id = medicamento.id LIMIT 1) WHERE ${sinDueno}`);
+  await db.correr(`DELETE FROM medicamento WHERE ${sinDueno}`);
+}
+
 export async function prepararBase(db: Db) {
   const version = (await db.primero<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
   if (version < VERSION_ACTUAL) {
@@ -23,6 +36,7 @@ export async function prepararBase(db: Db) {
     }
     await db.transaccion(async () => {
       await sembrarDatosBase(db);
+      if (version >= 7 && version < 9) await completarLoBajado(db);
       // En la versión 6 ya se registraba, pero nada se subía. Antes de la 6 solo había datos ficticios.
       if (version === 6) await anotarLoAnterior(db);
     });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Campo, Cuadricula, FilaOpcion, Seccion, Selector } from '@/components/formulario';
@@ -20,6 +20,10 @@ import { notificacionesDisponibles, programarRecordatorios } from '@/notificatio
 import { useSesion } from '@/session/Sesion';
 import { espacio } from '@/theme';
 
+/** "No sé" se guarda como "No": no entra en el patrón del off. */
+type RespuestaParkinson = 'si' | 'no' | 'no_se';
+const RESPUESTAS_PARKINSON = [{ valor: 'si', texto: 'Sí' }, { valor: 'no', texto: 'No' }, { valor: 'no_se', texto: 'No sé' }];
+
 /** Agregar un medicamento. La persona lo busca o lo escribe, y elige las horas. */
 export default function NuevoMedicamento() {
   const { db, contexto, acceso, refrescar } = useSesion();
@@ -31,10 +35,16 @@ export default function NuevoMedicamento() {
   const [elegido, setElegido] = useState<MedicamentoCatalogo | 'otro' | null>(null);
   const [nombre, setNombre] = useState('');
   const [presentacion, setPresentacion] = useState('');
+  /** La búsqueda con la que se llenó "Otro": si vuelve con la misma, se conserva lo que corrigió. */
+  const [origen, setOrigen] = useState<string | null>(null);
+  const [paraParkinson, setParaParkinson] = useState<RespuestaParkinson | null>(null);
   const [cantidad, setCantidad] = useState(1);
-  const [unidad, setUnidad] = useState('tableta');
+  /** Nulo hasta que la persona la elige: mientras, se propone la del medicamento. */
+  const [unidadElegida, setUnidad] = useState<string | null>(null);
   const [horas, setHoras] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
+  /** Dos toques seguidos llegan antes de que el botón se deshabilite. */
+  const ocupado = useRef(false);
 
   useEffect(() => {
     if (!db || !contexto || !acceso) return;
@@ -54,23 +64,29 @@ export default function NuevoMedicamento() {
 
   const elegir = (m: MedicamentoCatalogo) => {
     setElegido(m);
-    setUnidad(m.presentacion?.startsWith('Parche') ? 'parche' : 'tableta');
   };
   const escribirOtro = () => {
     const escrito = texto.trim();
-    setNombre(escrito.charAt(0).toUpperCase() + escrito.slice(1));
+    if (escrito !== origen) {
+      // Es otro medicamento: nada del anterior debe quedar escrito.
+      setNombre(escrito.charAt(0).toUpperCase() + escrito.slice(1));
+      setPresentacion('');
+      setParaParkinson(null);
+      setOrigen(escrito);
+    }
     setElegido('otro');
-    setUnidad('tableta');
   };
+  const unidad = unidadElegida ?? (elegido && elegido !== 'otro' && elegido.presentacion?.startsWith('Parche') ? 'parche' : 'tableta');
   const repetido = elegido === 'otro' && medicamentos.some((m) => yaToma.has(m.id) && mismoMedicamento(m, { nombre, presentacion }));
-  const listo = elegido === 'otro' ? !!nombre.trim() && !repetido : !!elegido;
+  const listo = elegido === 'otro' ? !!nombre.trim() && !!paraParkinson && !repetido : !!elegido;
 
   const guardar = async () => {
-    if (!db || !elegido || !listo || !horas.length) return;
+    if (ocupado.current || !db || !elegido || !listo || !horas.length) return;
+    ocupado.current = true;
     setGuardando(true);
     try {
       await agregarPrescripcion(db, contexto.usuarioId, acceso.pacienteId, {
-        ...(elegido === 'otro' ? { otro: { nombre, presentacion } } : { medicamentoId: elegido.id }), cantidad, unidad, horas,
+        ...(elegido === 'otro' ? { otro: { nombre, presentacion, esParkinson: paraParkinson === 'si' } } : { medicamentoId: elegido.id }), cantidad, unidad, horas,
       });
       refrescar();
       // En el celular se programan los recordatorios con todas las horas del tratamiento.
@@ -81,6 +97,7 @@ export default function NuevoMedicamento() {
       }
       router.back();
     } catch (e) {
+      ocupado.current = false;
       setGuardando(false);
       avisar('No se pudo guardar', e instanceof Error ? e.message : String(e));
     }
@@ -106,6 +123,8 @@ export default function NuevoMedicamento() {
           <>
             <Campo etiqueta="Nombre del medicamento" valor={nombre} onCambio={setNombre} sinCorrector />
             <Campo etiqueta="Presentación, por ejemplo 100 mg" valor={presentacion} onCambio={setPresentacion} opcional sinCorrector />
+            <Secundario>¿Es para el Parkinson?</Secundario>
+            <Cuadricula opciones={RESPUESTAS_PARKINSON} elegidas={paraParkinson ? [paraParkinson] : []} onCambio={([r]) => setParaParkinson(r as RespuestaParkinson)} />
             {repetido && <Aviso>Ya lo toma. Está en su tratamiento.</Aviso>}
           </>
         )}

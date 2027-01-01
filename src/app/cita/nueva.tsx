@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Campo, Cuadricula, Seccion, Selector } from '@/components/formulario';
@@ -24,6 +24,8 @@ export default function NuevaCita() {
   const [medico, setMedico] = useState('');
   const [lugar, setLugar] = useState('');
   const [guardando, setGuardando] = useState(false);
+  /** Dos toques seguidos llegan antes de que el botón se deshabilite. */
+  const ocupado = useRef(false);
 
   useEffect(() => {
     if (!db || !contexto || !acceso) return;
@@ -40,7 +42,8 @@ export default function NuevaCita() {
   const listo = especialidad === OTRA ? !!otra.trim() : !!especialidad;
 
   const guardar = async () => {
-    if (!db || !listo || !hora) return;
+    if (ocupado.current || !db || !listo || !hora) return;
+    ocupado.current = true;
     setGuardando(true);
     try {
       await agregarCita(db, contexto.usuarioId, acceso.pacienteId, {
@@ -50,6 +53,7 @@ export default function NuevaCita() {
       refrescar();
       router.back();
     } catch (e) {
+      ocupado.current = false;
       setGuardando(false);
       avisar('No se pudo guardar', e instanceof Error ? e.message : String(e));
     }

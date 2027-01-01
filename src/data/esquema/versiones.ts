@@ -74,7 +74,7 @@ ALTER TABLE cola_envio ADD COLUMN descartado_en TEXT;
 /**
  * Versión 9 (spec 022), columna por columna porque SQLite no tiene ADD COLUMN IF NOT EXISTS (ver prepararBase).
  *  - medicamento.paciente_id: nulo en el catálogo general; con valor, lo escribió ese paciente o quien le acompaña.
- *  - medicamento.es_parkinson: separa los del Parkinson de los demás. Los propios nacen en 0.
+ *  - medicamento.es_parkinson: separa los del Parkinson de los demás. En los propios, lo que contestó la persona.
  *  - cita.especialidad_otra: la que escribió la persona cuando no está en la lista.
  */
 export const COLUMNAS_V9: [tabla: string, columna: string, definicion: string][] = [

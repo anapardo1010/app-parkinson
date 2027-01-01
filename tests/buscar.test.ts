@@ -16,6 +16,11 @@ describe('buscar un medicamento (spec 022)', () => {
     expect(ids('levodopa/carbidopa')).toContain('med-levodopa');
   });
 
+  it('encuentra aunque se escriba junto, con "+" o con palabras de enlace', () => {
+    expect(ids('pramipexol 0.5mg')).toEqual(['med-pramipexol-0-5']);
+    for (const t of ['levodopa con carbidopa', 'levodopa+carbidopa', 'levodopa y carbidopa']) expect(ids(t)).toEqual(ids('levodopa carbidopa'));
+  });
+
   it('"aspirina" no está en el catálogo, y sin texto no hay resultados', () => {
     expect(ids('aspirina')).toEqual([]);
     for (const t of ['', '   ', '/']) expect(ids(t)).toEqual([]);

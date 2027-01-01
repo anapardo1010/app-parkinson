@@ -1,4 +1,4 @@
-import { prepararBase } from '@/data/repositorio';
+import { citasProximas, prepararBase } from '@/data/repositorio';
 import { ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8 } from '@/data/esquema';
 import { idDosis } from '@/lib/id';
 import type { Db } from '@/data/db/tipos';
@@ -105,4 +105,24 @@ describe('arranque de la base local (spec 005b)', () => {
         .toEqual({ nombre_comercial: 'Azilect', es_parkinson: 1, paciente_id: null });
       expect(await db.todos('SELECT especialidad_otra FROM cita')).toEqual([]);
     });
+
+  it('de la 8 a la 9 vuelve a pedir las citas y separa lo que otra persona escribió (spec 022)', async () => {
+    const db = await crearDbPrueba();
+    for (const e of [ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8]) await db.ejecutar(e);
+    // La versión 8 bajaba lo escrito con una app más nueva sin saber de quién era ni la especialidad.
+    await db.ejecutar(`PRAGMA user_version = 8;
+      INSERT INTO unidad_dosis (codigo, etiqueta) VALUES ('tableta', 'tableta');
+      INSERT INTO usuario (id, auth_id, nombre) VALUES ('ana', 'ana', 'Ana');
+      INSERT INTO paciente (id, usuario_id, nombre_preferido) VALUES ('pac', 'ana', 'Ana');
+      INSERT INTO medicamento (id, nombre_generico) VALUES ('11111111-1111-4111-8111-111111111111', 'En uso'), ('22222222-2222-4222-8222-222222222222', 'De nadie');
+      INSERT INTO prescripcion (id, paciente_id, medicamento_id, dosis_cantidad, unidad_codigo, fecha_inicio)
+        VALUES ('pre', 'pac', '11111111-1111-4111-8111-111111111111', 1, 'tableta', '2026-12-30');
+      INSERT INTO cita (id, paciente_id, fecha_hora) VALUES ('cit', 'pac', '2030-01-04T10:00');
+      INSERT INTO estado_sincronizacion (tabla, paciente_id, ultimo_visto) VALUES ('cita', 'pac', 'x'), ('prescripcion', 'pac', 'x');`);
+    await prepararBase(db);
+    expect(await db.todos('SELECT tabla FROM estado_sincronizacion')).toEqual([{ tabla: 'prescripcion' }]);
+    expect(await db.todos("SELECT nombre_generico, paciente_id FROM medicamento WHERE id NOT LIKE 'med-%'")).toEqual([{ nombre_generico: 'En uso', paciente_id: 'pac' }]);
+    // Mientras vuelve a bajar, la cita no se muestra sin título.
+    expect((await citasProximas(db, 'ana', 'pac'))[0].especialidad).toBe('Cita médica');
+  });
 });

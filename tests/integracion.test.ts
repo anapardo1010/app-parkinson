@@ -3,7 +3,7 @@ import { canjearCodigo, crearCuenta, crearInvitacionNube, buscarCuenta } from '@
 import { FilaNube, Marca, nubeSupabase } from '@/data/nube/datos';
 import { sincronizar } from '@/data/nube/sincronizar';
 import {
-  acompanantesDe, agregarCita, agregarPrescripcion, avisosPendientes, cambiarAvisoOff, catalogoMedicamentos, citasProximas, contextoDeUsuario, deshacerRegistro, dosisEnRango,
+  acompanantesDe, agregarCita, agregarPrescripcion, avisosPendientes, cambiarAvisoOff, catalogoMedicamentos, citasProximas, contextoDeUsuario, tratamientoActual, deshacerRegistro, dosisEnRango,
   entrarConCuenta, estadoActual, guardarAplicacion, instrumentoActivo, marcarAvisoVisto, prepararBase, quitarRechazados, registrarEstado, registrarToma, resumenCola, retirarAcompanante,
   ultimaAplicacion,
 } from '@/data/repositorio';
@@ -184,10 +184,12 @@ const rango = [fechaISO(new Date()), fechaISO(sumarDias(new Date(), 3))] as cons
     // La bajada del catálogo general no trae lo de nadie, tampoco lo propio.
     expect((await ana.nube.pagina('medicamento', { pacienteId: null, desde: null, limite: 500 })).filter((m) => m.paciente_id)).toEqual([]);
     // Luis agrega otro y Ana lo recibe.
-    await agregarPrescripcion(luis.db, luis.id, pac, { otro: { nombre: 'Omeprazol', presentacion: null }, cantidad: 1, unidad: 'tableta', horas: ['23:58'] });
+    await agregarPrescripcion(luis.db, luis.id, pac, { otro: { nombre: 'Levodopa genérica', presentacion: null, esParkinson: true }, cantidad: 1, unidad: 'tableta', horas: ['23:58'] });
     await bien(luis);
     await bien(ana);
-    expect(await propios(ana, pac)).toEqual(['Aspirina', 'Omeprazol']);
+    expect(await propios(ana, pac)).toEqual(['Aspirina', 'Levodopa genérica']);
+    expect((await tratamientoActual(ana.db, ana.id, pac)).map((t) => [t.medicamento, t.esParkinson]))
+      .toEqual(expect.arrayContaining([['Aspirina', 0], ['Levodopa genérica', 1]]));
   });
 
   it('sin conexión: PostgREST de verdad se clasifica como sin internet y nada se marca como fallido', async () => {

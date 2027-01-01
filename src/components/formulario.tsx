@@ -32,7 +32,7 @@ export function FilaOpcion({ titulo, detalle, elegida, onPress }: { titulo: stri
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 18, color: elegida ? colores.blanco : colores.texto }}>{titulo}</Text>
         {detalle ? (
-          <Text style={{ fontFamily: fuentes.texto, fontSize: 15, color: elegida ? '#DCE3E8' : colores.textoSecundario }}>{detalle}</Text>
+          <Text style={{ fontFamily: fuentes.texto, fontSize: 16, color: elegida ? '#DCE3E8' : colores.textoSecundario }}>{detalle}</Text>
         ) : null}
       </View>
       {elegida && <Icono nombre="check" tamano={22} color={colores.blanco} grosor={2} />}
