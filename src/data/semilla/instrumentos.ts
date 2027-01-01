@@ -1,4 +1,4 @@
-import { idInstrumento, idOpcion, idPregunta, INSTRUMENTOS, InstrumentoConfig } from '@/features/cuestionarios/definicion';
+import { idInstrumento, idOpcion, idPregunta, INSTRUMENTOS, InstrumentoConfig, opcionesDePregunta } from '@/features/cuestionarios/definicion';
 import type { Db } from '../db/tipos';
 import { insertar } from './utilidades';
 
@@ -34,7 +34,7 @@ export async function cargarInstrumento(db: Db, inst: InstrumentoConfig) {
       etiqueta_maximo: p.etiquetaMaximo ?? null,
       obligatoria: p.obligatoria ?? true,
     });
-    for (const [j, o] of (p.opciones ?? []).entries()) {
+    for (const [j, o] of opcionesDePregunta(inst, p).entries()) {
       await insertar(db, 'opcion_respuesta', {
         id: idOpcion(preguntaId, j + 1),
         pregunta_id: preguntaId,

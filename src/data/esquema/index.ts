@@ -7,7 +7,7 @@ import { SQL_PERSONAS } from './personas';
 import { SQL_TRATAMIENTO } from './tratamiento';
 
 export { CATALOGOS } from './comunes';
-export { COLUMNAS_V9, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8, ESQUEMA_V10, ESQUEMA_V11 } from './versiones';
+export { COLUMNAS_V9, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8, ESQUEMA_V10, ESQUEMA_V11, ESQUEMA_V12 } from './versiones';
 
 /**
  * Esquema de la base de datos (versión 1), armado por secciones.

@@ -1,6 +1,6 @@
 # Spec 002 — Ánimo: diario, GDS-15 y PAS
 
-Estado: **pendiente** · Ola 2 · Depende de: 005c · Paralelo con: 014, 020 (no con 022 al mismo tiempo si los dos
+Estado: **implementado** (provisional: falta que un especialista revise textos y cortes; falta aplicar la migración 0008 y probar en Android) · Ola 2 · Depende de: 005c · Paralelo con: 014, 020 (no con 022 al mismo tiempo si los dos
 cambian el esquema local; ver `docs/agentes.md` §3)
 
 Decisión del equipo (dic 2026): el neurólogo y el psicólogo no participan por ahora. Se usan instrumentos
@@ -61,14 +61,17 @@ ocultos.
 
 ## Pruebas
 
-- [ ] Puntaje del GDS-15 con respuestas conocidas (incluidas las inversas) coincide con el cálculo manual.
-- [ ] Puntaje del PAS por partes y total.
-- [ ] Por encima del corte sale la sugerencia; por debajo, solo "Gracias". Ningún texto dice "depresión".
-- [ ] La tarjeta aparece a los 30 y 14 días, no antes; posponer la mueve un día.
-- [ ] Un acompañante no puede contestar por la persona.
-- [ ] Salir a la mitad y volver conserva las respuestas.
-- [ ] Sin internet: contestar y ver subir al reconectar.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` y `supabase test db` pasan.
+- [x] Puntaje del GDS-15 con respuestas conocidas (incluidas las inversas) coincide con el cálculo manual.
+- [x] Puntaje del PAS por partes y total.
+- [x] Por encima del corte sale la sugerencia; por debajo, solo "Gracias". Ningún texto dice "depresión".
+- [x] La tarjeta aparece a los 30 y 14 días, no antes; posponer la mueve un día.
+- [x] Un acompañante no puede contestar por la persona.
+- [x] Salir a la mitad y volver conserva las respuestas.
+- [x] Sin internet: contestar y ver subir al reconectar.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` y `supabase test db` pasan.
+
+**Al implementarlo** (detalle en `plan.md` y `fuentes.md`): el texto validado en México del GDS-15 no está publicado, así que se usa la
+traducción de la página del autor; sale como máximo un cuestionario por día; lo que queda a medias vale 7 días.
 
 ## Fuera de alcance
 

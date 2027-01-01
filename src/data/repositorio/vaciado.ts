@@ -10,6 +10,7 @@ import { guardarCuentaLocal } from './cuenta';
  * solo se borra la copia. Los hijos van antes que los padres.
  */
 const DE_PACIENTE = [
+  'cuestionario_en_curso',
   'respuesta', 'aplicacion', 'aviso_acompanante', 'registro_estado', 'registro_toma', 'dosis_programada', 'horario_toma',
   'prescripcion', 'medicamento', 'cita', 'consentimiento', 'invitacion', 'vinculo_acompanante', 'bitacora_acceso', 'cola_envio', 'estado_sincronizacion',
 ];

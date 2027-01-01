@@ -23,7 +23,7 @@ describe('arranque de la base local (spec 005b)', () => {
     expect(await contar(db, 'usuario')).toBe(0);
     expect(await contar(db, 'paciente')).toBe(0);
     expect(await contar(db, 'registro_toma')).toBe(0);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await db.primero('SELECT id FROM documento_legal WHERE id = ?', ['doc-aviso-v1'])).not.toBeNull();
     expect(await contar(db, 'medicamento')).toBeGreaterThan(0);
     expect(await contar(db, 'instrumento')).toBeGreaterThan(0);
@@ -36,7 +36,7 @@ describe('arranque de la base local (spec 005b)', () => {
     const antes = await contar(db, 'medicamento');
     await prepararBase(db);
     expect(await contar(db, 'medicamento')).toBe(antes);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
   });
 
   it('una base de la versión 5 no recibe personas nuevas', async () => {
@@ -46,7 +46,7 @@ describe('arranque de la base local (spec 005b)', () => {
     await db.ejecutar('PRAGMA user_version = 5');
     await prepararBase(db);
     expect(await contar(db, 'usuario')).toBe(0);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
   });
 
   it('una base de la versión 6 anota en la cola lo que ya se había registrado, con el id nuevo de la dosis (spec 005c)', async () => {
@@ -81,7 +81,7 @@ describe('arranque de la base local (spec 005b)', () => {
     await db.ejecutar('ALTER TABLE cola_envio DROP COLUMN descartado_en; PRAGMA user_version = 7');
     await db.correr("INSERT INTO cola_envio (usuario_id, tabla, registro_id, operacion, carga, creado_en) VALUES ('u', 'cita', 'c', 'insertar', '{}', 'x')");
     await prepararBase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await db.todos('SELECT registro_id, descartado_en FROM cola_envio')).toEqual([{ registro_id: 'c', descartado_en: null }]);
   });
 
@@ -99,7 +99,7 @@ describe('arranque de la base local (spec 005b)', () => {
         INSERT INTO paciente (id, usuario_id, nombre_preferido) VALUES ('pac', 'ana', 'Ana');
         INSERT INTO prescripcion (id, paciente_id, medicamento_id, dosis_cantidad, unidad_codigo, fecha_inicio) VALUES ('pre', 'pac', 'med-rasagilina', 1, 'tableta', '2026-12-30');`);
       await prepararBase(db);
-      expect(await version(db)).toBe(11);
+      expect(await version(db)).toBe(12);
       expect(await contar(db, 'prescripcion')).toBe(1);
       expect(await db.primero("SELECT nombre_comercial, es_parkinson, paciente_id FROM medicamento WHERE id = 'med-rasagilina'"))
         .toEqual({ nombre_comercial: 'Azilect', es_parkinson: 1, paciente_id: null });
@@ -144,7 +144,7 @@ describe('arranque de la base local (spec 005b)', () => {
       INSERT INTO estado_sincronizacion (tabla, paciente_id, ultimo_visto) VALUES ('cita', 'pac', 'x');
       PRAGMA user_version = 9`);
     await prepararBase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await db.todos("SELECT id FROM contacto_directorio WHERE id LIKE 'dir-_' AND eliminado_en IS NOT NULL")).toEqual([{ id: 'dir-1' }]);
     expect((await contactosDirectorio(db, 'PUE')).length).toBe(5);
     expect(await db.todos('SELECT id, contacto_id, comentario, estado_codigo FROM reporte_contacto')).toEqual([{ id: 'rep', contacto_id: 'dir-1', comentario: 'x', estado_codigo: null }]);
@@ -171,10 +171,31 @@ describe('arranque de la base local (spec 005b)', () => {
         ('cont-art-1', 'articulo', 'X', 'publicado'), ('cont-art-2', 'articulo', 'X', 'publicado'), ('cont-nov-1', 'novedad', 'X', 'publicado');
       PRAGMA user_version = 10`);
     await prepararBase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await db.todos("SELECT id FROM contenido WHERE id LIKE 'cont-%' AND eliminado_en IS NOT NULL ORDER BY id"))
       .toEqual([{ id: 'cont-art-1' }, { id: 'cont-art-2' }, { id: 'cont-nov-1' }, { id: 'cont-video-1' }]);
     expect((await fuentesAprende(db)).map((f) => f.titulo)).toEqual(['Resignificando el Parkinson MX']);
     expect(await contenidoCalma(db)).toHaveLength(5);
+  });
+
+  it('de la 11 a la 12 agrega los cuestionarios y lo que va a medias, sin perder datos (spec 002)', async () => {
+    const db = await crearDbPrueba();
+    await prepararBase(db);
+    await db.ejecutar(`
+      DROP TABLE cuestionario_en_curso;
+      DELETE FROM opcion_respuesta WHERE pregunta_id LIKE 'gds-15%' OR pregunta_id LIKE 'pas%';
+      DELETE FROM pregunta WHERE instrumento_id IN ('gds-15-v1', 'pas-v1');
+      DELETE FROM instrumento WHERE id IN ('gds-15-v1', 'pas-v1');
+      INSERT INTO usuario (id, auth_id, nombre) VALUES ('ana', 'ana', 'Ana');
+      INSERT INTO paciente (id, usuario_id, nombre_preferido) VALUES ('pac', 'ana', 'Ana');
+      INSERT INTO aplicacion (id, instrumento_id, paciente_id, registrado_por, fuente, completado_en, puntaje)
+        VALUES ('apl', 'animo-diario-v1', 'pac', 'ana', 'paciente', '2026-12-30T10:00', 4);
+      PRAGMA user_version = 11`);
+    await prepararBase(db);
+    expect(await version(db)).toBe(12);
+    expect(await contar(db, 'cuestionario_en_curso')).toBe(0);
+    expect(await db.todos("SELECT instrumento_id, COUNT(*) AS n FROM pregunta WHERE instrumento_id IN ('gds-15-v1', 'pas-v1') GROUP BY 1 ORDER BY 1"))
+      .toEqual([{ instrumento_id: 'gds-15-v1', n: 15 }, { instrumento_id: 'pas-v1', n: 12 }]);
+    expect(await db.todos('SELECT id, puntaje FROM aplicacion')).toEqual([{ id: 'apl', puntaje: 4 }]);
   });
 });

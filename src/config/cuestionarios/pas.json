@@ -1,0 +1,161 @@
+{
+  "codigo": "pas",
+  "nombre": "Cuestionario de preocupaciones",
+  "version": 1,
+  "tipo": "animo",
+  "frecuencia": "quincenal",
+  "quienResponde": "paciente",
+  "cadaDias": 14,
+  "licencia": "Derechos de los autores. Uso libre y gratuito, sin pedir permiso, si se cita la fuente (maastrichtuniversity.nl/node/38059, consultada el 31 de diciembre de 2026).",
+  "fuente": "Leentjens y colaboradores, 2014",
+  "cita": "Leentjens AFG, Dujardin K, Pontone GM, Starkstein SE, Weintraub D, Martinez-Martin P. The Parkinson Anxiety Scale (PAS): development and validation of a new anxiety scale. Mov Disord 2014, 29:1035-43. Versión oficial en español (Spanish for USA, M12-927), Universidad de Maastricht.",
+  "provisional": true,
+  "nota": "PROVISIONAL: falta que un especialista revise el corte. Texto literal de la versión oficial. Ver specs/002-animo/fuentes.md.",
+  "corte": {
+    "minimo": 14,
+    "provisional": true,
+    "cita": "Corte 13/14 del estudio original, citado en Lam et al., Clin Park Relat Disord 2025, 13:100387, y en Kovács et al., Behav Neurol 2017:1470149."
+  },
+  "partes": [
+    {
+      "codigo": "A",
+      "instruccion": "En las últimas cuatro semanas, ¿en qué medida ha padecido los siguientes síntomas?",
+      "opciones": [
+        {
+          "etiqueta": "Para nada o nunca",
+          "valor": 0
+        },
+        {
+          "etiqueta": "Muy levemente o en raras ocasiones",
+          "valor": 1
+        },
+        {
+          "etiqueta": "Levemente o a veces",
+          "valor": 2
+        },
+        {
+          "etiqueta": "Moderadamente o con frecuencia",
+          "valor": 3
+        },
+        {
+          "etiqueta": "Intensamente o (casi) siempre",
+          "valor": 4
+        }
+      ]
+    },
+    {
+      "codigo": "B",
+      "instruccion": "En las últimas cuatro semanas, ¿ha experimentado episodios con los síntomas siguientes?",
+      "opciones": [
+        {
+          "etiqueta": "Nunca",
+          "valor": 0
+        },
+        {
+          "etiqueta": "Rara vez",
+          "valor": 1
+        },
+        {
+          "etiqueta": "Algunas veces",
+          "valor": 2
+        },
+        {
+          "etiqueta": "Con frecuencia",
+          "valor": 3
+        },
+        {
+          "etiqueta": "Casi siempre",
+          "valor": 4
+        }
+      ]
+    },
+    {
+      "codigo": "C",
+      "instruccion": "En las últimas cuatro semanas, ¿en qué medida ha temido o ha evitado estas situaciones?",
+      "opciones": [
+        {
+          "etiqueta": "Nunca",
+          "valor": 0
+        },
+        {
+          "etiqueta": "Rara vez",
+          "valor": 1
+        },
+        {
+          "etiqueta": "Algunas veces",
+          "valor": 2
+        },
+        {
+          "etiqueta": "Con frecuencia",
+          "valor": 3
+        },
+        {
+          "etiqueta": "Casi siempre",
+          "valor": 4
+        }
+      ]
+    }
+  ],
+  "preguntas": [
+    {
+      "texto": "Sentirse ansioso o nervioso",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "Sentirse tenso o estresado",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "Ser incapaz de relajarse",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "Excesivamente preocupado por asuntos cotidianos",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "Tener miedo de que pase algo malo, o incluso lo peor",
+      "tipoRespuesta": "opcion",
+      "parte": "A"
+    },
+    {
+      "texto": "Pánico o miedo intenso",
+      "tipoRespuesta": "opcion",
+      "parte": "B"
+    },
+    {
+      "texto": "Falta de aliento",
+      "tipoRespuesta": "opcion",
+      "parte": "B"
+    },
+    {
+      "texto": "Palpitaciones o taquicardia (no relacionadas con la actividad ni el esfuerzo físico)",
+      "tipoRespuesta": "opcion",
+      "parte": "B"
+    },
+    {
+      "texto": "Miedo a perder el control",
+      "tipoRespuesta": "opcion",
+      "parte": "B"
+    },
+    {
+      "texto": "Situaciones sociales (donde uno puede ser observado y/o juzgado por otros, tales como hablar en público o charlar con desconocidos)",
+      "tipoRespuesta": "opcion",
+      "parte": "C"
+    },
+    {
+      "texto": "Sitios públicos (situaciones de las cuales puede ser bochornoso o complicado escapar, tales como colas, multitudes, puentes o el transporte público)",
+      "tipoRespuesta": "opcion",
+      "parte": "C"
+    },
+    {
+      "texto": "Determinados objetos o situaciones (tales como volar en avión, las alturas, las arañas u otros animales, las agujas o la sangre)",
+      "tipoRespuesta": "opcion",
+      "parte": "C"
+    }
+  ]
+}
