@@ -8,8 +8,9 @@ import { configDe, parteDe } from '@/features/cuestionarios/definicion';
 import { puntajePorPartes } from '@/features/cuestionarios/resultado';
 import { irSinRegreso } from '@/features/registro/navegar';
 import { avisar } from '@/lib/avisar';
+import { usePausa } from '@/lib/usePausa';
 import { useSesion } from '@/session/Sesion';
-import { colores, espacio, fuentes } from '@/theme';
+import { colores, espacio, fuentes, TOQUE_MINIMO } from '@/theme';
 
 type Paso = 'inicio' | 'preguntas' | 'fin';
 
@@ -29,7 +30,9 @@ export default function Cuestionario() {
   const [indice, setIndice] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, RespuestaNueva>>({});
   const [puntaje, setPuntaje] = useState(0);
+  const [retomada, setRetomada] = useState<number | null>(null);
   const guardando = useRef(false);
+  const listo = usePausa(paso); // "Guardar" puede aparecer donde estaba "Continuar"
 
   const usuarioId = contexto?.usuarioId;
   const pacienteId = acceso?.pacienteId;
@@ -43,6 +46,7 @@ export default function Cuestionario() {
       if (previo) {
         setRespuestas(Object.fromEntries(previo.respuestas.map((r) => [r.preguntaId, r])));
         setIndice(Math.min(previo.indice, i.preguntas.length - 1));
+        setRetomada(Math.min(previo.indice, i.preguntas.length - 1));
       }
       setPaso(configDe(i.codigo, i.version)?.partes ? 'inicio' : 'preguntas');
       setInst(i);
@@ -75,7 +79,7 @@ export default function Cuestionario() {
   if (paso === 'fin' && config) {
     return (
       <Pantalla sinPestanas>
-        <FinCuestionario inst={config} puntaje={puntaje} onSalir={salir} />
+        <FinCuestionario inst={config} puntaje={puntaje} onSalir={() => irSinRegreso('/hoy')} />
       </Pantalla>
     );
   }
@@ -128,7 +132,7 @@ export default function Cuestionario() {
           <Enlace texto="Omitir por ahora" onPress={salir} />
         </View>
       ) : (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: TOQUE_MINIMO }}>
           <Enlace texto={indice === 0 ? 'Salir' : 'Atrás'} icono="atras" onPress={() => (indice === 0 ? salir() : irA(indice - 1))} />
           {indice > 0 && !alEntrar && <Enlace texto="Salir" onPress={salir} />}
         </View>
@@ -140,6 +144,7 @@ export default function Cuestionario() {
         </View>
       )}
       <View style={{ gap: 10, marginTop: espacio.s }}>
+        {retomada === indice && !config?.partes && <Secundario>Continúa donde se quedó.</Secundario>}
         <Secundario>{`Pregunta ${indice + 1} de ${inst.preguntas.length}`}</Secundario>
         <View style={{ height: 4, borderRadius: 2, backgroundColor: colores.borde }}>
           <View style={{ height: 4, borderRadius: 2, width: `${((indice + 1) / inst.preguntas.length) * 100}%`, backgroundColor: colores.coralBoton }} />
@@ -193,7 +198,7 @@ export default function Cuestionario() {
         {inst.provisional && !config?.partes ? <Aviso>Preguntas provisionales de ejemplo. Las definitivas las definirán los especialistas.</Aviso> : null}
         <Boton
           texto={ultima ? 'Guardar' : 'Siguiente'}
-          deshabilitado={!elegida}
+          deshabilitado={!elegida || !listo}
           onPress={() => (ultima ? terminar() : irA(indice + 1))}
         />
       </View>

@@ -159,4 +159,25 @@ describe('arranque de la base local (spec 005b)', () => {
     expect(await contar(db, 'contacto_directorio')).toBe(antes);
     expect(await contar(db, 'reporte_contacto')).toBe(1);
   });
+
+  it('de la 10 a la 11 agrega los cuestionarios y lo que va a medias, sin perder datos (spec 002)', async () => {
+    const db = await crearDbPrueba();
+    await prepararBase(db);
+    await db.ejecutar(`
+      DROP TABLE cuestionario_en_curso;
+      DELETE FROM opcion_respuesta WHERE pregunta_id LIKE 'gds-15%' OR pregunta_id LIKE 'pas%';
+      DELETE FROM pregunta WHERE instrumento_id IN ('gds-15-v1', 'pas-v1');
+      DELETE FROM instrumento WHERE id IN ('gds-15-v1', 'pas-v1');
+      INSERT INTO usuario (id, auth_id, nombre) VALUES ('ana', 'ana', 'Ana');
+      INSERT INTO paciente (id, usuario_id, nombre_preferido) VALUES ('pac', 'ana', 'Ana');
+      INSERT INTO aplicacion (id, instrumento_id, paciente_id, registrado_por, fuente, completado_en, puntaje)
+        VALUES ('apl', 'animo-diario-v1', 'pac', 'ana', 'paciente', '2026-12-30T10:00', 4);
+      PRAGMA user_version = 10`);
+    await prepararBase(db);
+    expect(await version(db)).toBe(11);
+    expect(await contar(db, 'cuestionario_en_curso')).toBe(0);
+    expect(await db.todos("SELECT instrumento_id, COUNT(*) AS n FROM pregunta WHERE instrumento_id IN ('gds-15-v1', 'pas-v1') GROUP BY 1 ORDER BY 1"))
+      .toEqual([{ instrumento_id: 'gds-15-v1', n: 15 }, { instrumento_id: 'pas-v1', n: 12 }]);
+    expect(await db.todos('SELECT id, puntaje FROM aplicacion')).toEqual([{ id: 'apl', puntaje: 4 }]);
+  });
 });

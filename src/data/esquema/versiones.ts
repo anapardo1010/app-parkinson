@@ -107,6 +107,7 @@ ALTER TABLE reporte_contacto_v10 RENAME TO reporte_contacto;
 /**
  * Versión 11 (spec 002). Solo existe en el celular: nunca se sube.
  *  - respuestas: lo contestado de un cuestionario a medias (JSON). Se vacía al terminar.
+ *  - empezado_en: cuándo se contestó la primera. Desde ahí vence, aunque se siga avanzando.
  *  - pospuesto_hasta: la tarjeta de Hoy no sale antes de ese día.
  */
 export const ESQUEMA_V11 = `
@@ -116,8 +117,8 @@ CREATE TABLE IF NOT EXISTS cuestionario_en_curso (
   instrumento_id  TEXT NOT NULL,
   indice          INTEGER NOT NULL DEFAULT 0,
   respuestas      TEXT,
+  empezado_en     TEXT,
   pospuesto_hasta TEXT,
-  actualizado_en  TEXT NOT NULL,
   PRIMARY KEY (usuario_id, paciente_id, instrumento_id)
 );
 `;

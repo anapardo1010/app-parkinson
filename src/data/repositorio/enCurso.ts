@@ -18,11 +18,11 @@ export type EnCurso = { indice: number; respuestas: RespuestaNueva[] };
 const diasDespues = (fecha: string, dias: number) => fechaISO(sumarDias(aFecha(fecha.slice(0, 10)), dias));
 
 async function leer(db: Db, usuarioId: string, pacienteId: string, instrumentoId: string, hoy: string): Promise<EnCurso | null> {
-  const f = await db.primero<{ indice: number; respuestas: string | null; actualizado_en: string }>(
-    'SELECT indice, respuestas, actualizado_en FROM cuestionario_en_curso WHERE usuario_id = ? AND paciente_id = ? AND instrumento_id = ?',
+  const f = await db.primero<{ indice: number; respuestas: string | null; empezado_en: string | null }>(
+    'SELECT indice, respuestas, empezado_en FROM cuestionario_en_curso WHERE usuario_id = ? AND paciente_id = ? AND instrumento_id = ?',
     [usuarioId, pacienteId, instrumentoId],
   );
-  if (!f?.respuestas || diasDespues(f.actualizado_en, DIAS_A_MEDIAS) <= hoy) return null;
+  if (!f?.respuestas || !f.empezado_en || diasDespues(f.empezado_en, DIAS_A_MEDIAS) <= hoy) return null;
   return { indice: f.indice, respuestas: JSON.parse(f.respuestas) };
 }
 
@@ -33,12 +33,15 @@ export async function leerEnCurso(db: Db, usuarioId: string, pacienteId: string,
 
 export async function guardarEnCurso(db: Db, usuarioId: string, pacienteId: string, instrumentoId: string, { indice, respuestas }: EnCurso) {
   await exigir(db, usuarioId, pacienteId, 'registrar');
-  await db.correr(
-    `INSERT INTO cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, indice, respuestas, actualizado_en) VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(usuario_id, paciente_id, instrumento_id) DO UPDATE SET
-       indice = excluded.indice, respuestas = excluded.respuestas, actualizado_en = excluded.actualizado_en`,
-    [usuarioId, pacienteId, instrumentoId, indice, JSON.stringify(respuestas), localAhora()],
-  );
+  await db.transaccion(async () => {
+    const sigue = await leer(db, usuarioId, pacienteId, instrumentoId, fechaISO(new Date()));
+    await db.correr(
+      `INSERT INTO cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, indice, respuestas, empezado_en) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(usuario_id, paciente_id, instrumento_id) DO UPDATE SET
+         indice = excluded.indice, respuestas = excluded.respuestas${sigue ? '' : ', empezado_en = excluded.empezado_en'}`,
+      [usuarioId, pacienteId, instrumentoId, indice, JSON.stringify(respuestas), localAhora()],
+    );
+  });
 }
 
 const activo = (db: Db, codigo: string) =>
@@ -81,9 +84,9 @@ export async function posponerCuestionario(db: Db, usuarioId: string, pacienteId
   await exigir(db, usuarioId, pacienteId, 'registrar');
   const inst = await activo(db, codigo);
   if (!inst) return;
-  await db.correr(
-    `INSERT INTO cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, pospuesto_hasta, actualizado_en) VALUES (?, ?, ?, ?, ?)
+  await db.transaccion(() => db.correr(
+    `INSERT INTO cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, pospuesto_hasta) VALUES (?, ?, ?, ?)
      ON CONFLICT(usuario_id, paciente_id, instrumento_id) DO UPDATE SET pospuesto_hasta = excluded.pospuesto_hasta`,
-    [usuarioId, pacienteId, inst.id, hasta, localAhora()],
-  );
+    [usuarioId, pacienteId, inst.id, hasta],
+  ));
 }

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { InsigniaQuien } from '@/components/Encabezado';
 import { Icono } from '@/components/Icono';
 import { BarraProgreso } from '@/components/graficas';
@@ -41,6 +41,9 @@ export default function Hoy() {
   const { db, contexto, acceso, refrescar, sesionVencida } = useSesion();
   const [deshacer, setDeshacer] = useState<{ texto: string; accion: () => Promise<void> } | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  // Dos toques seguidos no abren dos veces el cuestionario. Se libera al volver a esta pantalla.
+  const abriendo = useRef(false);
+  useFocusEffect(useCallback(() => { abriendo.current = false; }, []));
   const ahora = new Date();
   const hoy = fechaISO(ahora);
   const fuente = acceso?.rol === 'paciente' ? 'paciente' : 'observado';
@@ -269,7 +272,11 @@ export default function Hoy() {
         {datos?.cuestionario && (
           <TarjetaCuestionario
             aMedias={datos.cuestionario.aMedias}
-            onContestar={() => router.push(`/cuestionario/${datos.cuestionario!.codigo}`)}
+            onContestar={() => {
+              if (abriendo.current) return;
+              abriendo.current = true;
+              router.push(`/cuestionario/${datos.cuestionario!.codigo}`);
+            }}
             onPosponer={() => posponer(datos.cuestionario!.codigo)}
           />
         )}
@@ -304,7 +311,7 @@ export default function Hoy() {
             backgroundColor: colores.texto, borderRadius: 14, paddingLeft: 16, paddingRight: 6, minHeight: 56,
           }}
         >
-          <Text style={{ flex: 1, fontFamily: fuentes.texto, fontSize: 15, color: colores.blanco }}>{deshacer.texto}</Text>
+          <Text style={{ flex: 1, fontFamily: fuentes.texto, fontSize: 16, color: colores.blanco }}>{deshacer.texto}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={async () => {
@@ -312,7 +319,7 @@ export default function Hoy() {
               setDeshacer(null);
               refrescar();
             }}
-            style={{ minHeight: 48, paddingHorizontal: 14, justifyContent: 'center' }}
+            style={{ minHeight: 56, paddingHorizontal: 14, justifyContent: 'center' }}
           >
             <Text style={{ fontFamily: fuentes.textoFuerte, fontSize: 16, color: '#FFB4AE' }}>Deshacer</Text>
           </Pressable>

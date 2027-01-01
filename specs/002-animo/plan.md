@@ -42,23 +42,23 @@ decide puntaje, mensaje y cuándo toca. Lo que está a medias y lo pospuesto viv
 Archivos: `src/config/cuestionarios/{gds-15,pas}.json`, `src/features/cuestionarios/definicion.ts`, `resultado.ts`, `src/data/semilla/instrumentos.ts`; `tests/cuestionarios.test.ts`.
 - `InstrumentoConfig` + `partes?`, `corte?`, `cadaDias?`, `fuente?`, `cita?`; `PreguntaConfig` + `parte?`, `inversa?`.
 - `opcionesDePregunta(inst, p): OpcionConfig[]` · `puntajePorPartes(inst, valores): { total, partes }` · `mensajeFinal(inst, puntaje): string`
-- [ ] Pruebas: GDS todo "Sí" = 10 y todo "No" = 5; PAS por partes (20, 16, 12) y total 48; 5/6 y 13/14 cambian el mensaje; sin palabras prohibidas.
+- [x] Pruebas: GDS todo "Sí" = 10 y todo "No" = 5; PAS por partes (20, 16, 12) y total 48; 5/6 y 13/14 cambian el mensaje; sin palabras prohibidas.
 
 ### T2 · Base local versión 11 y migración 0007
 Archivos: `esquema/versiones.ts`, `esquema/index.ts`, `repositorio/arranque.ts`, `vaciado.ts`; `supabase/migrations/0007_cuestionarios_animo.sql`, `supabase/tests/06`, `11_cuestionarios.test.sql`.
-- Tabla local `cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, indice, respuestas, pospuesto_hasta, actualizado_en)`.
-- [ ] Pruebas: de la 10 a la 11; vaciar la quita; la migración da las mismas preguntas y opciones que los JSON; pgTAP: el acompañante no puede, la persona sí.
+- Tabla local `cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, indice, respuestas, empezado_en, pospuesto_hasta)`.
+- [x] Pruebas: de la 10 a la 11; vaciar la quita; la migración da las mismas preguntas y opciones que los JSON; pgTAP: el acompañante no puede, la persona sí.
 
 ### T3 · Repositorio
 Archivos: `repositorio/cuestionarios.ts`, `repositorio/enCurso.ts`.
 - `guardarAplicacion` rechaza a quien no es la persona si `quien_responde = 'paciente'`, y vacía lo que estaba a medias.
 - `leerEnCurso` · `guardarEnCurso` · `cuestionarioPendiente(db, u, p, hoy): { codigo, aMedias } | null` · `posponerCuestionario(db, u, p, codigo, hasta | null)`
-- [ ] Pruebas: día 2 no, día 3 sí; 29/30 y 13/14 días; posponer y deshacer; acompañante no; a medias; 7 días; sin internet y subir.
+- [x] Pruebas: día 2 no, día 3 sí; 29/30 y 13/14 días; posponer y deshacer; acompañante no; a medias; 7 días; sin internet y subir.
 
 ### T4 · Pantallas
 Archivos: `cuestionario/[codigo].tsx`, `components/cuestionario.tsx`, `(tabs)/hoy.tsx`, `(tabs)/evolucion.tsx`.
-- [ ] Inicio (quién contesta), preguntas, final con mensaje y línea de ayuda; tarjeta en Hoy; renglón en Evolución; nota del diario.
-- [ ] Navegador: recorrido completo, salir y volver, 360 px de ancho, sin errores en consola.
+- [x] Inicio (quién contesta), preguntas, final con mensaje y línea de ayuda; tarjeta en Hoy; renglón en Evolución; nota del diario.
+- [x] Navegador: recorrido completo, salir y volver, 360 px de ancho, sin errores en consola.
 
 ### T5 · Cierre
-- [ ] Integrar `main`, renumerar si hace falta, typecheck, lint, pruebas, pgTAP, integración, revisión, tablero y PR.
+- [x] Integrar `main`, renumerar si hace falta, typecheck, lint, pruebas, pgTAP, integración, revisión, tablero y PR.

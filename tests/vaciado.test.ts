@@ -20,7 +20,7 @@ describe('vaciar el celular (spec 005c)', () => {
 
   it('al salir no queda ningún dato de personas y sigue lo que publica el equipo', async () => {
     expect(await n(db, 'registro_toma')).toBeGreaterThan(0);
-    await db.correr("INSERT INTO cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, respuestas, actualizado_en) VALUES ('usr-maria', 'pac-maria', 'gds-15-v1', '[]', 'x')");
+    await db.correr("INSERT INTO cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, respuestas) VALUES ('usr-maria', 'pac-maria', 'gds-15-v1', '[]')");
     await vaciarDatos(db);
     for (const t of [...TABLAS.filter((x) => !DEL_EQUIPO.includes(x)), 'cola_envio', 'estado_sincronizacion', 'cuestionario_en_curso']) expect([t, await n(db, t)]).toEqual([t, 0]);
     for (const t of ['medicamento', 'instrumento', 'contacto_directorio']) expect(await n(db, t)).toBeGreaterThan(0);

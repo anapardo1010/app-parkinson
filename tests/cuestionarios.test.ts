@@ -158,6 +158,14 @@ describe('cuestionarios en la base (spec 002)', () => {
     await guardarEnCurso(db, ANA, PACIENTE, 'pas-v1', { indice: 2, respuestas: [] });
     expect(await leerEnCurso(db, ANA, PACIENTE, 'pas-v1', dia(6))).not.toBeNull();
     expect(await leerEnCurso(db, ANA, PACIENTE, 'pas-v1', dia(7))).toBeNull();
+    // Avanzar otro día no alarga el plazo; empezar después de vencido, sí.
+    const empezo = (n: number) => db.correr('UPDATE cuestionario_en_curso SET empezado_en = ?', [`${dia(n)}T10:00`]);
+    await empezo(-5);
+    await guardarEnCurso(db, ANA, PACIENTE, 'pas-v1', { indice: 3, respuestas: [] });
+    expect(await leerEnCurso(db, ANA, PACIENTE, 'pas-v1', dia(2))).toBeNull();
+    await empezo(-9);
+    await guardarEnCurso(db, ANA, PACIENTE, 'pas-v1', { indice: 0, respuestas: [] });
+    expect(await leerEnCurso(db, ANA, PACIENTE, 'pas-v1', dia(2))).not.toBeNull();
     await expect(leerEnCurso(db, 'otra-persona', PACIENTE, 'pas-v1')).rejects.toThrow(AccesoDenegado);
     await conLuis(db);
     expect(await leerEnCurso(db, LUIS, PACIENTE, 'pas-v1')).toBeNull();

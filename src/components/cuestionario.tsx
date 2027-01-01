@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { LINEA_DE_LA_VIDA } from '@/config/ayuda';
 import type { InstrumentoConfig } from '@/features/cuestionarios/definicion';
 import { mensajeFinal } from '@/features/cuestionarios/resultado';
 import { enlaceLlamar } from '@/features/directorio/enlaces';
 import { avisar } from '@/lib/avisar';
+import { usePausa } from '@/lib/usePausa';
 import { colores, espacio, fuentes, radio, TOQUE_MINIMO } from '@/theme';
 import { Icono } from './Icono';
 import { Aviso, Boton, Cuerpo, Enlace, Secundario, Titulo } from './ui';
@@ -47,17 +47,10 @@ export function InicioCuestionario({ inst, aMedias, onEmpezar }: { inst: Instrum
   );
 }
 
-/** "Volver a Hoy" queda donde estaba "Guardar": con temblor, un segundo toque se saltaría el mensaje. */
-const PAUSA_MS = 1000;
-
 /** Al terminar. Nunca muestra el puntaje. La línea de ayuda sale siempre, para no revelar el resultado. */
 export function FinCuestionario({ inst, puntaje, onSalir }: { inst: InstrumentoConfig; puntaje: number; onSalir: () => void }) {
   const { telefono, texto } = LINEA_DE_LA_VIDA;
-  const [listo, setListo] = useState(false);
-  useEffect(() => {
-    const reloj = setTimeout(() => setListo(true), PAUSA_MS);
-    return () => clearTimeout(reloj);
-  }, []);
+  const listo = usePausa('fin'); // "Volver a Hoy" queda donde estaba "Guardar"
   return (
     <>
       <View accessibilityLiveRegion="polite" style={{ gap: espacio.m, marginTop: espacio.xl }}>

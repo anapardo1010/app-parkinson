@@ -60,7 +60,7 @@ export async function guardarAplicacion(
     }
     // Lo que iba a medias (enCurso.ts) ya quedó en `respuesta`.
     await db.correr(
-      `UPDATE cuestionario_en_curso SET indice = 0, respuestas = NULL, pospuesto_hasta = NULL
+      `UPDATE cuestionario_en_curso SET indice = 0, respuestas = NULL, empezado_en = NULL, pospuesto_hasta = NULL
         WHERE usuario_id = ? AND paciente_id = ? AND instrumento_id = ?`,
       [usuarioId, pacienteId, instrumentoId],
     );
