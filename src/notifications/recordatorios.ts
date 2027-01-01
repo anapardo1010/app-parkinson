@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { CANAL_APOYO } from '../../supabase/functions/_compartido/avisos';
+import { esDeOtraCuenta } from './dispositivo';
 import { estadoAvisos, pedirAvisos, pedirPuntualidad } from './permisos';
 
 /**
@@ -14,6 +16,10 @@ export const ACCION_POSPONER = 'posponer';
 /** Canales de Android: la persona puede cambiar el sonido de cada uno en los ajustes del celular. */
 export const CANAL_DOSIS = 'recordatorios-medicamento';
 export const CANAL_OFF = 'avisos-off';
+/** Avisos de apoyo al acompañante (spec 015). Canal nuevo: Android no deja cambiar el sonido de un canal ya creado. */
+export { CANAL_APOYO };
+/** Sonido propio, distinto del de los recordatorios (provisional). Se agrega al APK con el plugin de expo-notifications. */
+export const SONIDO_APOYO = 'apoyo.wav';
 /** Android no la retrasa si la persona permitió las alarmas; sin ese permiso, llega a una hora aproximada. */
 const PUNTUAL = 'alarmClock' as const;
 // eslint-disable-next-line import/namespace -- sí existe (lo confirma TypeScript); la regla no ve los enum del paquete
@@ -24,12 +30,11 @@ const disponible = Platform.OS !== 'web';
 export async function configurarNotificaciones() {
   if (!disponible) return;
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
+    // Un aviso de apoyo de una cuenta que ya salió de este celular no se muestra (spec 015).
+    handleNotification: async (n) => {
+      const mostrar = !esDeOtraCuenta(n.request.content.data);
+      return { shouldShowBanner: mostrar, shouldShowList: mostrar, shouldPlaySound: mostrar, shouldSetBadge: false };
+    },
   });
   // Sin `sound` usan el sonido de notificaciones del celular.
   // Los canales van primero: sin ellos, Android 13+ no muestra la pregunta del permiso.
@@ -38,6 +43,10 @@ export async function configurarNotificaciones() {
   });
   await Notifications.setNotificationChannelAsync(CANAL_OFF, {
     name: 'Avisos de off', importance: ALTA(),
+  });
+  await Notifications.setNotificationChannelAsync(CANAL_APOYO, {
+    name: 'Avisos de su familiar', description: 'Cuando la persona que acompaña pide apoyo',
+    importance: ALTA(), sound: SONIDO_APOYO, vibrationPattern: [0, 500, 250, 500],
   });
   // Abren la app: con la app cerrada, una acción que no la abre se pierde y la toma no queda registrada.
   await Notifications.setNotificationCategoryAsync(CATEGORIA_DOSIS, [

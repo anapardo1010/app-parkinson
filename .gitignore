@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase (spec 015): llega por EAS, nunca al repositorio
+google-services.json
+*-firebase-adminsdk-*.json

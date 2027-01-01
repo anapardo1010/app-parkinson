@@ -1,7 +1,11 @@
 import {
   acompanantesDe,
   avisadosDeRegistro,
+  avisoRecibido,
   avisosPendientes,
+  avisosQueRecibe,
+  avisosSinSubir,
+  guardarTelefono,
   cambiarAvisoOff,
   contenidoCalma,
   fuentesAprende,
@@ -163,6 +167,61 @@ describe('estado off en la base de datos', () => {
     expect(calma[0].tipo).toBe('respiracion');
     expect(calma.map((c) => c.tipo)).toContain('juego');
     expect((await fuentesAprende(db)).some((c) => c.id.startsWith('calma-'))).toBe(false);
+  });
+});
+
+describe('avisos reales al acompañante (spec 015)', () => {
+  let db: Db;
+  beforeEach(async () => {
+    db = await crearDbDemo();
+  });
+
+  it('el aviso se abre solo en el celular de quien lo recibe', async () => {
+    await registrarEstado(db, 'usr-maria', 'pac-maria', 'off');
+    const [pendiente] = await avisosPendientes(db, 'usr-juan');
+    expect(await avisoRecibido(db, 'usr-juan', pendiente.id)).toMatchObject({ id: pendiente.id, paciente: 'María', sigueEnOff: true });
+    expect(await avisoRecibido(db, 'usr-laura', pendiente.id)).toBeNull();
+    expect(await avisoRecibido(db, 'usr-juan', 'no-existe')).toBeNull();
+  });
+
+  it('un aviso ya visto se sigue pudiendo abrir desde la notificación', async () => {
+    await registrarEstado(db, 'usr-maria', 'pac-maria', 'off');
+    const [pendiente] = await avisosPendientes(db, 'usr-juan');
+    await marcarAvisoVisto(db, 'usr-juan', pendiente.id);
+    expect(await avisoRecibido(db, 'usr-juan', pendiente.id)).toMatchObject({ visto: true });
+  });
+
+  it('el aviso trae el teléfono que la persona escribió, para llamarle', async () => {
+    await registrarEstado(db, 'usr-maria', 'pac-maria', 'off');
+    const [sinTelefono] = await avisosPendientes(db, 'usr-juan');
+    expect(sinTelefono.telefono).toBeNull();
+    await guardarTelefono(db, 'usr-maria', '222 123 4567');
+    const [conTelefono] = await avisosPendientes(db, 'usr-juan');
+    expect(conTelefono.telefono).toBe('2221234567');
+  });
+
+  it('guardar el teléfono lo manda a la nube, solo ese dato', async () => {
+    await guardarTelefono(db, 'usr-maria', '+52 222 123 4567');
+    const fila = await db.primero<{ tabla: string; operacion: string; carga: string }>(
+      "SELECT tabla, operacion, carga FROM cola_envio WHERE tabla = 'usuario' ORDER BY id DESC LIMIT 1");
+    expect(fila).toMatchObject({ tabla: 'usuario', operacion: 'actualizar' });
+    expect(JSON.parse(fila!.carga)).toEqual({ telefono: '+522221234567' });
+    await guardarTelefono(db, 'usr-maria', '');
+    expect((await db.primero<{ telefono: string | null }>("SELECT telefono FROM usuario WHERE id = 'usr-maria'"))?.telefono).toBeNull();
+    await expect(guardarTelefono(db, 'usr-maria', '123')).rejects.toThrow('teléfono');
+  });
+
+  it('cuenta los avisos de un off que todavía no suben', async () => {
+    const { id } = await registrarEstado(db, 'usr-maria', 'pac-maria', 'off');
+    expect(await avisosSinSubir(db, id)).toBe(1);
+    await db.correr("UPDATE cola_envio SET enviado_en = '2027-01-01T00:00:00Z' WHERE tabla = 'aviso_acompanante'");
+    expect(await avisosSinSubir(db, id)).toBe(0);
+  });
+
+  it('sabe de quién recibe avisos cada acompañante', async () => {
+    expect(await avisosQueRecibe(db, 'usr-juan')).toEqual([{ pacienteId: 'pac-maria', nombre: 'María' }]);
+    expect(await avisosQueRecibe(db, 'usr-laura')).toEqual([]);
+    expect(await avisosQueRecibe(db, 'usr-maria')).toEqual([]);
   });
 });
 

@@ -1,8 +1,9 @@
 import * as Notifications from 'expo-notifications';
 import { preguntar } from '@/lib/avisar';
-import { pedirAvisos } from '@/notifications/permisos';
+import { fijarDestinatario } from '@/notifications/dispositivo';
+import { pedirAvisos, pedirAvisosApoyo } from '@/notifications/permisos';
 import {
-  actualizarRecordatorios, CANAL_DOSIS, CANAL_OFF, CATEGORIA_DOSIS, configurarNotificaciones, hayRecordatorios, ofrecerRecordatorios, olvidarAviso, posponer, programarAvisoOff,
+  actualizarRecordatorios, CANAL_APOYO, CANAL_DOSIS, CANAL_OFF, CATEGORIA_DOSIS, configurarNotificaciones, hayRecordatorios, ofrecerRecordatorios, olvidarAviso, posponer, programarAvisoOff,
   programarPrueba, programarRecordatorios, rearmarRecordatorios,
 } from '@/notifications/recordatorios';
 
@@ -52,6 +53,23 @@ describe('canales de Android (spec 018a)', () => {
     await configurarNotificaciones();
     expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(CANAL_DOSIS, expect.objectContaining({ name: 'Recordatorios de medicamento', importance: 6 }));
     expect(N.setNotificationChannelAsync).toHaveBeenCalledWith(CANAL_OFF, expect.objectContaining({ importance: 6 }));
+  });
+
+  it('los avisos de apoyo tienen su propio canal con su propio sonido, sin decir "off" (spec 015)', async () => {
+    await configurarNotificaciones();
+    const canal = N.setNotificationChannelAsync.mock.calls.find(([id]) => id === CANAL_APOYO)?.[1];
+    expect(canal).toEqual(expect.objectContaining({ importance: 6, sound: 'apoyo.wav' }));
+    expect(`${canal?.name} ${canal?.description}`.toLowerCase()).not.toMatch(/\boff\b|parkinson/);
+  });
+
+  it('no muestra un aviso de apoyo de una cuenta que ya salió de este celular (spec 015)', async () => {
+    await configurarNotificaciones();
+    const { handleNotification } = N.setNotificationHandler.mock.calls[0][0]!;
+    const aviso = (destino: string) => ({ request: { content: { data: { tipo: 'aviso_apoyo', destino } } } }) as never;
+    fijarDestinatario('beto');
+    expect(await handleNotification(aviso('beto'))).toEqual(expect.objectContaining({ shouldShowBanner: true, shouldPlaySound: true }));
+    expect(await handleNotification(aviso('fabio'))).toEqual(expect.objectContaining({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false }));
+    fijarDestinatario(null);
   });
 
   it('las acciones abren la app: con la app cerrada, de otro modo la toma se pierde', async () => {
@@ -131,6 +149,22 @@ describe('permisos', () => {
     expect(await programarRecordatorios('p1', ['08:00'])).toBe(false);
     expect(N.requestPermissionsAsync).not.toHaveBeenCalled();
     expect(programadas.size).toBe(0);
+  });
+
+  it('al acompañante se le explica para qué son los avisos de apoyo, sin hablar de medicamentos (spec 015)', async () => {
+    N.getPermissionsAsync.mockResolvedValue(no);
+    N.requestPermissionsAsync.mockResolvedValue(si);
+    expect(await pedirAvisosApoyo('María')).toBe(true);
+    const [titulo, texto] = pregunta.mock.calls[0];
+    expect(`${titulo} ${texto}`).toContain('María necesite apoyo');
+    expect(`${titulo} ${texto}`.toLowerCase()).not.toMatch(/medicamento|\boff\b|parkinson/);
+  });
+
+  it('"Ahora no" al aviso de apoyo tampoco gasta el permiso', async () => {
+    N.getPermissionsAsync.mockResolvedValue(no);
+    pregunta.mockResolvedValue(false);
+    expect(await pedirAvisosApoyo('María')).toBe(false);
+    expect(N.requestPermissionsAsync).not.toHaveBeenCalled();
   });
 
   it('si el celular ya no deja preguntar, no se insiste', async () => {

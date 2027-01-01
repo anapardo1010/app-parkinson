@@ -1,7 +1,8 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Network from 'expo-network';
+import * as Notifications from 'expo-notifications';
 import { abrirConexion } from '@/data/db/conexion';
 import type { Db } from '@/data/db/tipos';
 import { nubeConfigurada, obtenerNube } from '@/data/nube/cliente';
@@ -11,11 +12,13 @@ import { nubeSupabase } from '@/data/nube/datos';
 import { crearMotor, Motor } from '@/data/nube/motor';
 import { recordatoriosAlDia, Resultado, sincronizar } from '@/data/nube/sincronizar';
 import {
-  AccesoPaciente, contextoDeUsuario, ContextoUsuario, entrarConCuenta, prepararBase, prepararDosis, tratamientoActual, vaciarDatos,
+  AccesoPaciente, avisosQueRecibe, contextoDeUsuario, ContextoUsuario, entrarConCuenta, prepararBase, prepararDosis, tratamientoActual, vaciarDatos,
 } from '@/data/repositorio';
 import { escucharCola } from '@/data/repositorio/cola';
 import { irSinRegreso } from '@/features/registro/navegar';
 import { avisar } from '@/lib/avisar';
+import { fijarDestinatario, LlamarRpc, registrarDispositivo, soltarDispositivo } from '@/notifications/dispositivo';
+import { pedirAvisosApoyo } from '@/notifications/permisos';
 import { actualizarRecordatorios, ofrecerRecordatorios, quitarRecordatorios, quitarTodo, rearmarRecordatorios } from '@/notifications/recordatorios';
 import { abrirSesion } from './abrirSesion';
 import { guardarUsuarioActivo, leerUsuarioActivo } from './usuarioActivo';
@@ -53,6 +56,8 @@ type ValorSesion = {
 };
 
 const Contexto = createContext<ValorSesion | null>(null);
+
+const rpcNube: LlamarRpc = (fn, args) => obtenerNube().rpc(fn, args);
 
 async function sesionDeNube() {
   if (!nubeConfigurada()) return null;
@@ -124,9 +129,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     await alTerminarEnCurso.current.catch(() => {});
     // Los recordatorios son de esta persona: no deben seguir sonando para quien entre después.
     await quitarTodo().catch(() => {});
+    fijarDestinatario(null);
     // Primero se vacía: cerrar la sesión en la nube puede tardar sin internet.
     if (db) await vaciarDatos(db);
-    if (nubeConfigurada()) await cerrarSesionNube(obtenerNube());
+    if (nubeConfigurada()) {
+      // Con la sesión todavía abierta: este celular deja de recibir los avisos de apoyo de esta cuenta (spec 015).
+      await soltarDispositivo(rpcNube).catch(() => {});
+      await cerrarSesionNube(obtenerNube());
+    }
     await guardarUsuarioActivo(null);
     setContexto(null);
     setPacienteId(null);
@@ -150,9 +160,25 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   const usuarioId = contexto?.usuarioId ?? null;
   useEffect(() => {
+    fijarDestinatario(usuarioId);
+  }, [usuarioId]);
+
+  useEffect(() => {
     if (!db || !usuarioId || !nubeConfigurada()) return;
     let dentro = true;
     const nube = nubeSupabase(obtenerNube());
+    /** Se ofrece una vez por sesión: si dice "Ahora no", no se insiste en cada sincronización. */
+    let ofrecioAvisos = false;
+
+    /** Avisos de apoyo (spec 015): que la nube sepa a qué celular avisarle. Nunca detiene la sincronización. */
+    const celularAlDia = async () => {
+      const resultado = await registrarDispositivo(rpcNube, usuarioId);
+      if (resultado !== 'sin_permiso' || ofrecioAvisos || !dentro) return;
+      const [quien] = await avisosQueRecibe(db, usuarioId);
+      if (!quien) return;
+      ofrecioAvisos = true;
+      if ((await pedirAvisosApoyo(quien.nombre)) && dentro) await registrarDispositivo(rpcNube, usuarioId, { forzar: true });
+    };
 
     const alTerminar = async (r: Resultado) => {
       if (r.estado === 'cancelada') return;
@@ -164,6 +190,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         setCorreoSesion(null);
       }
       if (r.estado === 'bloqueada') {
+        fijarDestinatario(null);
         await quitarTodo().catch(() => {});
         await guardarUsuarioActivo(null);
         setAuthId(usuarioId);
@@ -196,6 +223,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         avisar(`Ya no acompaña a ${p.nombre}`, 'Sus datos se quitaron de este celular. Si es un error, pídale un código nuevo.');
       }
       if (r.retirados.length && !antes.pacientes.length) irSinRegreso('/unirse');
+      if (r.estado === 'ok') void celularAlDia().catch(() => {});
     };
 
     const nuevo = crearMotor({
@@ -213,6 +241,10 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       if (e === 'active') void nuevo.ahora();
       else if (e === 'background') nuevo.pausar();
     });
+    // El celular puede cambiar de token (Firebase lo renueva): se vuelve a registrar.
+    const token = Platform.OS === 'web' ? { remove() {} } : Notifications.addPushTokenListener(() => {
+      if (dentro) void registrarDispositivo(rpcNube, usuarioId, { forzar: true }).catch(() => {});
+    });
     let habiaRed = false;
     const red = Network.addNetworkStateListener((e) => {
       const hay = !!(e.isInternetReachable ?? e.isConnected);
@@ -225,6 +257,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       dejarDeEscuchar();
       estadoApp.remove();
       red.remove();
+      token.remove();
     };
     cerrarSincronizacion.current = cerrar;
     void nuevo.ahora();

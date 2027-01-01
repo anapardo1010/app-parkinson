@@ -38,6 +38,23 @@ export async function pedirAvisos(): Promise<boolean> {
   return acepta && (await Notifications.requestPermissionsAsync()).granted;
 }
 
+/**
+ * Para quien acompaña (spec 015): que el celular suene cuando la persona pida apoyo. Se pregunta una sola vez;
+ * devuelve si quedó concedido.
+ */
+export async function pedirAvisosApoyo(nombre: string): Promise<boolean> {
+  if (!disponible) return false;
+  const permiso = await Notifications.getPermissionsAsync();
+  if (permiso.granted) return true;
+  if (!permiso.canAskAgain) return false;
+  const acepta = await preguntar(
+    `Avisos de ${nombre}`,
+    `Tulipán puede avisarle cuando ${nombre} necesite apoyo, aunque su celular esté bloqueado.\n\nSu celular le va a preguntar. Toque "Permitir".`,
+    'Continuar', 'Ahora no',
+  );
+  return acepta && (await Notifications.requestPermissionsAsync()).granted;
+}
+
 /** Pide que los avisos suenen a su hora (alarma exacta de Android 12+). Cierto solo si se acaba de conceder. */
 export async function pedirPuntualidad(): Promise<boolean> {
   if (!disponible) return false;
