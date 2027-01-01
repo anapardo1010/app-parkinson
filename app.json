@@ -54,7 +54,8 @@
         }
       ],
       "expo-secure-store",
-      "expo-asset"
+      "expo-asset",
+      "expo-sharing"
     ],
     "scheme": "tulipan",
     "backgroundColor": "#F9F5EB",

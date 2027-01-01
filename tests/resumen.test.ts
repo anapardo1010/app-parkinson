@@ -9,6 +9,8 @@ import {
 import { DEMO } from '@/data/semilla';
 import { AccesoDenegado } from '@/features/permisos/permisos';
 import { armarResumen, DatosResumen, periodoDe, periodoInicial, POCOS, ResumenConsulta } from '@/features/resumen/calculo';
+import { compartirCon, type Dependencias } from '@/features/resumen/compartir';
+import { htmlDelResumen } from '@/features/resumen/pdf';
 import { aFecha, fechaHoraISO, fechaISO, sumarDias } from '@/lib/fechas';
 import type { DosisDetalle, Tratamiento } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
@@ -258,5 +260,76 @@ describe('resumen: cálculo', () => {
       const palabras = textos(r).join(' ').toLowerCase().split(/[^a-záéíóúüñ]+/);
       expect(palabras.filter((p) => PALABRAS_DE_INTERPRETACION.includes(p))).toEqual([]);
     }
+  });
+});
+
+/* ---------- PDF ---------- */
+
+describe('resumen: PDF', () => {
+  const lleno = () => armarResumen({
+    ...base, dosis: dosisConocidas(), tratamiento: [tratamiento('Levodopa/Carbidopa', '100/25 mg', ['08:00', '14:00'], 1)],
+    offs: ['2027-01-15T10:00'], animo: [{ fecha: '2027-01-15', valor: 4 }],
+    escalas: [{ codigo: 'gds-15', puntaje: 6, completadoEn: '2027-01-10T18:00' }],
+  }, AHORA);
+  const escapar = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  it('tiene lo mismo que la pantalla, en el mismo orden', () => {
+    const r = lleno();
+    const html = htmlDelResumen(r, null, HOY);
+    let desde = 0;
+    for (const t of textos(r)) {
+      const i = html.indexOf(escapar(t), desde);
+      expect([t, i >= 0]).toEqual([t, true]);
+      desde = i;
+    }
+    expect(html).toContain('Hecho con Tulipán el 20 de enero de 2027. Solo muestra lo que se registró en la app.');
+    expect(html).toContain('<meta charset="utf-8">');
+  });
+
+  it('las notas van al final y escapadas; sin notas no hay sección', () => {
+    const r = lleno();
+    const html = htmlDelResumen(r, '<b>Dosis & "hora"</b>', HOY);
+    expect(html).toContain('Notas para el médico');
+    expect(html).toContain('&lt;b&gt;Dosis &amp; &quot;hora&quot;&lt;/b&gt;');
+    expect(html).not.toContain('<b>Dosis');
+    expect(htmlDelResumen(r, null, HOY)).not.toContain('Notas para el médico');
+    expect(htmlDelResumen(r, '   ', HOY)).not.toContain('Notas para el médico');
+  });
+
+  it('no pide nada de internet', () => {
+    const html = htmlDelResumen(lleno(), 'Ver https://ejemplo.test', HOY).replace('https://ejemplo.test', '');
+    for (const externo of ['http', 'src=', '@import', 'url(']) expect(html).not.toContain(externo);
+  });
+
+  const dependencias = (cambios: Partial<Dependencias> = {}) => {
+    const d = {
+      preguntar: jest.fn(async () => true),
+      imprimir: jest.fn(async () => 'file:///cache/resumen.pdf'),
+      compartir: jest.fn(async () => {}),
+      borrar: jest.fn(),
+      ...cambios,
+    };
+    return d;
+  };
+
+  it('pide confirmación con el aviso de salud y borra el PDF después de compartir', async () => {
+    const d = dependencias();
+    await compartirCon(d, lleno(), null);
+    expect(d.preguntar).toHaveBeenCalledWith('Enviar como PDF', 'Este documento tiene datos de su salud. Compártalo solo con su médico.', 'Enviar', 'Cancelar');
+    expect(d.compartir).toHaveBeenCalledWith('file:///cache/resumen.pdf');
+    expect(d.borrar).toHaveBeenCalledWith('file:///cache/resumen.pdf');
+  });
+
+  it('también lo borra si compartir falla o se cierra sin elegir', async () => {
+    const d = dependencias({ compartir: jest.fn(async () => { throw new Error('cancelado'); }) });
+    await expect(compartirCon(d, lleno(), null)).rejects.toThrow('cancelado');
+    expect(d.borrar).toHaveBeenCalledWith('file:///cache/resumen.pdf');
+  });
+
+  it('si la persona cancela, no se arma ningún archivo', async () => {
+    const d = dependencias({ preguntar: jest.fn(async () => false) });
+    await compartirCon(d, lleno(), null);
+    expect(d.imprimir).not.toHaveBeenCalled();
+    expect(d.compartir).not.toHaveBeenCalled();
   });
 });
