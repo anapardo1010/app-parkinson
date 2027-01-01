@@ -8,11 +8,11 @@ select is(
     'medicamento', 'prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita',
     'instrumento', 'pregunta', 'opcion_respuesta', 'aplicacion', 'respuesta',
     'contenido', 'contacto_directorio', 'reporte_contacto', 'bitacora_acceso', 'exportacion_investigacion',
-    'registro_estado', 'aviso_acompanante',
+    'registro_estado', 'aviso_acompanante', 'dispositivo', 'envio_aviso', 'ticket_push',
     'parentesco', 'permiso', 'estado_toma', 'motivo_omision', 'unidad_dosis', 'especialidad', 'tipo_consentimiento',
     'tipo_contenido', 'categoria_directorio', 'estado', 'tipo_instrumento', 'tipo_respuesta', 'estado_motor']) t),
   (select array_agg(tablename::text order by tablename::text) from pg_tables where schemaname = 'public'),
-  'están las 24 tablas del modelo y los 13 catálogos, y ninguna otra');
+  'están las 27 tablas del modelo y los 13 catálogos, y ninguna otra');
 
 select is_empty(
   $$ select schemaname, tablename from pg_tables where schemaname in ('public', 'interno') and not rowsecurity $$,
