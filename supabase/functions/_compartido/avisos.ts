@@ -79,6 +79,7 @@ const partir = <T>(lista: T[], tamano: number) =>
 export async function procesar({ base, expo }: { base: BaseAvisos; expo: ServicioExpo }) {
   const resultado = { enviados: 0, fallidos: 0, revisados: 0 };
 
+  let errorAlAnotar: unknown = null;
   const avisos = await base.tomar();
   const envios = avisos.flatMap((a) => a.dispositivos.map((d) => ({ aviso: a, dispositivo: d })));
   const tickets = new Map<(typeof envios)[number], TicketExpo>();
@@ -115,10 +116,17 @@ export async function procesar({ base, expo }: { base: BaseAvisos; expo: Servici
     if (anotado.tickets.length) anotado.estado = 'enviado';
     else if (errores.length && errores.every((c) => PASAJEROS.has(c))) anotado.estado = 'pendiente';
     anotado.detalle = errores.length ? Array.from(new Set(errores)).join(',') : null;
-    await base.anotarEnvio(anotado);
+    // Si la base falla con uno, los demás se anotan igual: sin anotar, a los 5 minutos se volverían a mandar.
+    try {
+      await base.anotarEnvio(anotado);
+    } catch (e) {
+      errorAlAnotar ??= e;
+      continue;
+    }
     if (anotado.estado === 'enviado') resultado.enviados++;
     else if (anotado.estado === 'fallido') resultado.fallidos++;
   }
+  if (errorAlAnotar) throw errorAlAnotar;
 
   // Los recibos dicen si el celular de verdad lo recibió: un token que ya no existe solo se sabe aquí.
   const porRevisar = await base.ticketsPorRevisar();

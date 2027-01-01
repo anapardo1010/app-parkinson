@@ -1,10 +1,10 @@
 begin;
 \ir comun/personas.psql
-select plan(43);
+select plan(47);
 
 -- Tokens ficticios con el formato de Expo.
 create function prueba.token(nombre text) returns text language sql immutable as $$ select 'ExponentPushToken[' || nombre || ']' $$;
-grant execute on function prueba.token(text) to authenticated, service_role;
+grant execute on function prueba.token(text) to anon, authenticated, service_role;
 -- Todo lo de la bandeja ya pasó la espera de un minuto.
 create function prueba.esperar() returns void language sql as $$ update public.envio_aviso set llego_en = now() - interval '61 seconds' where estado = 'pendiente' $$;
 -- Lo que toma la función de envío, como lo haría con la llave del servidor.
@@ -151,6 +151,25 @@ select bloquear_cuenta(prueba.id('beto'));
 select prueba.esperar();
 select is_empty($$ select * from prueba.tomar() $$, 'a una cuenta bloqueada no se le avisa');
 select is(prueba.estado('8'), 'sin_vinculo', 'queda anotado sin vínculo');
+
+-- Un aviso que ya sonó y después se deshizo no debe tapar el off de verdad que viene enseguida.
+update usuario set bloqueado_en = null where id = prueba.id('beto');
+select prueba.entrar('beto');
+select registrar_dispositivo(prueba.token('beto-3'), 'android');
+select prueba.servidor();
+update envio_aviso set estado = 'fallido' where estado in ('pendiente', 'tomado');
+update envio_aviso set estado = 'enviado', resultado_en = now() - interval '2 minutes' where aviso_id = prueba.id('av-6');
+update aviso_acompanante set eliminado_en = now() where id = prueba.id('av-6');
+select prueba.off('9', 'ana');
+select prueba.esperar();
+select is((select count(*)::int from prueba.tomar()), 1, 'un aviso deshecho después de sonar no cuenta para el límite');
+
+-- Cerró sesión sin internet: después, sin sesión, se suelta el celular con solo el token.
+set local role anon;
+select lives_ok($$ select soltar_token(prueba.token('beto-3')) $$, 'sin sesión se puede soltar un celular con su token');
+select prueba.servidor();
+select ok(not (select activo from dispositivo where token = prueba.token('beto-3')), 'el celular queda sin avisos');
+select is((select motivo_baja from dispositivo where token = prueba.token('beto-3')), 'cerro_sesion', 'anotado como sesión cerrada');
 
 -- ============ Llamar a la función ============
 

@@ -17,7 +17,7 @@ import {
 import { escucharCola } from '@/data/repositorio/cola';
 import { irSinRegreso } from '@/features/registro/navegar';
 import { avisar } from '@/lib/avisar';
-import { fijarDestinatario, LlamarRpc, registrarDispositivo, soltarDispositivo } from '@/notifications/dispositivo';
+import { fijarDestinatario, LlamarRpc, registrarDispositivo, soltarDispositivo, soltarPendiente } from '@/notifications/dispositivo';
 import { pedirAvisosApoyo } from '@/notifications/permisos';
 import { actualizarRecordatorios, ofrecerRecordatorios, quitarRecordatorios, quitarTodo, rearmarRecordatorios } from '@/notifications/recordatorios';
 import { abrirSesion } from './abrirSesion';
@@ -163,6 +163,18 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     fijarDestinatario(usuarioId);
   }, [usuarioId]);
 
+  // Sesión cerrada sin internet (spec 015): en cuanto haya red, este celular deja de recibir los avisos de esa cuenta.
+  // Solo con nadie dentro: si alguien entró, registrar su celular ya lo resolvió.
+  useEffect(() => {
+    if (!lista || usuarioId || !nubeConfigurada()) return;
+    const intentar = () => void soltarPendiente(rpcNube).catch(() => {});
+    intentar();
+    const red = Network.addNetworkStateListener((e) => {
+      if (e.isInternetReachable ?? e.isConnected) intentar();
+    });
+    return () => red.remove();
+  }, [lista, usuarioId]);
+
   useEffect(() => {
     if (!db || !usuarioId || !nubeConfigurada()) return;
     let dentro = true;
@@ -173,6 +185,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     /** Avisos de apoyo (spec 015): que la nube sepa a qué celular avisarle. Nunca detiene la sincronización. */
     const celularAlDia = async () => {
       const resultado = await registrarDispositivo(rpcNube, usuarioId);
+      await soltarPendiente(rpcNube, { anular: false }); // otro token que quedó de una sesión anterior
       if (resultado !== 'sin_permiso' || ofrecioAvisos || !dentro) return;
       const [quien] = await avisosQueRecibe(db, usuarioId);
       if (!quien) return;

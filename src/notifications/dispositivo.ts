@@ -12,6 +12,8 @@ import { TIPO_APOYO } from '../../supabase/functions/_compartido/avisos';
 export type LlamarRpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: unknown }>;
 
 const CLAVE = 'tulipan.celular';
+/** Token que no se pudo soltar al cerrar sesión sin internet: se reintenta después (spec 015). */
+const CLAVE_PENDIENTE = 'tulipan.celular.soltar';
 /** Aunque nada cambie, se vuelve a mandar una vez al día: así la nube sabe que el celular sigue en uso. */
 const VIGENTE_MS = 24 * 3600_000;
 const ESPERA_SOLTAR_MS = 4000;
@@ -47,6 +49,8 @@ export async function registrarDispositivo(
     return 'fallo';
   }
   await almacenamiento.setItem(CLAVE, JSON.stringify({ token, usuarioId, en: Date.now() } satisfies Guardado));
+  // La nube ya pasó este celular a esta cuenta: soltarlo ahora se lo quitaría a ella.
+  if ((await almacenamiento.getItem(CLAVE_PENDIENTE)) === token) await almacenamiento.removeItem(CLAVE_PENDIENTE);
   return 'registrado';
 }
 
@@ -56,21 +60,45 @@ export async function registrarDispositivo(
  */
 export async function soltarDispositivo(rpc: LlamarRpc) {
   const antes = await leer();
-  if (antes) {
-    let reloj: ReturnType<typeof setTimeout> | undefined;
-    const espera = new Promise((listo) => { reloj = setTimeout(listo, ESPERA_SOLTAR_MS); });
-    const aviso = (async () => rpc('soltar_dispositivo', { token: antes.token }))().then(() => {}, () => {});
-    await Promise.race([aviso, espera]);
-    clearTimeout(reloj);
+  if (antes && !(await llamarConEspera(rpc, 'soltar_dispositivo', antes.token))) {
+    // Sin internet: el celular seguiría mostrando en la pantalla bloqueada los avisos de esta cuenta. Se reintenta.
+    await almacenamiento.setItem(CLAVE_PENDIENTE, antes.token);
   }
-  if (Platform.OS === 'android' || Platform.OS === 'ios') {
-    try {
-      await Notifications.unregisterForNotificationsAsync();
-    } catch {
-      // sin red: el token viejo lo desactiva la nube cuando Expo lo rechace o cuando otra cuenta lo registre
-    }
-  }
+  await anularToken();
   await almacenamiento.removeItem(CLAVE);
+}
+
+/**
+ * Reintenta soltar el celular de una sesión que se cerró sin internet. Funciona sin sesión (`soltar_token`, migración
+ * 0009). Se llama mientras nadie ha entrado y, con `anular: false`, después de registrar el celular de quien entró.
+ */
+export async function soltarPendiente(rpc: LlamarRpc, { anular = true }: { anular?: boolean } = {}) {
+  const token = await almacenamiento.getItem(CLAVE_PENDIENTE);
+  if (!token) return;
+  if (!(await llamarConEspera(rpc, 'soltar_token', token))) return;
+  await almacenamiento.removeItem(CLAVE_PENDIENTE);
+  // Con alguien dentro no: anularía el token con el que ese celular recibe sus propios avisos.
+  if (anular) await anularToken();
+}
+
+/** Cierto si la nube respondió sin error antes de unos segundos. */
+async function llamarConEspera(rpc: LlamarRpc, fn: string, token: string): Promise<boolean> {
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const espera = new Promise<boolean>((listo) => { reloj = setTimeout(() => listo(false), ESPERA_SOLTAR_MS); });
+  const llamada = (async () => rpc(fn, { token }))().then((r) => !r?.error, () => false);
+  const bien = await Promise.race([llamada, espera]);
+  clearTimeout(reloj);
+  return bien;
+}
+
+/** Anula el token en el celular: Expo lo reporta como inválido y la nube lo desactiva. Sin red puede fallar. */
+async function anularToken() {
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return;
+  try {
+    await Notifications.unregisterForNotificationsAsync();
+  } catch {
+    // se intenta otra vez con soltarPendiente
+  }
 }
 
 /* Si alguien cerró sesión sin internet, el celular todavía puede recibir un aviso de esa cuenta: no se muestra. */

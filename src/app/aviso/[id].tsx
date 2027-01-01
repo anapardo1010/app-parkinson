@@ -25,10 +25,12 @@ export default function Aviso() {
     avisoRecibido(db, usuarioId, id).then((a) => {
       if (!vigente) return;
       setAviso(a);
-      if (a || pidio.current || !sincronizarAhora) return setBuscando(false);
+      if (a || pidio.current) return setBuscando(false);
+      if (!sincronizarAhora) return; // la sincronización todavía arranca: se vuelve a intentar cuando esté lista
       pidio.current = true;
-      sincronizarAhora().finally(() => vigente && setBuscando(false));
-    });
+      setBuscando(true);
+      sincronizarAhora().catch(() => {}).finally(() => vigente && setBuscando(false));
+    }, () => vigente && setBuscando(false));
     return () => {
       vigente = false;
     };
@@ -45,7 +47,7 @@ export default function Aviso() {
           <TarjetaAvisoRecibido
             aviso={aviso}
             onEnterado={async () => {
-              if (db) await marcarAvisoVisto(db, contexto.usuarioId, aviso.id);
+              if (db) await marcarAvisoVisto(db, contexto.usuarioId, aviso.id).catch(() => {});
               refrescar();
               aHoy();
             }}

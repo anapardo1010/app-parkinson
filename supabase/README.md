@@ -67,6 +67,7 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
 | `cuenta_bloqueada()` | Dice si la cuenta de quien pregunta está en bloqueo |
 | `latido()` | Mantiene activo el proyecto |
 | `registrar_dispositivo(token, plataforma)` / `soltar_dispositivo(token)` | El celular recibe (o deja de recibir) los avisos de apoyo (015) |
+| `soltar_token(token)` | Sin sesión: suelta el celular de una sesión que se cerró sin internet (015). La única, con `latido`, que no pide sesión |
 | `telefono_de_paciente(paciente_id)` | Teléfono de la persona para "Llamar" desde un aviso; null si no lo escribió (015) |
 
 `resultado` puede ser `ok`, `codigo_invalido`, `codigo_vencido`, `codigo_usado`, `es_su_paciente` o

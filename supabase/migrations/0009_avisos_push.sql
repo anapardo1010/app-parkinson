@@ -116,6 +116,14 @@ language sql security definer set search_path = '' as $$
    where d.token = soltar_dispositivo.token and d.usuario_id = (select auth.uid()) and d.activo;
 $$;
 
+-- Si cerró sesión sin internet, el celular suelta su token después, ya sin sesión: tener el token prueba que es ese
+-- celular. Lo peor que alguien podría hacer con un token ajeno es callar ese celular (lo mismo que ya permite registrarlo).
+create function public.soltar_token(token text) returns void
+language sql security definer set search_path = '' as $$
+  update public.dispositivo d set activo = false, desactivado_en = now(), motivo_baja = 'cerro_sesion'
+   where d.token = soltar_token.token and d.activo;
+$$;
+
 -- Para el botón "Llamar" del aviso. Solo lo recibe quien puede ver a la persona (ella misma o un vínculo activo).
 create function public.telefono_de_paciente(paciente_id uuid) returns text
 language sql stable security definer set search_path = '' as $$
@@ -160,9 +168,12 @@ begin
       -- Se registró sin internet y el celular tardó mucho en sincronizar (provisional: 12 horas).
       when e.creado_en < now() - interval '12 hours' then 'vencido'
       -- Como mucho un aviso por persona cada 10 minutos.
+      -- Uno que sonó y después se deshizo no cuenta: el acompañante debe enterarse del off de verdad.
       when exists (
              select 1 from public.envio_aviso s2 join public.aviso_acompanante a2 on a2.id = s2.aviso_id
+              join public.registro_estado r2 on r2.id = a2.registro_estado_id
               where a2.paciente_id = e.paciente_id and a2.usuario_id = e.usuario_id and s2.aviso_id <> e.aviso_id
+                and a2.eliminado_en is null and r2.eliminado_en is null
                 and s2.estado in ('tomado', 'enviado')
                 and coalesce(s2.resultado_en, s2.tomado_en) > now() - interval '10 minutes') then 'limitado'
       else null
@@ -226,12 +237,13 @@ begin
    where d.id = any (coalesce(anotar_recibos.invalidos, '{}')) and d.activo;
 end $$;
 
-revoke execute on function public.registrar_dispositivo(text, text), public.soltar_dispositivo(text),
+revoke execute on function public.registrar_dispositivo(text, text), public.soltar_dispositivo(text), public.soltar_token(text),
   public.telefono_de_paciente(uuid), public.tomar_avisos(integer, integer), public.anotar_envio(uuid, text, text, jsonb, uuid[]),
   public.tickets_por_revisar(integer), public.anotar_recibos(jsonb, uuid[]), interno.anotar_envio_aviso()
   from public, anon, authenticated;
 grant execute on function public.registrar_dispositivo(text, text), public.soltar_dispositivo(text),
   public.telefono_de_paciente(uuid) to authenticated;
+grant execute on function public.soltar_token(text) to anon, authenticated;
 grant execute on function public.tomar_avisos(integer, integer), public.anotar_envio(uuid, text, text, jsonb, uuid[]),
   public.tickets_por_revisar(integer), public.anotar_recibos(jsonb, uuid[]) to service_role;
 

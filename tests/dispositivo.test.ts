@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { esDeOtraCuenta, fijarDestinatario, registrarDispositivo, soltarDispositivo } from '@/notifications/dispositivo';
+import { esDeOtraCuenta, fijarDestinatario, registrarDispositivo, soltarDispositivo, soltarPendiente } from '@/notifications/dispositivo';
 
 /* Registro del celular para los avisos al acompañante (spec 015). */
 
@@ -81,6 +81,57 @@ test('al cerrar sesión suelta el celular y lo olvida, aunque no haya internet',
   expect(N.unregisterForNotificationsAsync).toHaveBeenCalled();
   // Lo siguiente vuelve a registrar.
   expect(await registrarDispositivo(rpcBien(), 'beto')).toBe('registrado');
+});
+
+test('si no se pudo soltar sin internet, se reintenta después, ya sin sesión, con solo el token', async () => {
+  await registrarDispositivo(rpcBien(), 'beto');
+  await soltarDispositivo(jest.fn(async () => { throw new Error('sin red'); }));
+  N.unregisterForNotificationsAsync.mockClear();
+  const rpc = rpcBien();
+  await soltarPendiente(rpc);
+  expect(rpc).toHaveBeenCalledWith('soltar_token', { token: TOKEN });
+  expect(N.unregisterForNotificationsAsync).toHaveBeenCalled();
+  rpc.mockClear();
+  await soltarPendiente(rpc);
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+test('con otra cuenta dentro se suelta el token viejo sin anular el del celular', async () => {
+  await registrarDispositivo(rpcBien(), 'beto');
+  await soltarDispositivo(jest.fn(async () => { throw new Error('sin red'); }));
+  N.getExpoPushTokenAsync.mockResolvedValue({ type: 'expo', data: 'ExponentPushToken[nuevo]' });
+  await registrarDispositivo(rpcBien(), 'fabio');
+  N.unregisterForNotificationsAsync.mockClear();
+  const rpc = rpcBien();
+  await soltarPendiente(rpc, { anular: false });
+  expect(rpc).toHaveBeenCalledWith('soltar_token', { token: TOKEN });
+  expect(N.unregisterForNotificationsAsync).not.toHaveBeenCalled();
+});
+
+test('si la nube respondió al soltar, no queda nada pendiente', async () => {
+  await registrarDispositivo(rpcBien(), 'beto');
+  await soltarDispositivo(rpcBien());
+  const rpc = rpcBien();
+  await soltarPendiente(rpc);
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+test('si el reintento vuelve a fallar, queda para la siguiente vez', async () => {
+  await registrarDispositivo(rpcBien(), 'beto');
+  await soltarDispositivo(jest.fn(async () => ({ error: { message: 'sin red' } })));
+  await soltarPendiente(jest.fn(async () => ({ error: { message: 'sin red' } })));
+  const rpc = rpcBien();
+  await soltarPendiente(rpc);
+  expect(rpc).toHaveBeenCalledWith('soltar_token', { token: TOKEN });
+});
+
+test('si otra cuenta entra con el mismo celular, ya no se suelta (la nube se lo pasó a ella)', async () => {
+  await registrarDispositivo(rpcBien(), 'beto');
+  await soltarDispositivo(jest.fn(async () => { throw new Error('sin red'); }));
+  await registrarDispositivo(rpcBien(), 'fabio');
+  const rpc = rpcBien();
+  await soltarPendiente(rpc);
+  expect(rpc).not.toHaveBeenCalled();
 });
 
 test('soltar no espera más de unos segundos a la nube', async () => {

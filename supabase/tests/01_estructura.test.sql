@@ -35,7 +35,7 @@ select is_empty(
 select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p
     where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'EXECUTE')),
-  array['latido'], 'sin sesión solo se puede llamar latido');
+  array['latido', 'soltar_token'], 'sin sesión solo se puede llamar latido y soltar_token (015)');
 select is_empty(
   $$ select p.proname from pg_proc p where p.pronamespace in ('public'::regnamespace, 'interno'::regnamespace)
       and not coalesce(p.proconfig::text like '%search_path=%', false) $$,

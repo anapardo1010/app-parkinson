@@ -110,7 +110,7 @@ export default function Off() {
               {datos?.sinInternet && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Icono nombre="reloj" tamano={20} color={colores.texto} />
-                  <Text style={{ flex: 1, fontFamily: fuentes.texto, fontSize: 16, color: colores.texto }}>
+                  <Text style={{ flex: 1, fontFamily: fuentes.texto, fontSize: 18, color: colores.texto }}>
                     {avisados.length > 1 ? 'Sus acompañantes recibirán el aviso cuando haya internet.' : 'Su acompañante recibirá el aviso cuando haya internet.'}
                   </Text>
                 </View>

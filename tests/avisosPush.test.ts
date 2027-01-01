@@ -101,6 +101,18 @@ test('un límite de Expo también se reintenta', async () => {
   expect(envios[0]).toMatchObject({ estado: 'pendiente', detalle: 'MessageRateExceeded' });
 });
 
+test('si anotar un aviso falla, los demás del lote se anotan igual (no se reenvían)', async () => {
+  const { b, envios } = base([aviso(1, 1), aviso(2, 1)]);
+  const anotar = b.anotarEnvio;
+  b.anotarEnvio = async (a) => {
+    if (a.aviso_id === 'aviso-1') throw new Error('base ocupada');
+    return anotar(a);
+  };
+  const { e } = expo();
+  await expect(procesar({ base: b, expo: e })).rejects.toThrow('base ocupada');
+  expect(envios.map((x) => x.aviso_id)).toEqual(['aviso-2']);
+});
+
 test('más de 100 celulares van en varios lotes', async () => {
   const { b, envios } = base([aviso(1, 80), aviso(2, 70)]);
   const { e, lotes } = expo();
