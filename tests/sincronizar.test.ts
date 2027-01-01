@@ -2,7 +2,7 @@ import type { CuentaNube } from '@/data/nube/cuenta';
 import { recordatoriosAlDia, sincronizar } from '@/data/nube/sincronizar';
 import type { NubeDatos } from '@/data/nube/datos';
 import {
-  acompanantesDe, agregarPrescripcion, contextoDeUsuario, deshacerRegistro, dosisEnRango, entrarConCuenta, prepararBase, registrarEstado, registrarToma,
+  acompanantesDe, agregarCita, agregarPrescripcion, catalogoMedicamentos, citasProximas, contextoDeUsuario, deshacerRegistro, dosisEnRango, entrarConCuenta, prepararBase, registrarEstado, registrarToma,
   quitarRechazados, reintentarFallidos, resumenCola, retirarAcompanante, vaciarDatos,
 } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
@@ -135,6 +135,36 @@ describe('sincronizar (spec 005c)', () => {
     await sincronizar(luis, nubeLuis, LUIS);
     expect(s.tablas.registro_toma ?? []).toHaveLength(0);
     expect((await dosisDe(luis, LUIS))[0].estado).toBeNull();
+  });
+
+  const aspirina = { otro: { nombre: 'Aspirina', presentacion: '100 mg' }, cantidad: 1, unidad: 'tableta', horas: ['23:59'] };
+
+  it('un medicamento propio se agrega sin internet, sube antes que su prescripción y llega al acompañante (spec 022)', async () => {
+    s.sinRed = true;
+    await agregarPrescripcion(ana, ANA, PACIENTE, aspirina);
+    await agregarCita(ana, ANA, PACIENTE, { especialidad: null, especialidadOtra: 'Cardiología', fechaHora: '2030-01-04T10:00', medico: null, lugar: null });
+    expect((await sincronizar(ana, nubeAna, ANA)).estado).toBe('sin_internet');
+    // Para la persona son dos registros: el medicamento y la cita.
+    expect(await resumenCola(ana)).toMatchObject({ pendientes: 2, fallidos: 0 });
+    s.sinRed = false;
+    expect((await sincronizar(ana, nubeAna, ANA)).estado).toBe('ok');
+    expect(s.envios.slice(0, 2)).toEqual(['insertar medicamento', 'insertar prescripcion']);
+    expect(s.tablas.medicamento).toMatchObject([{ paciente_id: PACIENTE, nombre_generico: 'Aspirina', es_parkinson: false }]);
+    expect(await sincronizar(luis, nubeLuis, LUIS)).toMatchObject({ estado: 'ok', horariosDe: [PACIENTE] });
+    expect((await dosisDe(luis, LUIS))[0]).toMatchObject({ medicamento: 'Aspirina', presentacion: '100 mg', esParkinson: 0 });
+    expect((await catalogoMedicamentos(luis, LUIS, PACIENTE)).filter((m) => m.propio)).toHaveLength(1);
+    expect((await citasProximas(luis, LUIS, PACIENTE))[0].especialidad).toBe('Cardiología');
+  });
+
+  it('si la nube no acepta un medicamento propio, se quita con su prescripción, horarios y dosis (spec 022)', async () => {
+    await sincronizar(luis, nubeLuis, LUIS);
+    s.cambiar('vinculo_acompanante', VINCULO, { permiso_codigo: 'solo_ver' });
+    await agregarPrescripcion(luis, LUIS, PACIENTE, aspirina);
+    await sincronizar(luis, nubeLuis, LUIS);
+    expect(await quitarRechazados(luis, LUIS)).toEqual({ horariosDe: [PACIENTE] });
+    expect(await resumenCola(luis)).toMatchObject({ pendientes: 0, fallidos: 0 });
+    expect(await dosisDe(luis, LUIS)).toEqual([]);
+    expect((await catalogoMedicamentos(luis, LUIS, PACIENTE)).filter((m) => m.propio)).toEqual([]);
   });
 
   it('quitar un medicamento rechazado quita también sus horarios y dosis, y pide reprogramar', async () => {

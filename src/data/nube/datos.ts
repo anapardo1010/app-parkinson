@@ -91,6 +91,8 @@ export function nubeSupabase(c: SupabaseClient): NubeDatos {
     pagina(tabla, { pacienteId, desde, limite }) {
       let q = c.from(tabla).select(columnasDe(tabla));
       if (pacienteId !== null) q = q.eq(tabla === 'paciente' ? 'id' : 'paciente_id', pacienteId);
+      // `medicamento` también guarda lo que escribió cada persona: eso baja con su paciente (spec 022).
+      else if (tabla === 'medicamento') q = q.is('paciente_id', null);
       if (desde) {
         q = desde.id === null
           ? q.gte('actualizado_en', desde.momento)

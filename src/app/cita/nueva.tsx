@@ -10,11 +10,15 @@ import { fechaISO, fechaLarga, horaLegible, sumarDias } from '@/lib/fechas';
 import { useSesion } from '@/session/Sesion';
 import { espacio } from '@/theme';
 
-/** Agregar una cita médica. El formulario empieza vacío: la persona elige especialidad y hora. */
+/** Opción de la lista para escribir una especialidad que no está (spec 022). No es un código del catálogo. */
+const OTRA = 'otra';
+
+/** Agregar una cita médica. El formulario empieza vacío: la persona elige o escribe la especialidad, y elige la hora. */
 export default function NuevaCita() {
   const { db, contexto, acceso, refrescar } = useSesion();
   const [especialidades, setEspecialidades] = useState<Opcion[]>([]);
   const [especialidad, setEspecialidad] = useState<string | null>(null);
+  const [otra, setOtra] = useState('');
   const [enDias, setEnDias] = useState(0);
   const [hora, setHora] = useState<string | null>(null);
   const [medico, setMedico] = useState('');
@@ -33,12 +37,15 @@ export default function NuevaCita() {
   const dia = sumarDias(new Date(), enDias);
   const textoDia = enDias === 0 ? 'Hoy' : enDias === 1 ? 'Mañana' : fechaLarga(dia);
 
+  const listo = especialidad === OTRA ? !!otra.trim() : !!especialidad;
+
   const guardar = async () => {
-    if (!db || !especialidad || !hora) return;
+    if (!db || !listo || !hora) return;
     setGuardando(true);
     try {
       await agregarCita(db, contexto.usuarioId, acceso.pacienteId, {
-        especialidad, fechaHora: `${fechaISO(dia)}T${hora}`, medico: medico.trim(), lugar: lugar.trim(),
+        ...(especialidad === OTRA ? { especialidad: null, especialidadOtra: otra } : { especialidad }),
+        fechaHora: `${fechaISO(dia)}T${hora}`, medico: medico.trim(), lugar: lugar.trim(),
       });
       refrescar();
       router.back();
@@ -59,10 +66,11 @@ export default function NuevaCita() {
       <Seccion titulo="Especialidad">
         <Cuadricula
           columnas={2}
-          opciones={especialidades.map((e) => ({ valor: e.codigo, texto: e.etiqueta }))}
+          opciones={[...especialidades.map((e) => ({ valor: e.codigo, texto: e.etiqueta })), { valor: OTRA, texto: 'Otra especialidad' }]}
           elegidas={especialidad ? [especialidad] : []}
           onCambio={([e]) => setEspecialidad(e)}
         />
+        {especialidad === OTRA && <Campo etiqueta="Escriba la especialidad" valor={otra} onCambio={setOtra} />}
       </Seccion>
 
       <Seccion titulo="Día">
@@ -87,7 +95,7 @@ export default function NuevaCita() {
       </Seccion>
 
       <View style={{ marginTop: 'auto', paddingTop: espacio.xl, gap: 12 }}>
-        <Boton texto="Guardar" icono="check" onPress={guardar} deshabilitado={guardando || !especialidad || !hora} />
+        <Boton texto="Guardar" icono="check" onPress={guardar} deshabilitado={guardando || !listo || !hora} />
       </View>
     </Pantalla>
   );

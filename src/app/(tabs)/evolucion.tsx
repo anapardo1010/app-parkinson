@@ -47,6 +47,11 @@ export default function Evolucion() {
   const ahoraISO = fechaHoraISO(ahora);
   const resumen = datos ? calcularAdherencia(datos.dosis, ahoraISO) : null;
 
+  // Con medicamentos de otros padecimientos, la adherencia también se ve por separado (spec 022).
+  const grupos = ([['Para el Parkinson', 1], ['Otros medicamentos', 0]] as const).map(([titulo, es]) => ({
+    titulo, porcentaje: calcularAdherencia((datos?.dosis ?? []).filter((d) => d.esParkinson === es), ahoraISO).porcentaje,
+  }));
+
   // Adherencia por día para la línea de tendencia
   const porDia = new Map<string, DosisDetalle[]>();
   for (const d of datos?.dosis ?? []) {
@@ -128,6 +133,7 @@ export default function Evolucion() {
         {resumen?.puntualidad != null && (
           <Secundario style={{ marginBottom: 6 }}>{`${resumen.puntualidad}% a tiempo (±30 minutos)`}</Secundario>
         )}
+        {grupos.every((g) => g.porcentaje !== null) && grupos.map((g) => <Secundario key={g.titulo}>{`${g.titulo}: ${g.porcentaje}%`}</Secundario>)}
         <Tendencia valores={serieAdherencia} minimo={0} maximo={100} etiqueta={`Adherencia diaria entre ${inicio} y ${fin}`} />
       </View>
 

@@ -1,6 +1,6 @@
 # Spec 022 — Medicamentos y especialidades propios
 
-Estado: **pendiente** · Ola 2 · Depende de: 005c · Paralelo con: 014, 020 (no con 002: los dos tocan el esquema
+Estado: **implementado** (falta aplicar la migración 0005 al proyecto real y oír el recordatorio en un celular) · Ola 2 · Depende de: 005c · Paralelo con: 014, 020 (no con 002: los dos tocan el esquema
 local al mismo tiempo; ver `docs/agentes.md` §3)
 
 Observación de la prueba en Android (31 dic 2026): "Si tomo otro medicamento para otro padecimiento, por ejemplo
@@ -45,13 +45,14 @@ los medicamentos de la lista". Lo mismo con las especialidades de las citas.
 
 ## Pruebas
 
-- [ ] Buscar "sinemet", "levodopa" y "LEVODOPA" encuentra lo mismo; "aspirina" no existe y ofrece "Otro".
-- [ ] Agregar "Aspirina 100 mg" a las 8:00: suena el recordatorio y cuenta en la adherencia.
-- [ ] Otro paciente no ve la "Aspirina" del primero (prueba de RLS en `supabase/tests`).
-- [ ] Un acompañante con permiso de registrar puede agregarla; uno de solo ver, no.
-- [ ] Cita con "Otra especialidad: Cardiología" se guarda, sincroniza y se muestra.
-- [ ] Sin internet: agregar un medicamento propio y verlo subir al reconectar.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` y `supabase test db` pasan.
+- [x] Buscar "sinemet", "levodopa" y "LEVODOPA" encuentra lo mismo; "aspirina" no existe y ofrece "Otro".
+- [ ] Agregar "Aspirina 100 mg" a las 8:00: suena el recordatorio y cuenta en la adherencia. (La adherencia y el
+      registro desde el recordatorio tienen prueba; que suene falta comprobarlo en un celular.)
+- [x] Otro paciente no ve la "Aspirina" del primero (prueba de RLS en `supabase/tests`).
+- [x] Un acompañante con permiso de registrar puede agregarla; uno de solo ver, no.
+- [x] Cita con "Otra especialidad: Cardiología" se guarda, sincroniza y se muestra.
+- [x] Sin internet: agregar un medicamento propio y verlo subir al reconectar.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` y `supabase test db` pasan.
 
 ## Fuera de alcance
 

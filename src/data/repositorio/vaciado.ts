@@ -11,7 +11,7 @@ import { guardarCuentaLocal } from './cuenta';
  */
 const DE_PACIENTE = [
   'respuesta', 'aplicacion', 'aviso_acompanante', 'registro_estado', 'registro_toma', 'dosis_programada', 'horario_toma',
-  'prescripcion', 'cita', 'consentimiento', 'invitacion', 'vinculo_acompanante', 'bitacora_acceso', 'cola_envio', 'estado_sincronizacion',
+  'prescripcion', 'medicamento', 'cita', 'consentimiento', 'invitacion', 'vinculo_acompanante', 'bitacora_acceso', 'cola_envio', 'estado_sincronizacion',
 ];
 
 /** Dónde se menciona a una persona: si nadie la menciona, su nombre tampoco tiene por qué seguir aquí. */
@@ -30,7 +30,7 @@ const vaciarDiario = (db: Db) => db.ejecutar('PRAGMA wal_checkpoint(TRUNCATE)').
 export async function vaciarDatos(db: Db) {
   await db.transaccion(async () => {
     await db.ejecutar(BORRAR_DE_VERDAD);
-    for (const t of [...DE_PACIENTE, 'reporte_contacto', 'paciente', 'usuario']) await db.correr(`DELETE FROM ${t}`);
+    for (const t of [...DE_PACIENTE, 'reporte_contacto', 'paciente', 'usuario']) await db.correr(`DELETE FROM ${t}${t === 'medicamento' ? ' WHERE paciente_id IS NOT NULL' : ''}`); // el catálogo general se queda
   });
   await vaciarDiario(db);
 }

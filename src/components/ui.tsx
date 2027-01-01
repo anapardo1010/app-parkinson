@@ -56,8 +56,9 @@ export function Pantalla({ children, desplazable = true, fondo = colores.fondo, 
   if (!desplazable) {
     return <View style={[{ flex: 1, backgroundColor: fondo }, relleno, style]}>{children}</View>;
   }
+  // Con el teclado abierto, el primer toque en un botón lo activa; si no, solo cerraría el teclado.
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: fondo }} contentContainerStyle={[relleno, { flexGrow: 1 }, style]}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: fondo }} contentContainerStyle={[relleno, { flexGrow: 1 }, style]}>
       {children}
     </ScrollView>
   );
