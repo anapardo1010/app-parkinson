@@ -29,10 +29,10 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | 2 | 006 Resumen para consulta | Spec listo | 002, 022 | 013, 014, 020 |
 | 2 | 020 Aprende (podcast) | ✅ Integrado y aplicado al proyecto real | 005c | 013, 002, 014, 006 |
 | 3 | 007 Exportación seudonimizada | Por escribir | ola 2 | 016a/b/c, 017, 021 |
-| 3 | 021 Cancelación y anonimización | Por escribir | 005a, 013 | 007, 016 |
-| 3 | 016a/b/c Diseño | Por escribir | ola 2 | entre sí, 007, 017 |
-| 3 | 017 Errores y monitoreo | Por escribir | ola 2 | 007, 016 |
-| 4 | 018 Distribución (APK) | Por escribir | ola 3 | — |
+| 3 | 021 Derechos ARCO, cancelación y anonimización | Spec listo | 005a, 013 | 007, 016 |
+| 3 | 016a/b/c Diseño (a primero; b y c en paralelo) | Spec listo | ola 2 | entre sí, 007, 017 |
+| 3 | 017 Errores y monitoreo | Spec listo | ola 2 | 007, 016 |
+| 4 | 018 Distribución y actualizaciones | Spec listo | ola 3 | — |
 | 4 | 019 Piloto | Por escribir | 018 | — |
 
 ## Specs anteriores
