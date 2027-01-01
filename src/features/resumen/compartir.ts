@@ -1,4 +1,4 @@
-import { File } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import { printToFileAsync } from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
@@ -17,12 +17,15 @@ export type Dependencias = {
   imprimir: (html: string) => Promise<string | null>;
   compartir: (uri: string) => Promise<void>;
   borrar: (uri: string) => void;
+  /** Borra los PDF que hayan quedado: la app pudo cerrarse mientras se compartía y el `finally` no corrió. */
+  limpiar: () => void;
 };
 
 export const AVISO_SALUD = 'Este documento tiene datos de su salud. Compártalo solo con su médico.';
 
 export async function compartirCon(dep: Dependencias, r: ResumenConsulta, nota: string | null, generado = new Date()) {
   if (!(await dep.preguntar('Enviar como PDF', AVISO_SALUD, 'Enviar', 'Cancelar'))) return;
+  dep.limpiar();
   const uri = await dep.imprimir(htmlDelResumen(r, nota, generado));
   if (!uri) return;
   try {
@@ -74,6 +77,19 @@ const reales: Dependencias = {
       // Queda en la memoria temporal de la app, que el sistema vacía; nunca se respalda en la nube.
     }
   },
+  limpiar: limpiarPdfs,
 };
+
+/** expo-print guarda cada PDF en cache/Print/ (Android e iOS). Se borra lo que haya quedado de otras veces. */
+export function limpiarPdfs() {
+  if (Platform.OS === 'web') return;
+  try {
+    const carpeta = new Directory(Paths.cache, 'Print');
+    if (!carpeta.exists) return;
+    for (const f of carpeta.list()) if (f instanceof File && f.name.endsWith('.pdf')) f.delete();
+  } catch {
+    // Si no se puede, se intentará la próxima vez.
+  }
+}
 
 export const compartirResumen = (r: ResumenConsulta, nota: string | null) => compartirCon(reales, r, nota);

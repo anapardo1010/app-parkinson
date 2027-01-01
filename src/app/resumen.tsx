@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { InsigniaQuien } from '@/components/Encabezado';
@@ -6,7 +6,7 @@ import { Campo, FilaOpcion } from '@/components/formulario';
 import { Aviso, Boton, Cuerpo, Enlace, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
 import { datosDelResumen, guardarNotaConsulta, MAXIMO_NOTA } from '@/data/repositorio';
 import { armarResumen, OpcionPeriodo } from '@/features/resumen/calculo';
-import { compartirResumen } from '@/features/resumen/compartir';
+import { compartirResumen, limpiarPdfs } from '@/features/resumen/compartir';
 import { avisar } from '@/lib/avisar';
 import { fechaHoraISO } from '@/lib/fechas';
 import { useDatos, useSesion } from '@/session/Sesion';
@@ -23,6 +23,8 @@ export default function Resumen() {
   /** Lo que la persona escribió y aún no guarda; null = se muestran las notas guardadas. */
   const [escrita, setEscrita] = useState<string | null>(null);
   const datos = useDatos((base, u, p) => datosDelResumen(base, u, p, opcion), [opcion, guardadas]);
+  // Un PDF que quedó porque la app se cerró mientras se compartía no espera al siguiente envío.
+  useEffect(limpiarPdfs, []);
 
   if (!acceso || !datos) return null;
   const esPaciente = acceso.rol === 'paciente';
@@ -73,8 +75,8 @@ export default function Resumen() {
       {resumen.secciones.map((s) => (
         <View key={s.titulo} style={{ gap: 6, marginTop: espacio.l, paddingTop: espacio.l, borderTopWidth: 1, borderColor: colores.borde }}>
           <Etiqueta>{s.titulo}</Etiqueta>
-          {s.lineas.map((l) => (
-            <Cuerpo key={l}>{l}</Cuerpo>
+          {s.lineas.map((l, i) => (
+            <Cuerpo key={`${s.titulo}-${i}`}>{l}</Cuerpo>
           ))}
         </View>
       ))}

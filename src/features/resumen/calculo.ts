@@ -1,6 +1,6 @@
 import type { DosisDetalle } from '@/data/repositorio/dosis';
 import type { Cita, Tratamiento } from '@/data/repositorio/tratamiento';
-import { calcularAdherencia } from '@/features/adherencia/calculo';
+import { calcularAdherencia, fueTomada } from '@/features/adherencia/calculo';
 import { INSTRUMENTOS, opcionesDePregunta } from '@/features/cuestionarios/definicion';
 import { duracionLegible, type PatronOff } from '@/features/off/patron';
 import { aFecha, fechaConAnio, fechaISO, nombreMes, sumarDias } from '@/lib/fechas';
@@ -89,7 +89,7 @@ function seccionTomas(dosis: DosisDetalle[], ahora: string): Seccion {
     }
   }
   // Sin nombres: solo cuántas registró alguien que no es la persona (constitución §3).
-  const observadas = dosis.filter((d) => d.programada <= ahora && d.estado && d.fuente === 'observado').length;
+  const observadas = dosis.filter((d) => d.programada <= ahora && fueTomada(d) && d.fuente === 'observado').length;
   if (observadas) lineas.push(observadas === 1 ? '1 toma la registró un acompañante.' : `${observadas} tomas las registró un acompañante.`);
   return { titulo: 'Tomas', lineas };
 }

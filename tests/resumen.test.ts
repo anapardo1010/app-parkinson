@@ -197,6 +197,11 @@ describe('resumen: cálculo', () => {
     ]);
   });
 
+  it('un acompañante que marcó una dosis como no tomada no cuenta como toma registrada por él', () => {
+    const ds = [dosis('2027-01-19T08:00', 'tomada', 0, { fuente: 'observado' }), dosis('2027-01-19T14:00', 'no_tomada', 0, { fuente: 'observado' })];
+    expect(lineas(armarResumen({ ...base, dosis: ds }, AHORA), 'Tomas')).toContain('1 toma la registró un acompañante.');
+  });
+
   it('tomas por medicamento cuando hay más de uno', () => {
     const otras = [dosis('2027-01-19T09:00', 'tomada', 0, { medicamento: 'Aspirina', presentacion: '100 mg', esParkinson: 0 }),
       dosis('2027-01-18T09:00', 'no_tomada', 0, { medicamento: 'Aspirina', presentacion: '100 mg', esParkinson: 0 })];
@@ -307,6 +312,7 @@ describe('resumen: PDF', () => {
       imprimir: jest.fn(async () => 'file:///cache/resumen.pdf'),
       compartir: jest.fn(async () => {}),
       borrar: jest.fn(),
+      limpiar: jest.fn(),
       ...cambios,
     };
     return d;
@@ -324,6 +330,13 @@ describe('resumen: PDF', () => {
     const d = dependencias({ compartir: jest.fn(async () => { throw new Error('cancelado'); }) });
     await expect(compartirCon(d, lleno(), null)).rejects.toThrow('cancelado');
     expect(d.borrar).toHaveBeenCalledWith('file:///cache/resumen.pdf');
+  });
+
+  it('antes de armar otro PDF borra los que hayan quedado (la app se cerró mientras se compartía)', async () => {
+    const orden: string[] = [];
+    const d = dependencias({ limpiar: jest.fn(() => { orden.push('limpiar'); }), imprimir: jest.fn(async () => { orden.push('imprimir'); return 'file:///cache/otro.pdf'; }) });
+    await compartirCon(d, lleno(), null);
+    expect(orden).toEqual(['limpiar', 'imprimir']);
   });
 
   it('si la persona cancela, no se arma ningún archivo', async () => {
