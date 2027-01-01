@@ -35,6 +35,12 @@ npx supabase@3.8.0 db push --remote --dry-run   # muestra qué se aplicaría
 npx supabase@3.8.0 db push --remote             # pide confirmación
 ```
 
+**Primero la migración, después la app.** Aplique las migraciones antes de repartir un APK que las necesite. Si la app
+llega antes, no baja datos ni sube registros hasta que se apliquen (los guarda y reintenta; no se pierden).
+
+Antes de la 0005, esta consulta debe dar 0; si no, la migración se detiene sin cambiar nada:
+`select count(*) from cita where especialidad_codigo is null;`
+
 Sin `--remote`, la CLI 3 trabaja sobre la base **local**.
 
 ## Cómo se protege la información

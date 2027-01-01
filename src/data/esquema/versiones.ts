@@ -70,3 +70,15 @@ CREATE TABLE IF NOT EXISTS estado_sincronizacion (
 export const ESQUEMA_V8 = `
 ALTER TABLE cola_envio ADD COLUMN descartado_en TEXT;
 `;
+
+/**
+ * Versión 9 (spec 022), columna por columna porque SQLite no tiene ADD COLUMN IF NOT EXISTS (ver prepararBase).
+ *  - medicamento.paciente_id: nulo en el catálogo general; con valor, lo escribió ese paciente o quien le acompaña.
+ *  - medicamento.es_parkinson: separa los del Parkinson de los demás. En los propios, lo que contestó la persona.
+ *  - cita.especialidad_otra: la que escribió la persona cuando no está en la lista.
+ */
+export const COLUMNAS_V9: [tabla: string, columna: string, definicion: string][] = [
+  ['medicamento', 'paciente_id', 'TEXT REFERENCES paciente(id)'],
+  ['medicamento', 'es_parkinson', 'INTEGER NOT NULL DEFAULT 0'],
+  ['cita', 'especialidad_otra', 'TEXT'],
+];

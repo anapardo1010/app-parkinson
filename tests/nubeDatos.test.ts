@@ -13,6 +13,9 @@ describe('respuestas de Supabase (spec 005c)', () => {
     expect(tipo(0, '', 'TypeError: Failed to fetch')).toBe('sin_internet');
     expect(tipo(503)).toBe('temporal');
     expect(tipo(401, 'PGRST301')).toBe('temporal');
+    // La app es más nueva que la base: falta aplicar una migración. No es culpa del registro (spec 022).
+    expect(tipo(400, '42703')).toBe('temporal');
+    expect(tipo(400, 'PGRST204')).toBe('temporal');
     expect(tipo(500, '57014')).toBe('temporal');
     expect(tipo(403, '42501')).toBe('rechazo');
     expect(tipo(409, '23503')).toBe('rechazo');

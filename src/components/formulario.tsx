@@ -32,7 +32,7 @@ export function FilaOpcion({ titulo, detalle, elegida, onPress }: { titulo: stri
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 18, color: elegida ? colores.blanco : colores.texto }}>{titulo}</Text>
         {detalle ? (
-          <Text style={{ fontFamily: fuentes.texto, fontSize: 15, color: elegida ? '#DCE3E8' : colores.textoSecundario }}>{detalle}</Text>
+          <Text style={{ fontFamily: fuentes.texto, fontSize: 16, color: elegida ? '#DCE3E8' : colores.textoSecundario }}>{detalle}</Text>
         ) : null}
       </View>
       {elegida && <Icono nombre="check" tamano={22} color={colores.blanco} grosor={2} />}
@@ -142,7 +142,14 @@ export function Selector({
 }
 
 /** Campo de texto con etiqueta visible. */
-export function Campo({ etiqueta, valor, onCambio, opcional }: { etiqueta: string; valor: string; onCambio: (t: string) => void; opcional?: boolean }) {
+export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector }: {
+  etiqueta: string;
+  valor: string;
+  onCambio: (t: string) => void;
+  opcional?: boolean;
+  /** Para nombres de medicamentos: el corrector del celular los cambia. */
+  sinCorrector?: boolean;
+}) {
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.textoSecundario }}>
@@ -153,6 +160,8 @@ export function Campo({ etiqueta, valor, onCambio, opcional }: { etiqueta: strin
         accessibilityLabel={etiqueta}
         value={valor}
         onChangeText={onCambio}
+        autoCorrect={!sinCorrector}
+        spellCheck={!sinCorrector}
         style={{
           minHeight: TOQUE_MINIMO, borderWidth: 1.5, borderColor: colores.bordeFuerte, borderRadius: radio.boton, backgroundColor: colores.blanco,
           paddingHorizontal: 16, fontFamily: fuentes.texto, fontSize: 18, color: colores.texto,

@@ -1,24 +1,42 @@
 import type { Db } from '../db/tipos';
-import { ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8 } from '../esquema';
+import { COLUMNAS_V9, ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8 } from '../esquema';
 import { cargarInstrumentos, sembrarDatosBase } from '../semilla';
 import { anotarLoAnterior } from './cola';
 
 /* ============ Arranque ============ */
 
-/** Versiones 7 y 8 (spec 005c): cola de envío, estado de la sincronización y descarte de lo rechazado. */
-const VERSION_ACTUAL = 8;
+/** 7 y 8 (spec 005c): cola de envío, estado de la sincronización y descarte. 9 (spec 022): medicamentos y especialidades propios. */
+const VERSION_ACTUAL = 9;
+
+/**
+ * La versión 8 pudo bajar registros de alguien con la app más nueva sin sus columnas nuevas (spec 022).
+ *  - Citas: se olvida hasta dónde se había bajado, para pedirlas otra vez con su especialidad.
+ *  - Medicamentos escritos: se ligan a su paciente. Los que nadie usa aquí se quitan de este celular, porque quedarían
+ *    como catálogo a la vista de otra persona; si hay permiso, vuelven a bajar con su paciente.
+ */
+async function completarLoBajado(db: Db) {
+  await db.correr("DELETE FROM estado_sincronizacion WHERE tabla = 'cita'");
+  const sinDueno = "paciente_id IS NULL AND id NOT LIKE 'med-%'";
+  await db.correr(`UPDATE medicamento SET paciente_id = (SELECT p.paciente_id FROM prescripcion p WHERE p.medicamento_id = medicamento.id LIMIT 1) WHERE ${sinDueno}`);
+  await db.correr(`DELETE FROM medicamento WHERE ${sinDueno}`);
+}
 
 export async function prepararBase(db: Db) {
   const version = (await db.primero<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
   if (version < VERSION_ACTUAL) {
-    // Base nueva: esquema completo. Una base anterior (1 a 7) solo recibe lo estructural que le falte.
+    // Base nueva: esquema completo. Una base anterior (1 a 8) solo recibe lo estructural que le falte.
     if (version < 1) await db.ejecutar(ESQUEMA_V1);
     if (version < 3) await db.ejecutar(ESQUEMA_V3);
     if (version < 7) await db.ejecutar(ESQUEMA_V7);
     // SQLite no tiene ADD COLUMN IF NOT EXISTS, y la app pudo cerrarse a medio cambio de versión.
-    if (!(await db.primero("SELECT name FROM pragma_table_info('cola_envio') WHERE name = 'descartado_en'"))) await db.ejecutar(ESQUEMA_V8);
+    const tiene = (tabla: string, columna: string) => db.primero(`SELECT name FROM pragma_table_info('${tabla}') WHERE name = ?`, [columna]);
+    if (!(await tiene('cola_envio', 'descartado_en'))) await db.ejecutar(ESQUEMA_V8);
+    for (const [tabla, columna, definicion] of COLUMNAS_V9) {
+      if (!(await tiene(tabla, columna))) await db.ejecutar(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${definicion}`);
+    }
     await db.transaccion(async () => {
       await sembrarDatosBase(db);
+      if (version >= 7 && version < 9) await completarLoBajado(db);
       // En la versión 6 ya se registraba, pero nada se subía. Antes de la 6 solo había datos ficticios.
       if (version === 6) await anotarLoAnterior(db);
     });

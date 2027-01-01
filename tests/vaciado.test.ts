@@ -1,4 +1,4 @@
-import { contextoDeUsuario, entrarConCuenta, vaciarDatos, vaciarPaciente } from '@/data/repositorio';
+import { agregarPrescripcion, contextoDeUsuario, entrarConCuenta, vaciarDatos, vaciarPaciente } from '@/data/repositorio';
 import { TABLAS } from '@/data/esquema';
 import type { Db } from '@/data/db/tipos';
 import { crearDbDemo } from './dbDemo';
@@ -42,5 +42,17 @@ describe('vaciar el celular (spec 005c)', () => {
     await entrarConCuenta(db, cuentaDeAna());
     expect(await n(db, 'cola_envio')).toBe(1);
     expect((await contextoDeUsuario(db, ANA)).pacientes).toHaveLength(1);
+  });
+
+  it('quita los medicamentos que escribió la persona y deja el catálogo (spec 022)', async () => {
+    const aspirina = { otro: { nombre: 'Aspirina', presentacion: null }, cantidad: 1, unidad: 'tableta', horas: ['08:00'] };
+    const catalogo = await n(db, 'medicamento');
+    await agregarPrescripcion(db, 'usr-maria', 'pac-maria', aspirina);
+    await agregarPrescripcion(db, 'usr-rosa', 'pac-rosa', aspirina);
+    await vaciarPaciente(db, 'pac-maria');
+    expect(await db.todos('SELECT paciente_id FROM medicamento WHERE paciente_id IS NOT NULL')).toEqual([{ paciente_id: 'pac-rosa' }]);
+    await vaciarDatos(db);
+    expect(await n(db, 'medicamento')).toBe(catalogo);
+    expect(await n(db, 'medicamento', 'paciente_id IS NOT NULL')).toBe(0);
   });
 });

@@ -38,9 +38,16 @@ describe('responder a la notificación', () => {
     db = await crearDbPrueba();
     await prepararBase(db);
     await entrarConCuenta(db, cuentaDeAna());
-    const [m] = await catalogoMedicamentos(db);
+    const [m] = await catalogoMedicamentos(db, ANA, PACIENTE);
     await agregarPrescripcion(db, ANA, PACIENTE, { medicamentoId: m.id, cantidad: 1, unidad: 'tableta', horas: ['08:00', '22:00'] });
     await asegurarDosis(db, PACIENTE, new Date(), 4);
+  });
+
+  it('un medicamento que escribió la persona se registra desde su recordatorio, igual que los demás (spec 022)', async () => {
+    await agregarPrescripcion(db, ANA, PACIENTE, { otro: { nombre: 'Aspirina', presentacion: '100 mg' }, cantidad: 1, unidad: 'tableta', horas: ['08:00'] });
+    await asegurarDosis(db, PACIENTE, new Date(), 4);
+    expect(await atenderRespuesta(db, await contexto(), aviso('tomada'))).toBe('registrada');
+    expect(await estados(hoy)).toEqual([['08:00', 'tomada'], ['08:00', 'tomada'], ['22:00', null]]);
   });
 
   it('"Tomada" registra solo la dosis de esa hora, y una sola vez', async () => {

@@ -92,7 +92,7 @@ export function crearServidor({ permisoLuis = 'ver_registrar', conLuis = true } 
           await pedir(`pagina ${tabla}`);
           return (tablas[tabla] ?? [])
             .filter((f) => pacienteId === null || (tabla === 'paciente' ? f.id : f.paciente_id) === pacienteId)
-            .filter((f) => pacienteId === null || ver(pacienteId))
+            .filter((f) => (pacienteId === null ? !f.paciente_id : ver(pacienteId)))
             .filter((f) => {
               if (!desde) return true;
               const [a, b] = [Date.parse(String(f.actualizado_en)), Date.parse(desde.momento)];

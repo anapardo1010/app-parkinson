@@ -90,11 +90,17 @@ export async function avisadosDeRegistro(db: Db, usuarioId: string, registroId: 
   return filas.map((f) => f.nombre);
 }
 
+/** Un off se compara solo con las tomas de medicamentos para el Parkinson: una aspirina no lo explica (spec 022). */
+const DE_PARKINSON = `JOIN horario_toma h ON h.id = d.horario_toma_id
+       JOIN prescripcion p ON p.id = h.prescripcion_id
+       JOIN medicamento m ON m.id = p.medicamento_id AND m.es_parkinson = 1`;
+
 /** Horas reales de las tomas registradas como tomadas (a tiempo o tarde), sin repetir. */
 async function horasDeToma(db: Db, pacienteId: string, desde: string, hasta: string) {
   const filas = await db.todos<{ hora: string }>(
     `SELECT DISTINCT r.hora_real AS hora
        FROM dosis_programada d
+       ${DE_PARKINSON}
        JOIN registro_toma r ON r.id = (
             SELECT r2.id FROM registro_toma r2
              WHERE r2.dosis_programada_id = d.id AND r2.eliminado_en IS NULL
@@ -123,7 +129,8 @@ export async function resumenOff(db: Db, usuarioId: string, pacienteId: string, 
   // Un día antes, para el off que llega poco después de medianoche.
   const tomas = await horasDeToma(db, pacienteId, fechaISO(sumarDias(aFecha(desde), -1)), hasta);
   const ultima = await db.primero<{ hora: string | null }>(
-    `SELECT MAX(r.hora_real) AS hora FROM registro_toma r
+    `SELECT MAX(r.hora_real) AS hora FROM registro_toma r JOIN dosis_programada d ON d.id = r.dosis_programada_id
+       ${DE_PARKINSON}
       WHERE r.paciente_id = ? AND r.eliminado_en IS NULL AND r.estado_toma_codigo IN ('tomada', 'tarde') AND r.hora_real <= ?`,
     [pacienteId, localAhora()],
   );
