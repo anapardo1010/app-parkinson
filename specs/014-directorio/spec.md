@@ -1,6 +1,6 @@
 # Spec 014 — Directorio de apoyo (Puebla)
 
-Estado: **pendiente** · Ola 2 · Depende de: 005c · Paralelo con: 022, 020, 002 (ver numeración en `docs/agentes.md` §3)
+Estado: **implementado (en PR); falta verificar los números por teléfono** · Ola 2 · Depende de: 005c · Paralelo con: 022, 020, 002 (ver numeración en `docs/agentes.md` §3)
 
 Hoy la pantalla existe (`src/app/directorio.tsx`) con contactos ficticios, el teléfono como "[Teléfono]" y un
 "Estado: Ciudad de México" que **parece una lista pero no se despliega** (observación de la prueba en Android).
@@ -50,13 +50,14 @@ La 1.0 es para Puebla.
 
 ## Pruebas
 
-- [ ] El selector abre, muestra Puebla primero y filtra; con un estado sin contactos sale el mensaje.
-- [ ] Solo aparecen contactos publicados.
-- [ ] "Llamar" abre el marcador con el número correcto; "Sitio web" y "Cómo llegar" abren lo suyo.
-- [ ] "Este dato está mal" guarda el reporte y sube al reconectar.
-- [ ] Modo avión: el directorio se ve completo.
-- [ ] Cada contacto publicado tiene fuente en `fuentes.md`.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` y `supabase test db` pasan.
+- [x] El selector abre, muestra Puebla primero y filtra; con un estado sin contactos sale el mensaje.
+- [x] Solo aparecen contactos publicados.
+- [x] "Llamar" abre el marcador con el número correcto; "Sitio web" y "Cómo llegar" abren lo suyo (navegador).
+- [ ] Lo mismo en un Android real: marcador y Mapas.
+- [x] "Este dato está mal" guarda el reporte y sube al reconectar.
+- [x] Modo avión: el directorio se ve completo.
+- [x] Cada contacto publicado tiene fuente en `fuentes.md`.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` y `supabase test db` pasan.
 
 ## Fuera de alcance
 

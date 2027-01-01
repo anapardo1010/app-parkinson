@@ -87,6 +87,36 @@ Al agregar una tabla: activar RLS, escribir sus políticas y dar los privilegios
 - `interno.marcas_de_tiempo` no deja cambiar `creado_en` y pone `actualizado_en`. El 021 tendrá que desactivar ese
   disparador durante su operación. No use `session_replication_role = replica`: también apaga la cascada.
 
+## Directorio de apoyo (014)
+
+Los contactos viven en `contacto_directorio`. La app recibe solo los `publicado` y guarda una copia en el celular.
+De dónde salió cada dato: `specs/014-directorio/fuentes.md`. Qué falta confirmar: `specs/014-directorio/verificar.md`.
+
+**Publicar, corregir o retirar un contacto** es una migración nueva, más el mismo cambio en `src/data/semilla/directorio.ts`
+(`tests/directorio.test.ts` falla si no coinciden). Llega sola a los celulares en la siguiente sincronización.
+
+```sql
+update public.contacto_directorio set estado_publicacion = 'publicado', verificado_en = '2027-01-12' where id = 'dir-pue-cree';
+```
+
+- Escriba cada `update` empezando en la primera columna, sin punto y coma dentro de los textos: la prueba los lee así.
+- Para **retirar** uno ya publicado, ponga `eliminado_en` (en la migración, `'2027-01-12T00:00:00Z'`) y déjelo `publicado`. Si solo lo regresa a `revisado`, la nube
+  deja de mandarlo y los celulares que ya lo tienen lo siguen mostrando. En la semilla, quítelo de la lista y agregue su id a
+  los que `sembrarDirectorio` retira.
+
+**Leer los reportes** ("Este dato está mal" y lugares sugeridos), en el panel → SQL Editor:
+
+```sql
+select r.creado_en, coalesce(c.nombre, 'Sugerencia en ' || e.etiqueta) as sobre, c.telefono, r.comentario
+  from public.reporte_contacto r
+  left join public.contacto_directorio c on c.id = r.contacto_id
+  left join public.estado e on e.codigo = r.estado_codigo
+ where r.eliminado_en is null order by r.creado_en desc;
+```
+
+La consulta no muestra quién reportó: no hace falta para corregir el dato. El comentario es texto libre y podría traer datos
+personales; no lo copie fuera del panel.
+
 ## Registro con correo (005b)
 
 La persona escribe su correo, recibe un código de 6 números y lo escribe en la app. No hay contraseña.

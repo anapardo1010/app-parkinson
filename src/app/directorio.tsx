@@ -1,89 +1,91 @@
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
-import { Icono } from '@/components/Icono';
-import { Enlace, Pantalla, Pastilla, Secundario, Titulo } from '@/components/ui';
-import { categoriasDirectorio, contactosDirectorio } from '@/data/repositorio';
-import { avisar } from '@/lib/avisar';
-import { useDatos } from '@/session/Sesion';
-import { colores, espacio, fuentes } from '@/theme';
+import { Filtro, LlamadaDirecta, Reporte, SelectorEstado, TarjetaContacto } from '@/components/directorio';
+import { Cuerpo, Enlace, Pantalla, Secundario, Titulo } from '@/components/ui';
+import {
+  contactosDirectorio, deshacerReporte, estadoInicialDirectorio, estadosDirectorio, reportarContacto, sugerirContacto,
+} from '@/data/repositorio';
+import { useDatos, useSesion } from '@/session/Sesion';
+import { espacio } from '@/theme';
 
-const COLOR_CATEGORIA: Record<string, string> = {
-  hospital: colores.coralTexto,
-  salud_mental: colores.verdeTexto,
-  estancia: '#B8551F',
-  asociacion: colores.textoSecundario,
-};
-
+/** Directorio de apoyo (spec 014). Lee la base del celular: funciona sin internet. */
 export default function Directorio() {
+  const { db, contexto } = useSesion();
+  const [elegido, setElegido] = useState<string | null>(null);
   const [categoria, setCategoria] = useState('todas');
-  const datos = useDatos(async (db) => ({ contactos: await contactosDirectorio(db), categorias: await categoriasDirectorio(db) }));
-  const contactos = (datos?.contactos ?? []).filter((c) => categoria === 'todas' || c.categoria === categoria);
+  const datos = useDatos(
+    async (base, u, p) => {
+      const estado = elegido ?? (await estadoInicialDirectorio(base, u, p));
+      return { estado, estados: await estadosDirectorio(base), contactos: await contactosDirectorio(base, estado) };
+    },
+    [elegido],
+  );
 
-  const llamar = (telefono: string | null, nombre: string) => {
-    if (!telefono) return avisar(nombre, 'El teléfono lo capturará el equipo con los contactos oficiales.');
-    Linking.openURL(`tel:${telefono.replace(/\s/g, '')}`);
+  const contactos = datos?.contactos ?? [];
+  const elegirEstado = (codigo: string) => {
+    setElegido(codigo);
+    setCategoria('todas');
   };
+
+  // Solo las categorías que tienen algo en este estado: ningún filtro lleva a una lista vacía.
+  const categorias = [...new Map(contactos.map((c) => [c.categoria, c.categoriaEtiqueta]))];
+  const vigente = categorias.some(([codigo]) => codigo === categoria) ? categoria : 'todas';
+  const visibles = contactos.filter((c) => vigente === 'todas' || c.categoria === vigente);
 
   return (
     <Pantalla sinPestanas>
       <Enlace texto="Aprende" icono="atras" onPress={() => router.back()} />
       <View style={{ gap: 4, marginTop: espacio.s }}>
         <Titulo style={{ fontSize: 30 }}>Directorio de apoyo</Titulo>
-        <Secundario>Contactos verificados por el equipo.</Secundario>
+        <Secundario>Aparecer aquí no es una recomendación médica.</Secundario>
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Emergencias: llamar al 911"
-        onPress={() => Linking.openURL('tel:911')}
-        style={{ marginTop: espacio.m, borderRadius: 14, backgroundColor: colores.texto, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}
-      >
-        <Text style={{ flex: 1, fontFamily: fuentes.texto, fontSize: 16, lineHeight: 22, color: colores.blanco }}>
-          En una emergencia, llame primero al número de emergencias.
-        </Text>
-        <Text style={{ fontFamily: fuentes.titulo, fontSize: 24, color: colores.blanco }}>911</Text>
-      </Pressable>
-
-      <View style={{ marginTop: espacio.m, minHeight: 48, borderWidth: 1.5, borderColor: colores.bordeFuerte, borderRadius: 12, backgroundColor: colores.blanco, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fuentes.texto, fontSize: 16, color: colores.texto }}>
-          Estado: <Text style={{ fontFamily: fuentes.textoFuerte }}>Ciudad de México</Text>
-        </Text>
-        <Icono nombre="abajo" tamano={18} color={colores.texto} />
+      <View style={{ gap: 12, marginTop: espacio.m }}>
+        <LlamadaDirecta principal numero="911" texto="En una emergencia, llame primero aquí." etiqueta="Emergencias: llamar al 911" />
+        <LlamadaDirecta
+          numero="800 911 2000" texto="Línea de la Vida. Apoyo emocional gratuito, las 24 horas." etiqueta="Línea de la Vida: llamar al 800 911 2000"
+        />
       </View>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: espacio.m }}>
-        <Pastilla texto="Todos" activa={categoria === 'todas'} onPress={() => setCategoria('todas')} />
-        {datos?.categorias.map((c) => (
-          <Pastilla key={c.codigo} texto={c.etiqueta} activa={categoria === c.codigo} onPress={() => setCategoria(c.codigo)} />
-        ))}
-      </View>
-
-      <View style={{ marginTop: espacio.m }}>
-        {contactos.map((c) => (
-          <View key={c.id} style={{ borderTopWidth: 1, borderColor: colores.borde, minHeight: 72, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={{ fontFamily: fuentes.textoFuerte, fontSize: 13, letterSpacing: 0.5, color: COLOR_CATEGORIA[c.categoria] ?? colores.textoSecundario }}>
-                {c.categoriaEtiqueta.toUpperCase()}
-              </Text>
-              <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 17, lineHeight: 22, color: colores.texto }}>{c.nombre}</Text>
-              <Secundario style={{ fontSize: 14 }}>{`${c.telefono ?? '[Teléfono]'} · ${c.horario ?? ''}`}</Secundario>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Llamar a ${c.nombre}`}
-              onPress={() => llamar(c.telefono, c.nombre)}
-              style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: colores.coralTexto, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Icono nombre="telefono" tamano={20} color={colores.coralTexto} />
-            </Pressable>
+      {db && contexto && datos && (
+        <>
+          <View style={{ marginTop: espacio.l }}>
+            <SelectorEstado estados={datos.estados} elegido={datos.estado} onElegir={elegirEstado} />
           </View>
-        ))}
-      </View>
 
-      <Secundario style={{ marginTop: 'auto', paddingTop: espacio.l, fontSize: 14 }}>
-        Última verificación: [fecha] · Reportar un dato incorrecto
-      </Secundario>
+          {categorias.length > 1 && (
+            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: espacio.m }}>
+              <Filtro texto="Todos" activo={vigente === 'todas'} onPress={() => setCategoria('todas')} />
+              {categorias.map(([codigo, etiqueta]) => (
+                <Filtro key={codigo} texto={etiqueta} activo={vigente === codigo} onPress={() => setCategoria(codigo)} />
+              ))}
+            </View>
+          )}
+
+          <View style={{ gap: espacio.m, marginTop: espacio.m }}>
+            {visibles.map((c) => (
+              <TarjetaContacto
+                key={c.id}
+                contacto={c}
+                onReportar={(comentario) => reportarContacto(db, contexto.usuarioId, c.id, comentario)}
+                onDeshacer={(id) => deshacerReporte(db, contexto.usuarioId, id)}
+              />
+            ))}
+          </View>
+
+          {!contactos.length && (
+            <View key={datos.estado} style={{ gap: 12 }}>
+              <Cuerpo>Todavía no tenemos contactos en este estado. Si conoce uno, avísenos.</Cuerpo>
+              <Reporte
+                boton="Avisar de un lugar" pregunta="¿Cómo se llama el lugar y cuál es su teléfono?" obligatorio
+                onEnviar={(comentario) => sugerirContacto(db, contexto.usuarioId, datos.estado, comentario)}
+                onDeshacer={(id) => deshacerReporte(db, contexto.usuarioId, id)}
+              />
+            </View>
+          )}
+        </>
+      )}
     </Pantalla>
   );
 }

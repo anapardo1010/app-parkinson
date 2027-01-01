@@ -28,7 +28,14 @@ export type NombreIcono =
   | 'pelicula'
   | 'juego'
   | 'bocina'
-  | 'bocinaApagada';
+  | 'bocinaApagada'
+  | 'hospital'
+  | 'corazon'
+  | 'casa'
+  | 'personas'
+  | 'movimiento'
+  | 'sitio'
+  | 'lugar';
 
 type Props = { nombre: NombreIcono; tamano?: number; color?: string; grosor?: number };
 
@@ -129,6 +136,33 @@ export function Icono({ nombre, tamano = 24, color = 'currentColor', grosor = 1.
         <>
           <Path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" {...comun} />
           <Path d="M14 3v5h5M9 13h6M9 17h4" {...comun} />
+        </>
+      )}
+      {nombre === 'hospital' && <Path d="M5 21V4h14v17M3 21h18M12 7.5v6M9 10.5h6M10 21v-3.5h4V21" {...comun} />}
+      {nombre === 'corazon' && <Path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" {...comun} />}
+      {nombre === 'casa' && <Path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5" {...comun} />}
+      {nombre === 'personas' && (
+        <>
+          <Circle cx={9} cy={8} r={3.2} {...comun} />
+          <Path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.5c2.1.8 3.5 2.9 3.5 5.5" {...comun} />
+        </>
+      )}
+      {nombre === 'movimiento' && (
+        <>
+          <Circle cx={13} cy={4.5} r={2} {...comun} />
+          <Path d="M7 11l4-3 3 2 1.5 2.5L19 13M11.5 9l-1 5.5 3.5 2.5 1 4M10 15l-1.5 3L5 20" {...comun} />
+        </>
+      )}
+      {nombre === 'sitio' && (
+        <>
+          <Circle cx={12} cy={12} r={9} {...comun} />
+          <Path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" {...comun} />
+        </>
+      )}
+      {nombre === 'lugar' && (
+        <>
+          <Path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" {...comun} />
+          <Circle cx={12} cy={10} r={2.3} {...comun} />
         </>
       )}
     </Svg>
