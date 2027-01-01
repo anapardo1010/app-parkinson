@@ -1,12 +1,12 @@
 import type { Db } from '../db/tipos';
-import { COLUMNAS_V9, ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8 } from '../esquema';
+import { COLUMNAS_V9, ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8, ESQUEMA_V10 } from '../esquema';
 import { cargarInstrumentos, sembrarDatosBase } from '../semilla';
 import { anotarLoAnterior } from './cola';
 
 /* ============ Arranque ============ */
 
-/** 7 y 8 (spec 005c): cola de envío, estado de la sincronización y descarte. 9 (spec 022): medicamentos y especialidades propios. */
-const VERSION_ACTUAL = 9;
+/** 7 y 8 (spec 005c): cola de envío, estado de la sincronización y descarte. 9 (spec 022): medicamentos y especialidades propios. 10 (spec 014): directorio. */
+const VERSION_ACTUAL = 10;
 
 /**
  * La versión 8 pudo bajar registros de alguien con la app más nueva sin sus columnas nuevas (spec 022).
@@ -24,7 +24,7 @@ async function completarLoBajado(db: Db) {
 export async function prepararBase(db: Db) {
   const version = (await db.primero<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
   if (version < VERSION_ACTUAL) {
-    // Base nueva: esquema completo. Una base anterior (1 a 8) solo recibe lo estructural que le falte.
+    // Base nueva: esquema completo. Una base anterior (1 a 9) solo recibe lo estructural que le falte.
     if (version < 1) await db.ejecutar(ESQUEMA_V1);
     if (version < 3) await db.ejecutar(ESQUEMA_V3);
     if (version < 7) await db.ejecutar(ESQUEMA_V7);
@@ -33,6 +33,9 @@ export async function prepararBase(db: Db) {
     if (!(await tiene('cola_envio', 'descartado_en'))) await db.ejecutar(ESQUEMA_V8);
     for (const [tabla, columna, definicion] of COLUMNAS_V9) {
       if (!(await tiene(tabla, columna))) await db.ejecutar(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${definicion}`);
+    }
+    if (!(await tiene('contacto_directorio', 'direccion'))) {
+      await db.transaccion(() => db.ejecutar(ESQUEMA_V10));
     }
     await db.transaccion(async () => {
       await sembrarDatosBase(db);

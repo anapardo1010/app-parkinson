@@ -2,6 +2,7 @@ import { fechaISO, sumarDias } from '@/lib/fechas';
 import type { Db } from '../db/tipos';
 import { actualizarCalma } from './calma';
 import { sembrarCatalogos } from './catalogos';
+import { sembrarDirectorio } from './directorio';
 import { cargarInstrumentos } from './instrumentos';
 import { MEDICAMENTOS } from './medicamentos';
 import { insertar } from './utilidades';
@@ -45,19 +46,7 @@ export async function sembrarDatosBase(db: Db, hoy = new Date()) {
     });
   }
 
-  // Directorio con espacios para que el equipo capture los contactos oficiales
-  const contactos: [string, string, string, string][] = [
-    ['dir-1', 'hospital', '[Instituto o clínica de neurología]', 'Citas lun a vie'],
-    ['dir-2', 'salud_mental', '[Línea de apoyo psicológico]', '24 horas'],
-    ['dir-3', 'estancia', '[Estancia de día para adultos mayores]', 'Lun a vie'],
-    ['dir-4', 'asociacion', '[Asociación de pacientes con Parkinson]', 'Grupos de apoyo'],
-  ];
-  for (const [id, categoria, nombre, horario] of contactos) {
-    await insertar(db, 'contacto_directorio', {
-      id, categoria_codigo: categoria, nombre, horario, telefono: null, estado_codigo: 'CDMX',
-      verificado_en: null, estado_publicacion: 'publicado',
-    });
-  }
+  await sembrarDirectorio(db);
 
   // Estado off (spec 009) y contenido para un momento de calma.
   await insertar(db, 'estado_motor', { codigo: 'off', etiqueta: 'En off', orden: 0 });

@@ -51,7 +51,8 @@ export async function cambiarFila(db: Db, usuarioId: string, tabla: string, id: 
     `UPDATE ${tabla} SET ${columnas.map((c) => `${c} = ?`).join(', ')}, actualizado_en = ? WHERE id = ?`,
     [...columnas.map((c) => paraElCelular(cambios[c])), momentoLocal(new Date()), id],
   );
-  const fila = await db.primero<{ paciente_id: string }>(`SELECT paciente_id FROM ${tabla} WHERE id = ?`, [id]);
+  // Con * porque un reporte del directorio no es de ningún paciente.
+  const fila = await db.primero<{ paciente_id?: string }>(`SELECT * FROM ${tabla} WHERE id = ?`, [id]);
   await anotar(db, usuarioId, tabla, id, 'actualizar', fila?.paciente_id ?? null, cambios);
 }
 

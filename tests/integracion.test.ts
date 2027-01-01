@@ -3,8 +3,8 @@ import { canjearCodigo, crearCuenta, crearInvitacionNube, buscarCuenta } from '@
 import { FilaNube, Marca, nubeSupabase } from '@/data/nube/datos';
 import { sincronizar } from '@/data/nube/sincronizar';
 import {
-  acompanantesDe, agregarCita, agregarPrescripcion, avisosPendientes, cambiarAvisoOff, catalogoMedicamentos, citasProximas, contextoDeUsuario, tratamientoActual, deshacerRegistro, dosisEnRango,
-  entrarConCuenta, estadoActual, guardarAplicacion, instrumentoActivo, marcarAvisoVisto, prepararBase, quitarRechazados, registrarEstado, registrarToma, resumenCola, retirarAcompanante,
+  acompanantesDe, agregarCita, agregarPrescripcion, avisosPendientes, cambiarAvisoOff, catalogoMedicamentos, citasProximas, contactosDirectorio, contextoDeUsuario, tratamientoActual, deshacerReporte, deshacerRegistro, dosisEnRango,
+  entrarConCuenta, estadoActual, guardarAplicacion, instrumentoActivo, marcarAvisoVisto, prepararBase, quitarRechazados, registrarEstado, registrarToma, reportarContacto, resumenCola, retirarAcompanante, sugerirContacto,
   ultimaAplicacion,
 } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
@@ -190,6 +190,25 @@ const rango = [fechaISO(new Date()), fechaISO(sumarDias(new Date(), 3))] as cons
     expect(await propios(ana, pac)).toEqual(['Aspirina', 'Levodopa genérica']);
     expect((await tratamientoActual(ana.db, ana.id, pac)).map((t) => [t.medicamento, t.esParkinson]))
       .toEqual(expect.arrayContaining([['Aspirina', 0], ['Levodopa genérica', 1]]));
+  });
+
+  it('directorio: bajan solo los publicados, y un reporte sube y se deshace (spec 014)', async () => {
+    const ana = await persona('Ana', 'paciente');
+    await ana.db.correr("UPDATE contacto_directorio SET telefono = 'viejo' WHERE id = 'dir-pue-angeles'");
+    await bien(ana);
+    const contactos = await contactosDirectorio(ana.db, 'PUE');
+    expect(contactos).toHaveLength(5);
+    expect(contactos.find((c) => c.id === 'dir-pue-angeles')?.telefono).toBe('222 303 6600');
+    const reporte = await reportarContacto(ana.db, ana.id, 'dir-pue-angeles', 'No contestan');
+    const sugerido = await sugerirContacto(ana.db, ana.id, 'JAL', 'Un lugar');
+    await bien(ana);
+    await deshacerReporte(ana.db, ana.id, reporte);
+    await bien(ana);
+    const { data } = await admin.from('reporte_contacto').select('id, contacto_id, estado_codigo, comentario, eliminado_en').eq('usuario_id', ana.id).order('creado_en');
+    expect(data).toMatchObject([
+      { id: reporte, contacto_id: 'dir-pue-angeles', comentario: 'No contestan', eliminado_en: expect.any(String) },
+      { id: sugerido, contacto_id: null, estado_codigo: 'JAL', eliminado_en: null },
+    ]);
   });
 
   it('sin conexión: PostgREST de verdad se clasifica como sin internet y nada se marca como fallido', async () => {

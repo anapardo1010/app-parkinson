@@ -56,6 +56,7 @@ const CATALOGOS: Record<string, [string, string][]> = {
     ['salud_mental', 'Salud mental'],
     ['estancia', 'Estancias'],
     ['asociacion', 'Asociaciones'],
+    ['rehabilitacion', 'Rehabilitación'],
   ],
   tipo_instrumento: [
     ['animo', 'Estado de ánimo'],

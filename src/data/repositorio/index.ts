@@ -13,6 +13,7 @@ export { quitarRechazados, reintentarFallidos, resumenCola } from './cola';
 export type { ResumenCola } from './cola';
 export * from './contenido';
 export * from './cuestionarios';
+export * from './directorio';
 export * from './dosis';
 export * from './off';
 export * from './sesion';

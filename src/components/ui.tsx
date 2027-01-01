@@ -58,7 +58,12 @@ export function Pantalla({ children, desplazable = true, fondo = colores.fondo, 
   }
   // Con el teclado abierto, el primer toque en un botón lo activa; si no, solo cerraría el teclado.
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: fondo }} contentContainerStyle={[relleno, { flexGrow: 1 }, style]}>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets // en iOS, el teclado no tapa el campo
+      style={{ flex: 1, backgroundColor: fondo }}
+      contentContainerStyle={[relleno, { flexGrow: 1 }, style]}
+    >
       {children}
     </ScrollView>
   );

@@ -2,7 +2,7 @@ import { momentoLocal } from '@/lib/fechas';
 import type { Db, Valor } from '../db/tipos';
 import { cambiarIdDosis } from '../repositorio/cola';
 import { enTransaccion, Seguir } from './cancelar';
-import type { FilaNube, Marca, NubeDatos } from './datos';
+import { ErrorDatos, FilaNube, Marca, NubeDatos } from './datos';
 import { TablaBajada, TABLAS_PACIENTE, TABLAS_REFERENCIA } from './tablas';
 
 /* ============ Bajada (spec 005c) ============ */
@@ -46,7 +46,7 @@ async function guardarFila(db: Db, tabla: string, fila: FilaNube, soloAgregar: b
   );
 }
 
-async function bajarTabla(db: Db, nube: NubeDatos, { tabla }: TablaBajada, pacienteId: string | null, seguir: Seguir) {
+async function bajarTabla(db: Db, nube: NubeDatos, { tabla, actualiza }: TablaBajada, pacienteId: string | null, seguir: Seguir) {
   const clave = [tabla, pacienteId ?? ''];
   const visto = await db.primero<{ ultimo_visto: string | null }>('SELECT ultimo_visto FROM estado_sincronizacion WHERE tabla = ? AND paciente_id = ?', clave);
   let desde: Marca | null = visto?.ultimo_visto
@@ -62,7 +62,7 @@ async function bajarTabla(db: Db, nube: NubeDatos, { tabla }: TablaBajada, pacie
       await enTransaccion(db, seguir, async () => {
         for (const fila of pagina) {
           try {
-            await guardarFila(db, tabla, fila, pacienteId === null);
+            await guardarFila(db, tabla, fila, pacienteId === null && !actualiza);
           } catch {
             completa = false;
           }
@@ -101,7 +101,14 @@ export async function bajarPaciente(db: Db, nube: NubeDatos, pacienteId: string,
   return { filas };
 }
 
-/** Medicamentos y cuestionarios que publicó el equipo y esta versión de la app no trae. */
+/** Lo que publicó el equipo y esta versión de la app no trae: medicamentos, cuestionarios y contactos del directorio. */
 export async function bajarReferencia(db: Db, nube: NubeDatos, seguir: Seguir) {
-  for (const t of TABLAS_REFERENCIA) await bajarTabla(db, nube, t, null, seguir);
+  for (const t of TABLAS_REFERENCIA) {
+    try {
+      await bajarTabla(db, nube, t, null, seguir);
+    } catch (e) {
+      // Ningún registro depende del directorio: si la nube no lo puede dar (le falta una migración), los datos de salud siguen.
+      if (!(t.actualiza && e instanceof ErrorDatos && e.tipo === 'rechazo')) throw e;
+    }
+  }
 }
