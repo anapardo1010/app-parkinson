@@ -1,5 +1,5 @@
 import { prepararBase } from '@/data/repositorio';
-import { ESQUEMA_V1, ESQUEMA_V3 } from '@/data/esquema';
+import { ESQUEMA_V1, ESQUEMA_V3, ESQUEMA_V7, ESQUEMA_V8 } from '@/data/esquema';
 import { idDosis } from '@/lib/id';
 import type { Db } from '@/data/db/tipos';
 import { crearDbPrueba } from './dbPrueba';
@@ -23,7 +23,7 @@ describe('arranque de la base local (spec 005b)', () => {
     expect(await contar(db, 'usuario')).toBe(0);
     expect(await contar(db, 'paciente')).toBe(0);
     expect(await contar(db, 'registro_toma')).toBe(0);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
     expect(await db.primero('SELECT id FROM documento_legal WHERE id = ?', ['doc-aviso-v1'])).not.toBeNull();
     expect(await contar(db, 'medicamento')).toBeGreaterThan(0);
     expect(await contar(db, 'instrumento')).toBeGreaterThan(0);
@@ -36,7 +36,7 @@ describe('arranque de la base local (spec 005b)', () => {
     const antes = await contar(db, 'medicamento');
     await prepararBase(db);
     expect(await contar(db, 'medicamento')).toBe(antes);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
   });
 
   it('una base de la versión 5 no recibe personas nuevas', async () => {
@@ -46,7 +46,7 @@ describe('arranque de la base local (spec 005b)', () => {
     await db.ejecutar('PRAGMA user_version = 5');
     await prepararBase(db);
     expect(await contar(db, 'usuario')).toBe(0);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
   });
 
   it('una base de la versión 6 anota en la cola lo que ya se había registrado, con el id nuevo de la dosis (spec 005c)', async () => {
@@ -75,13 +75,34 @@ describe('arranque de la base local (spec 005b)', () => {
     expect(await contar(db, 'cola_envio')).toBe(4);
   });
 
-  it('de la versión 7 a la 8 conserva la cola y agrega el descarte', async () => {
+  it('de la versión 7 a la actual conserva la cola y agrega el descarte', async () => {
     const db = await crearDbPrueba();
     await prepararBase(db);
     await db.ejecutar('ALTER TABLE cola_envio DROP COLUMN descartado_en; PRAGMA user_version = 7');
     await db.correr("INSERT INTO cola_envio (usuario_id, tabla, registro_id, operacion, carga, creado_en) VALUES ('u', 'cita', 'c', 'insertar', '{}', 'x')");
     await prepararBase(db);
-    expect(await version(db)).toBe(8);
+    expect(await version(db)).toBe(9);
     expect(await db.todos('SELECT registro_id, descartado_en FROM cola_envio')).toEqual([{ registro_id: 'c', descartado_en: null }]);
   });
+
+  it.each([['completa', ''], ['cortada a la mitad', 'ALTER TABLE medicamento ADD COLUMN paciente_id TEXT REFERENCES paciente(id);']])(
+    'de la versión 8 a la 9 (%s) conserva lo registrado y actualiza el catálogo (spec 022)', async (_, aMedias) => {
+      const db = await crearDbPrueba();
+      await db.ejecutar(ESQUEMA_V1);
+      await db.ejecutar(ESQUEMA_V3);
+      await db.ejecutar(ESQUEMA_V7);
+      await db.ejecutar(ESQUEMA_V8);
+      await db.ejecutar(`PRAGMA user_version = 8; ${aMedias}
+        INSERT INTO medicamento (id, nombre_generico, presentacion) VALUES ('med-rasagilina', 'Rasagilina', '1 mg');
+        INSERT INTO unidad_dosis (codigo, etiqueta) VALUES ('tableta', 'tableta');
+        INSERT INTO usuario (id, auth_id, nombre) VALUES ('ana', 'ana', 'Ana');
+        INSERT INTO paciente (id, usuario_id, nombre_preferido) VALUES ('pac', 'ana', 'Ana');
+        INSERT INTO prescripcion (id, paciente_id, medicamento_id, dosis_cantidad, unidad_codigo, fecha_inicio) VALUES ('pre', 'pac', 'med-rasagilina', 1, 'tableta', '2026-12-30');`);
+      await prepararBase(db);
+      expect(await version(db)).toBe(9);
+      expect(await contar(db, 'prescripcion')).toBe(1);
+      expect(await db.primero("SELECT nombre_comercial, es_parkinson, paciente_id FROM medicamento WHERE id = 'med-rasagilina'"))
+        .toEqual({ nombre_comercial: 'Azilect', es_parkinson: 1, paciente_id: null });
+      expect(await db.todos('SELECT especialidad_otra FROM cita')).toEqual([]);
+    });
 });

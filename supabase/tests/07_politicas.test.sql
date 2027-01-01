@@ -11,7 +11,7 @@ insert into registro_toma (id, paciente_id, dosis_programada_id, estado_toma_cod
 values (prueba.id('toma'), prueba.id('pac-ana'), prueba.id('dos-ana'), 'tomada', prueba.id('ana'), 'paciente');
 insert into registro_estado (id, paciente_id, estado_motor_codigo, ocurrido_en, registrado_por, fuente)
 values (prueba.id('off'), prueba.id('pac-ana'), 'off', '2026-01-02T10:00', prueba.id('ana'), 'paciente');
-insert into cita (id, paciente_id, fecha_hora, registrado_por) values (prueba.id('cita'), prueba.id('pac-ana'), '2026-02-01T10:00', prueba.id('ana'));
+insert into cita (id, paciente_id, especialidad_codigo, fecha_hora, registrado_por) values (prueba.id('cita'), prueba.id('pac-ana'), 'neurologia', '2026-02-01T10:00', prueba.id('ana'));
 
 -- Ejecuta y deshace. Devuelve cuántas filas tocó, o el código de error.
 create function prueba.intentar(sentencia text) returns text language plpgsql as $$
@@ -128,7 +128,7 @@ select is(prueba.intentar($$ update medicamento set nombre_generico = 'X' $$), '
 -- Una cuenta, un perfil. Fechas posibles.
 select prueba.entrar('ana');
 select is(prueba.intentar($$ insert into paciente (id, usuario_id, nombre_preferido) values (gen_random_uuid(), prueba.id('ana'), 'Ana') $$), '23505', 'una cuenta tiene un solo perfil');
-select is(prueba.intentar($$ insert into cita (id, paciente_id, fecha_hora) values (gen_random_uuid(), prueba.id('pac-ana'), '2026-13-01T10:00') $$), '23514', 'no hay mes 13');
+select is(prueba.intentar($$ insert into cita (id, paciente_id, especialidad_codigo, fecha_hora) values (gen_random_uuid(), prueba.id('pac-ana'), 'neurologia', '2026-13-01T10:00') $$), '23514', 'no hay mes 13');
 select is(prueba.intentar($$ update horario_toma set hora = '24:00' $$), '23514', 'no hay hora 24');
 
 -- Disparadores: están, activos y con las columnas exactas.
@@ -145,8 +145,8 @@ select set_eq(
             ('vinculo_acompanante', '''estado_vinculo'', ''revocado_en'', ''avisar_off'', ''parentesco_codigo'''),
             ('aviso_acompanante', '''visto_en'', ''eliminado_en''') $$, 'qué se puede cambiar en cada tabla');
 select set_eq($$ select c.relname::text from pg_trigger g join pg_class c on c.oid = g.tgrelid where g.tgname = 't5_bitacora' and g.tgenabled = 'O' $$,
-  array['prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita', 'registro_estado', 'aviso_acompanante', 'aplicacion', 'respuesta', 'vinculo_acompanante'],
-  'la bitácora vigila las 10 tablas');
+  array['prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita', 'registro_estado', 'aviso_acompanante', 'aplicacion', 'respuesta', 'vinculo_acompanante', 'medicamento'],
+  'la bitácora vigila las 11 tablas');
 
 select * from finish();
 rollback;
