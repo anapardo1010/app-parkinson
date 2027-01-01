@@ -50,6 +50,7 @@ const CATALOGOS: Record<string, [string, string][]> = {
     ['video', 'Video'],
     ['articulo', 'Artículo'],
     ['novedad', 'Novedad'],
+    ['fuente', 'Fuente'],
   ],
   categoria_directorio: [
     ['hospital', 'Hospitales'],

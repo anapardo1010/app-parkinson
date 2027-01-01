@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCejemplo"/>
+ <title>Canal de ejemplo</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCejemplo"/>
+ <published>2026-10-14T18:20:15+00:00</published>
+ <entry>
+  <id>yt:video:uno</id>
+  <yt:videoId>uno</yt:videoId>
+  <title>#1 ¿Qué es la &quot;rutina&quot;?  Niñez, sueño &amp; música | It&#39;s &#x1F337;</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=uno&amp;t=1"/>
+  <author><name>Canal de ejemplo</name><uri>https://www.youtube.com/channel/UCejemplo</uri></author>
+  <published>2027-01-08T18:00:00+00:00</published>
+  <updated>2027-01-20T18:00:00+00:00</updated>
+  <media:group>
+   <media:title>Otro título</media:title>
+   <media:thumbnail url="https://i2.ytimg.com/vi/uno/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Una descripción con &lt;title&gt;signos&lt;/title&gt;.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:dos</id>
+  <yt:videoId>dos</yt:videoId>
+  <title>Resignificar en familia</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/dos"/>
+  <published>2027-01-15T18:00:00+00:00</published>
+  <media:group><media:thumbnail url="https://i4.ytimg.com/vi/dos/hqdefault.jpg" width="480" height="360"/></media:group>
+ </entry>
+</feed>

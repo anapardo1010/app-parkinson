@@ -31,7 +31,7 @@ decide puntaje, mensaje y cuándo toca. Lo que está a medias y lo pospuesto viv
 ## Foco de revisión
 
 1. Contestar en un celular y abrir la app en otro: la tarjeta no vuelve a salir (T3).
-2. Celular ya instalado (versión 10): aparecen los cuestionarios y la tabla nueva sin perder datos (T2).
+2. Celular ya instalado (versión 11 o anterior): aparecen los cuestionarios y la tabla nueva sin perder datos (T2).
 3. Cerrar sesión con un cuestionario a medias: no queda en el celular (T2).
 4. Tocar dos veces "Guardar": una sola aplicación (T4).
 5. Retomar en otro día algo muy viejo: empieza de nuevo (T3).
@@ -44,10 +44,10 @@ Archivos: `src/config/cuestionarios/{gds-15,pas}.json`, `src/features/cuestionar
 - `opcionesDePregunta(inst, p): OpcionConfig[]` · `puntajePorPartes(inst, valores): { total, partes }` · `mensajeFinal(inst, puntaje): string`
 - [x] Pruebas: GDS todo "Sí" = 10 y todo "No" = 5; PAS por partes (20, 16, 12) y total 48; 5/6 y 13/14 cambian el mensaje; sin palabras prohibidas.
 
-### T2 · Base local versión 11 y migración 0007
-Archivos: `esquema/versiones.ts`, `esquema/index.ts`, `repositorio/arranque.ts`, `vaciado.ts`; `supabase/migrations/0007_cuestionarios_animo.sql`, `supabase/tests/06`, `11_cuestionarios.test.sql`.
+### T2 · Base local versión 12 y migración 0008
+Archivos: `esquema/versiones.ts`, `esquema/index.ts`, `repositorio/arranque.ts`, `vaciado.ts`; `supabase/migrations/0008_cuestionarios_animo.sql`, `supabase/tests/06`, `12_cuestionarios.test.sql`.
 - Tabla local `cuestionario_en_curso (usuario_id, paciente_id, instrumento_id, indice, respuestas, empezado_en, pospuesto_hasta)`.
-- [x] Pruebas: de la 10 a la 11; vaciar la quita; la migración da las mismas preguntas y opciones que los JSON; pgTAP: el acompañante no puede, la persona sí.
+- [x] Pruebas: de la 11 a la 12; vaciar la quita; la migración da las mismas preguntas y opciones que los JSON; pgTAP: el acompañante no puede, la persona sí.
 
 ### T3 · Repositorio
 Archivos: `repositorio/cuestionarios.ts`, `repositorio/enCurso.ts`.

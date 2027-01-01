@@ -5,7 +5,7 @@ import * as semilla from '@/data/semilla';
 const PUBLICO_REPOSITORIO = [
   'TIPOS_CALMA', 'acompanantesDe', 'agregarCita', 'agregarPrescripcion', 'aplicacionDelDia', 'asegurarDosis',
   'avisadosDeRegistro', 'avisosPendientes', 'cambiarAvisoOff', 'catalogoMedicamentos', 
-  'citasProximas', 'contactosDirectorio', 'contenidoCalma', 'contenidoPublicado', 'contextoDeUsuario',
+  'citasProximas', 'contactosDirectorio', 'contenidoCalma', 'fuentesAprende', 'guardarEpisodios', 'contextoDeUsuario',
   'crearInvitacion', 'deshacerEstado', 'deshacerRegistro', 'destinatariosAviso', 'dosisEnRango', 'estadoActual',
   'estadoConsentimiento', 'guardarAplicacion', 'instrumentoActivo', 'marcarAvisoVisto', 'motivosOmision',
   'obtenerDosis', 'opcionesDe', 'prepararBase', 'primerosPasos', 'registrarConsentimiento', 'registrarEstado',

@@ -105,12 +105,24 @@ ALTER TABLE reporte_contacto_v10 RENAME TO reporte_contacto;
 `;
 
 /**
- * Versión 11 (spec 002). Solo existe en el celular: nunca se sube.
+ * Versión 11 (spec 020). Solo existe en el celular: la última lista de episodios de cada fuente de Aprende.
+ * Una fila por fuente; cada descarga reemplaza la lista completa. `episodios` es JSON, con las miniaturas incluidas.
+ */
+export const ESQUEMA_V11 = `
+CREATE TABLE IF NOT EXISTS fuente_descarga (
+  contenido_id  TEXT PRIMARY KEY REFERENCES contenido(id),
+  descargado_en TEXT NOT NULL,
+  episodios     TEXT NOT NULL
+);
+`;
+
+/**
+ * Versión 12 (spec 002). Solo existe en el celular: nunca se sube.
  *  - respuestas: lo contestado de un cuestionario a medias (JSON). Se vacía al terminar.
  *  - empezado_en: cuándo se contestó la primera. Desde ahí vence, aunque se siga avanzando.
  *  - pospuesto_hasta: la tarjeta de Hoy no sale antes de ese día.
  */
-export const ESQUEMA_V11 = `
+export const ESQUEMA_V12 = `
 CREATE TABLE IF NOT EXISTS cuestionario_en_curso (
   usuario_id      TEXT NOT NULL,
   paciente_id     TEXT NOT NULL,

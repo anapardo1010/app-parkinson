@@ -4,7 +4,7 @@ import {
   avisosPendientes,
   cambiarAvisoOff,
   contenidoCalma,
-  contenidoPublicado,
+  fuentesAprende,
   deshacerEstado,
   estadoActual,
   marcarAvisoVisto,
@@ -162,8 +162,7 @@ describe('estado off en la base de datos', () => {
     const calma = await contenidoCalma(db);
     expect(calma[0].tipo).toBe('respiracion');
     expect(calma.map((c) => c.tipo)).toContain('juego');
-    const aprende = (await contenidoPublicado(db)).filter((c) => ['video', 'articulo', 'novedad'].includes(c.tipo));
-    expect(aprende.some((c) => c.id.startsWith('calma-'))).toBe(false);
+    expect((await fuentesAprende(db)).some((c) => c.id.startsWith('calma-'))).toBe(false);
   });
 });
 
@@ -178,7 +177,7 @@ describe('migración de una base que ya existía (versión 2)', () => {
     const usuarios = (await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM usuario'))!.n;
     await prepararBase(db);
     const version = await db.primero<{ user_version: number }>('PRAGMA user_version');
-    expect(version?.user_version).toBe(11);
+    expect(version?.user_version).toBe(12);
     expect((await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM registro_toma'))!.n).toBe(tomas);
     expect((await db.primero<{ n: number }>('SELECT COUNT(*) AS n FROM usuario'))!.n).toBe(usuarios);
     expect(await resumenOff(db, 'usr-maria', 'pac-maria', fechaISO(sumarDias(new Date(), -29)), fechaISO(sumarDias(new Date(), 1)))).toBeTruthy();

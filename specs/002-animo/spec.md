@@ -1,6 +1,6 @@
 # Spec 002 — Ánimo: diario, GDS-15 y PAS
 
-Estado: **implementado** (provisional: falta que un especialista revise textos y cortes; falta aplicar la migración 0007 y probar en Android) · Ola 2 · Depende de: 005c · Paralelo con: 014, 020 (no con 022 al mismo tiempo si los dos
+Estado: **implementado** (provisional: falta que un especialista revise textos y cortes; falta aplicar la migración 0008 y probar en Android) · Ola 2 · Depende de: 005c · Paralelo con: 014, 020 (no con 022 al mismo tiempo si los dos
 cambian el esquema local; ver `docs/agentes.md` §3)
 
 Decisión del equipo (dic 2026): el neurólogo y el psicólogo no participan por ahora. Se usan instrumentos
