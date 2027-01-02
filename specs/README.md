@@ -26,7 +26,7 @@ Plan de la 1.0 y forma de trabajo: `docs/mvp-1.0.md` y `docs/agentes.md`.
 | 2 | 022 Medicamentos y especialidades propios | ✅ Integrado y aplicado al proyecto real | 005c | 013, 002, 014, 020 |
 | 2 | 014 Directorio de Puebla | ✅ Integrado y aplicado al proyecto real | 005c | 013, 002, 006, 020 |
 | 2 | 015 Avisos reales al acompañante | Spec listo | 005c, 018a | 013, 014, 020 |
-| 2 | 006 Resumen para consulta | Spec listo | 002, 022 | 013, 014, 020 |
+| 2 | 006 Resumen para consulta | Implementado (PR abierto · migración 0009 · falta girar el celular) | 002, 022 | 013, 014, 020 |
 | 2 | 020 Aprende (podcast) | ✅ Integrado y aplicado al proyecto real | 005c | 013, 002, 014, 006 |
 | 3 | 007 Exportación seudonimizada | Por escribir | ola 2 | 016a/b/c, 017, 021 |
 | 3 | 021 Derechos ARCO, cancelación y anonimización | Spec listo | 005a, 013 | 007, 016 |

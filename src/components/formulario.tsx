@@ -142,13 +142,16 @@ export function Selector({
 }
 
 /** Campo de texto con etiqueta visible. */
-export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector }: {
+export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector, multiline, maximo }: {
   etiqueta: string;
   valor: string;
   onCambio: (t: string) => void;
   opcional?: boolean;
   /** Para nombres de medicamentos: el corrector del celular los cambia. */
   sinCorrector?: boolean;
+  /** Varias líneas (notas para el médico). */
+  multiline?: boolean;
+  maximo?: number;
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -162,8 +165,11 @@ export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector }: {
         onChangeText={onCambio}
         autoCorrect={!sinCorrector}
         spellCheck={!sinCorrector}
+        multiline={multiline}
+        maxLength={maximo}
+        textAlignVertical={multiline ? 'top' : 'center'}
         style={{
-          minHeight: TOQUE_MINIMO, borderWidth: 1.5, borderColor: colores.bordeFuerte, borderRadius: radio.boton, backgroundColor: colores.blanco,
+          minHeight: multiline ? 120 : TOQUE_MINIMO, paddingVertical: multiline ? 12 : undefined, borderWidth: 1.5, borderColor: colores.bordeFuerte, borderRadius: radio.boton, backgroundColor: colores.blanco,
           paddingHorizontal: 16, fontFamily: fuentes.texto, fontSize: 18, color: colores.texto,
         }}
       />

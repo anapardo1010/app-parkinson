@@ -285,6 +285,13 @@ export default function Hoy() {
           <View style={{ gap: 4 }}>
             <Etiqueta>Próxima cita</Etiqueta>
             <Cuerpo>{`${datos.cita.especialidad} · ${fechaLarga(aFecha(datos.cita.fecha_hora))}, ${horaLegible(datos.cita.fecha_hora)}`}</Cuerpo>
+            {/* El día de la cita, un atajo al resumen para enseñárselo al médico (spec 006). */}
+            {datos.cita.fecha_hora.slice(0, 10) === fechaISO(new Date()) && (
+              <Enlace
+                texto={acceso.rol === 'paciente' ? 'Resumen para mi consulta' : 'Resumen para la consulta'}
+                onPress={() => router.push('/resumen')}
+              />
+            )}
           </View>
         )}
       </View>

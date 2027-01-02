@@ -13,6 +13,7 @@ const PUBLICO_REPOSITORIO = [
   'guardarCuentaLocal', 'entrarConCuenta', 'vaciarDatos', 'vaciarPaciente', 'prepararDosis', 'resumenCola', 'reintentarFallidos', 'quitarRechazados',
   'estadosDirectorio', 'estadoInicialDirectorio', 'reportarContacto', 'sugerirContacto', 'deshacerReporte',
   'leerEnCurso', 'guardarEnCurso', 'cuestionarioPendiente', 'posponerCuestionario',
+  'MAXIMO_NOTA', 'datosDelResumen', 'guardarNotaConsulta', 'notaConsulta', 'ultimaCitaPasada',
 ];
 
 const PUBLICO_SEMILLA = [

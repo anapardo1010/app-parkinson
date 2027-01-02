@@ -37,7 +37,8 @@ como número fijo en el código.
    cumplir). Documentar en `supabase/README.md` cómo el equipo atiende una solicitud que llega **por correo**.
 7. **Anonimización** (función del servidor, nunca ejecutable desde la app): aplica campo por campo la tabla de
    `docs/legal/investigacion.md` §9.5, incluidos los campos que agregaron 022 (medicamento propio,
-   `especialidad_otra`) y 014 (`reporte_contacto.comentario`):
+   `especialidad_otra`), 014 (`reporte_contacto.comentario`) y 006
+   (`nota_consulta.texto`, las notas para el médico):
    vaciar nombre, correo, estado, notas y textos libres (también en `auth.users`); año de nacimiento a rango de 5
    años; fechas a relativas (día 1, día 2…) conservando hora y orden, sin guardar el punto de partida; ids de dosis
    nuevos al azar; marcas del sistema y bitácora. No borra filas ni registros clínicos. Queda en la bitácora sin

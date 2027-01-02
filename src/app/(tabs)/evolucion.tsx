@@ -8,7 +8,6 @@ import { DosisDetalle, dosisEnRango, resumenOff, serieAnimo, ultimaAplicacion } 
 import { calcularAdherencia, ETIQUETA_CLASIFICACION } from '@/features/adherencia/calculo';
 import { duracionLegible, MAXIMO_MINUTOS_DESDE_TOMA, MINIMO_REGISTROS_PATRON } from '@/features/off/patron';
 import { INSTRUMENTOS } from '@/features/cuestionarios/definicion';
-import { avisar } from '@/lib/avisar';
 import { aFecha, fechaCorta, fechaHoraISO, fechaISO, nombreMes, sumarDias } from '@/lib/fechas';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes } from '@/theme';
@@ -192,10 +191,7 @@ export default function Evolucion() {
       </View>
 
       <View style={{ marginTop: espacio.xl }}>
-        <Boton
-          texto="Generar reporte para mi médico"
-          onPress={() => avisar('Reporte para el médico', 'Próximamente: un PDF con adherencia, ánimo, síntomas y motivos de omisión. Su contenido se definirá con el neurólogo.')}
-        />
+        <Boton texto={acceso.rol === 'paciente' ? 'Resumen para mi consulta' : 'Resumen para la consulta'} onPress={() => router.push('/resumen')} />
       </View>
     </Pantalla>
   );

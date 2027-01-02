@@ -17,6 +17,7 @@ export * from './enCurso';
 export * from './directorio';
 export * from './dosis';
 export * from './off';
+export * from './resumen';
 export * from './sesion';
 export * from './tratamiento';
 export * from './vaciado';
