@@ -13,6 +13,7 @@ const PUBLICO_REPOSITORIO = [
   'guardarCuentaLocal', 'entrarConCuenta', 'vaciarDatos', 'vaciarPaciente', 'prepararDosis', 'resumenCola', 'reintentarFallidos', 'quitarRechazados',
   'estadosDirectorio', 'estadoInicialDirectorio', 'reportarContacto', 'sugerirContacto', 'deshacerReporte',
   'leerEnCurso', 'guardarEnCurso', 'cuestionarioPendiente', 'posponerCuestionario',
+  'avisoRecibido', 'avisosSinSubir', 'avisosQueRecibe', 'guardarTelefono', 'telefonoPropio',
   'MAXIMO_NOTA', 'datosDelResumen', 'guardarNotaConsulta', 'notaConsulta', 'ultimaCitaPasada',
 ];
 

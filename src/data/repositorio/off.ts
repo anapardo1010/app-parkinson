@@ -145,32 +145,70 @@ export type AvisoRecibido = {
   ocurridoEn: string;
   registradoPor: string;
   sigueEnOff: boolean;
+  /** Teléfono que la persona escribió en Perfil (spec 015), para llamarle. */
+  telefono: string | null;
+  visto: boolean;
 };
+
+const SQL_AVISO = `
+  SELECT a.id, a.paciente_id AS pacienteId, p.nombre_preferido AS paciente, r.id AS registroId,
+         r.ocurrido_en AS ocurridoEn, u.nombre AS registradoPor, quien.telefono AS telefono,
+         CASE WHEN a.visto_en IS NULL THEN 0 ELSE 1 END AS visto
+    FROM aviso_acompanante a
+    JOIN registro_estado r ON r.id = a.registro_estado_id
+    JOIN paciente p ON p.id = a.paciente_id
+    JOIN usuario u ON u.id = r.registrado_por
+    LEFT JOIN usuario quien ON quien.id = p.usuario_id
+   WHERE a.usuario_id = ? AND a.eliminado_en IS NULL AND r.eliminado_en IS NULL`;
+
+type FilaAviso = Omit<AvisoRecibido, 'sigueEnOff' | 'visto'> & { visto: number };
 
 /** Avisos de off que este usuario no ha visto, solo de pacientes que todavía acompaña. */
 export async function avisosPendientes(db: Db, usuarioId: string): Promise<AvisoRecibido[]> {
-  const filas = await db.todos<Omit<AvisoRecibido, 'sigueEnOff'>>(
-    `SELECT a.id, a.paciente_id AS pacienteId, p.nombre_preferido AS paciente, r.id AS registroId,
-            r.ocurrido_en AS ocurridoEn, u.nombre AS registradoPor
-       FROM aviso_acompanante a
-       JOIN registro_estado r ON r.id = a.registro_estado_id
-       JOIN paciente p ON p.id = a.paciente_id
-       JOIN usuario u ON u.id = r.registrado_por
-      WHERE a.usuario_id = ? AND a.visto_en IS NULL AND a.eliminado_en IS NULL AND r.eliminado_en IS NULL
-      ORDER BY r.ocurrido_en DESC`,
-    [usuarioId],
-  );
+  const filas = await db.todos<FilaAviso>(`${SQL_AVISO} AND a.visto_en IS NULL ORDER BY r.ocurrido_en DESC`, [usuarioId]);
+  return conEstado(db, usuarioId, filas);
+}
+
+/** Un aviso que recibió este usuario, aunque ya lo haya visto (se abre desde la notificación, spec 015). */
+export async function avisoRecibido(db: Db, usuarioId: string, avisoId: string): Promise<AvisoRecibido | null> {
+  const fila = await db.primero<FilaAviso>(`${SQL_AVISO} AND a.id = ?`, [usuarioId, avisoId]);
+  return fila ? ((await conEstado(db, usuarioId, [fila]))[0] ?? null) : null;
+}
+
+async function conEstado(db: Db, usuarioId: string, filas: FilaAviso[]): Promise<AvisoRecibido[]> {
   const avisos: AvisoRecibido[] = [];
-  for (const f of filas) {
+  for (const { visto, ...f } of filas) {
     let actual: CambioEstadoDetalle | null;
     try {
       actual = await estadoActual(db, usuarioId, f.pacienteId);
     } catch {
       continue; // el vínculo se retiró: ya no puede ver nada de este paciente
     }
-    avisos.push({ ...f, sigueEnOff: actual?.id === f.registroId });
+    avisos.push({ ...f, visto: visto === 1, sigueEnOff: actual?.id === f.registroId });
   }
   return avisos;
+}
+
+/** Avisos de este off que todavía no suben a la nube: el acompañante no los recibirá hasta que haya internet. */
+export async function avisosSinSubir(db: Db, registroId: string): Promise<number> {
+  const fila = await db.primero<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM cola_envio c JOIN aviso_acompanante a ON a.id = c.registro_id
+      WHERE c.tabla = 'aviso_acompanante' AND c.operacion = 'insertar' AND c.enviado_en IS NULL AND c.fallido_en IS NULL
+        AND a.registro_estado_id = ? AND a.eliminado_en IS NULL`,
+    [registroId],
+  );
+  return fila?.n ?? 0;
+}
+
+/** Personas que eligieron avisarle a este usuario cuando registran un off (para pedirle el permiso de notificaciones). */
+export async function avisosQueRecibe(db: Db, usuarioId: string) {
+  return db.todos<{ pacienteId: string; nombre: string }>(
+    `SELECT p.id AS pacienteId, p.nombre_preferido AS nombre FROM vinculo_acompanante v JOIN paciente p ON p.id = v.paciente_id
+      WHERE v.usuario_id = ? AND v.estado_vinculo = 'activo' AND v.avisar_off = 1 AND v.eliminado_en IS NULL
+        AND (p.usuario_id IS NULL OR p.usuario_id <> ?)
+      ORDER BY p.nombre_preferido`,
+    [usuarioId, usuarioId],
+  );
 }
 
 export async function marcarAvisoVisto(db: Db, usuarioId: string, avisoId: string) {

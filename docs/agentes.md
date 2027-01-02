@@ -103,6 +103,9 @@ npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "$EXPO_P
 npx eas-cli@latest env:list --environment preview
 ```
 
+Avisos al acompañante (spec 015): el APK necesita también el archivo de Firebase, como variable de tipo archivo
+(`GOOGLE_SERVICES_JSON`, lo lee `app.config.js`), y la llave de FCM en `eas credentials`. Pasos: PR del spec 015.
+
 La llave debe empezar con `sb_publishable_`. **Nunca** subir a EAS la llave secreta (`service_role` o `sb_secret_`).
 (`env:set` reemplaza a `env:create`, que quedó obsoleto.)
 

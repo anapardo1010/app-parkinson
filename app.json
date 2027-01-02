@@ -42,7 +42,8 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#D63F45"
+          "color": "#D63F45",
+          "sounds": ["./assets/sonidos/apoyo.wav"]
         }
       ],
       [

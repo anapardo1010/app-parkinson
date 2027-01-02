@@ -8,11 +8,11 @@ select is(
     'medicamento', 'prescripcion', 'horario_toma', 'dosis_programada', 'registro_toma', 'cita',
     'instrumento', 'pregunta', 'opcion_respuesta', 'aplicacion', 'respuesta',
     'contenido', 'contacto_directorio', 'reporte_contacto', 'bitacora_acceso', 'exportacion_investigacion',
-    'registro_estado', 'aviso_acompanante', 'nota_consulta',
+    'registro_estado', 'aviso_acompanante', 'dispositivo', 'envio_aviso', 'ticket_push', 'nota_consulta',
     'parentesco', 'permiso', 'estado_toma', 'motivo_omision', 'unidad_dosis', 'especialidad', 'tipo_consentimiento',
     'tipo_contenido', 'categoria_directorio', 'estado', 'tipo_instrumento', 'tipo_respuesta', 'estado_motor']) t),
   (select array_agg(tablename::text order by tablename::text) from pg_tables where schemaname = 'public'),
-  'están las 25 tablas del modelo y los 13 catálogos, y ninguna otra');
+  'están las 28 tablas del modelo y los 13 catálogos, y ninguna otra');
 
 select is_empty(
   $$ select schemaname, tablename from pg_tables where schemaname in ('public', 'interno') and not rowsecurity $$,
@@ -35,7 +35,7 @@ select is_empty(
 select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p
     where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'EXECUTE')),
-  array['latido'], 'sin sesión solo se puede llamar latido');
+  array['latido', 'soltar_token'], 'sin sesión solo se puede llamar latido y soltar_token (015)');
 select is_empty(
   $$ select p.proname from pg_proc p where p.pronamespace in ('public'::regnamespace, 'interno'::regnamespace)
       and not coalesce(p.proconfig::text like '%search_path=%', false) $$,

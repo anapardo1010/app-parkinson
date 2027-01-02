@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardTypeOptions, Pressable, Text, TextInput, View } from 'react-native';
 import { colores, espacio, fuentes, radio, TOQUE_MINIMO } from '@/theme';
 import { Icono } from './Icono';
 
@@ -142,7 +142,7 @@ export function Selector({
 }
 
 /** Campo de texto con etiqueta visible. */
-export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector, multiline, maximo }: {
+export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector, multiline, maximo, teclado }: {
   etiqueta: string;
   valor: string;
   onCambio: (t: string) => void;
@@ -152,6 +152,8 @@ export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector, multi
   /** Varias líneas (notas para el médico). */
   multiline?: boolean;
   maximo?: number;
+  /** Por ejemplo "phone-pad" para un teléfono (spec 015). */
+  teclado?: KeyboardTypeOptions;
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -168,6 +170,7 @@ export function Campo({ etiqueta, valor, onCambio, opcional, sinCorrector, multi
         multiline={multiline}
         maxLength={maximo}
         textAlignVertical={multiline ? 'top' : 'center'}
+        keyboardType={teclado}
         style={{
           minHeight: multiline ? 120 : TOQUE_MINIMO, paddingVertical: multiline ? 12 : undefined, borderWidth: 1.5, borderColor: colores.bordeFuerte, borderRadius: radio.boton, backgroundColor: colores.blanco,
           paddingHorizontal: 16, fontFamily: fuentes.texto, fontSize: 18, color: colores.texto,

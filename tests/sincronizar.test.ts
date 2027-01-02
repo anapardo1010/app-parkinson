@@ -2,7 +2,7 @@ import type { CuentaNube } from '@/data/nube/cuenta';
 import { recordatoriosAlDia, sincronizar } from '@/data/nube/sincronizar';
 import type { NubeDatos } from '@/data/nube/datos';
 import {
-  acompanantesDe, agregarCita, agregarPrescripcion, catalogoMedicamentos, citasProximas, contextoDeUsuario, deshacerRegistro, dosisEnRango, entrarConCuenta, prepararBase, registrarEstado, registrarToma,
+  acompanantesDe, agregarCita, agregarPrescripcion, catalogoMedicamentos, guardarTelefono, citasProximas, contextoDeUsuario, deshacerRegistro, dosisEnRango, entrarConCuenta, prepararBase, registrarEstado, registrarToma,
   quitarRechazados, reintentarFallidos, resumenCola, retirarAcompanante, vaciarDatos,
 } from '@/data/repositorio';
 import type { Db } from '@/data/db/tipos';
@@ -53,6 +53,25 @@ describe('sincronizar (spec 005c)', () => {
     const r = await resumenCola(ana);
     expect(r).toMatchObject({ pendientes: 0, fallidos: 0, masAntiguo: null });
     expect(r.ultima).toMatch(/Z$/);
+  });
+
+  it('el teléfono que escribe Ana llega al celular de Luis, para llamarle desde un aviso (spec 015)', async () => {
+    await guardarTelefono(ana, ANA, '222 123 4567');
+    expect((await sincronizar(ana, nubeAna, ANA)).estado).toBe('ok');
+    expect(s.tablas.usuario.find((u) => u.id === ANA)?.telefono).toBe('2221234567');
+    expect((await sincronizar(luis, nubeLuis, LUIS)).estado).toBe('ok');
+    const telefono = async (db: Db) => (await db.primero<{ telefono: string | null }>('SELECT telefono FROM usuario WHERE id = ?', [ANA]))?.telefono;
+    expect(await telefono(luis)).toBe('2221234567');
+    // Si Ana lo borra, también se borra en el celular de Luis.
+    await guardarTelefono(ana, ANA, '');
+    await sincronizar(ana, nubeAna, ANA);
+    await sincronizar(luis, nubeLuis, LUIS);
+    expect(await telefono(luis)).toBeNull();
+  });
+
+  it('si la nube todavía no sabe dar el teléfono, lo demás se sincroniza igual', async () => {
+    s.sinTelefono = true;
+    expect((await sincronizar(luis, nubeLuis, LUIS)).estado).toBe('ok');
   });
 
   it('si se pierde la respuesta, se reenvía sin duplicar ni avisar un error', async () => {

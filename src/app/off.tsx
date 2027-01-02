@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as Network from 'expo-network';
 import { Icono, NombreIcono } from '@/components/Icono';
 import { listaNombres } from '@/components/off';
 import { Boton, Cuerpo, Etiqueta, Pantalla, Secundario, Titulo } from '@/components/ui';
-import { avisadosDeRegistro, ContenidoCalma, contenidoCalma, deshacerEstado, estadoActual } from '@/data/repositorio';
+import { avisadosDeRegistro, avisosSinSubir, ContenidoCalma, contenidoCalma, deshacerEstado, estadoActual } from '@/data/repositorio';
 import { precargarSonido } from '@/features/calma/reproductor';
+import { textoAviso } from '../../supabase/functions/_compartido/avisos';
 import { horaLegible } from '@/lib/fechas';
 import { useDatos, useSesion } from '@/session/Sesion';
 import { colores, espacio, fuentes, radio } from '@/theme';
@@ -22,6 +24,15 @@ const ICONO: Record<string, NombreIcono> = {
 };
 
 const SIN_MANOS = ['respiracion', 'musica'];
+
+async function hayInternet() {
+  try {
+    const red = await Network.getNetworkStateAsync();
+    return !!(red.isInternetReachable ?? red.isConnected);
+  } catch {
+    return true; // sin saberlo, no se asusta a nadie
+  }
+}
 
 /** Todo el contenido de calma abre una pantalla de la propia app (spec 010). */
 function abrir(c: ContenidoCalma) {
@@ -41,6 +52,8 @@ export default function Off() {
     async (db, u, p) => ({
       estado: await estadoActual(db, u, p),
       avisados: id ? await avisadosDeRegistro(db, u, id) : [],
+      // Sin internet el aviso espera en el celular (spec 015): se le dice a la persona.
+      sinInternet: !!id && (await avisosSinSubir(db, id)) > 0 && !(await hayInternet()),
       contenido: await contenidoCalma(db),
     }),
     [id],
@@ -83,7 +96,7 @@ export default function Off() {
         </Cuerpo>
       </View>
 
-      {/* Aviso a los acompañantes que eligió el paciente. Los avisos reales llegan en el spec 015. */}
+      {/* Aviso a los acompañantes que eligió el paciente: les llega como notificación (spec 015). */}
       {esEsteRegistro && (
         <View style={{ marginTop: espacio.l, backgroundColor: colores.superficie, borderWidth: 1, borderColor: colores.borde, borderRadius: radio.tarjeta, padding: espacio.m, gap: 8 }}>
           {avisados.length ? (
@@ -91,13 +104,21 @@ export default function Off() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Icono nombre="check" tamano={20} color={colores.verdeTexto} grosor={2.2} />
                 <Text style={{ flex: 1, fontFamily: fuentes.textoMedio, fontSize: 18, color: colores.texto }}>
-                  {`Le avisamos a ${listaNombres(avisados)}`}
+                  {datos?.sinInternet ? `Le avisaremos a ${listaNombres(avisados)}` : `Le avisamos a ${listaNombres(avisados)}`}
                 </Text>
               </View>
+              {datos?.sinInternet && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Icono nombre="reloj" tamano={20} color={colores.texto} />
+                  <Text style={{ flex: 1, fontFamily: fuentes.texto, fontSize: 18, color: colores.texto }}>
+                    {avisados.length > 1 ? 'Sus acompañantes recibirán el aviso cuando haya internet.' : 'Su acompañante recibirá el aviso cuando haya internet.'}
+                  </Text>
+                </View>
+              )}
               <View style={{ backgroundColor: colores.coralTenue, borderRadius: 12, padding: 12, gap: 2 }}>
                 <Secundario style={{ fontSize: 16 }}>{`Así le llega a ${listaNombres(avisados)}:`}</Secundario>
                 <Text style={{ fontFamily: fuentes.textoMedio, fontSize: 16, color: colores.texto }}>
-                  {`${acceso.nombre} registró que está en off (${horaLegible(estado!.ocurridoEn)}).`}
+                  {`${textoAviso(acceso.nombre).title}: ${textoAviso(acceso.nombre).body}`}
                 </Text>
               </View>
             </>

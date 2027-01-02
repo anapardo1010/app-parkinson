@@ -2,7 +2,21 @@ import type { NotificationResponse } from 'expo-notifications';
 import type { Db } from '@/data/db/tipos';
 import { asegurarDosis, ContextoUsuario, dosisEnRango, registrarToma } from '@/data/repositorio';
 import { aFecha, fechaISO, sumarDias } from '@/lib/fechas';
+import { TIPO_APOYO } from '../../supabase/functions/_compartido/avisos';
 import { ACCION_POSPONER, ACCION_TOMADA, olvidarAviso, posponer } from './recordatorios';
+
+/**
+ * Si la notificación es un aviso de apoyo para quien está dentro y de alguien a quien acompaña, qué abrir (spec 015).
+ * Uno de otra cuenta (cerró sesión sin internet) o de alguien que ya no acompaña no abre nada.
+ */
+export function avisoDeApoyo(
+  data: Record<string, unknown> | null | undefined, contexto: ContextoUsuario | null,
+): { avisoId: string; pacienteId: string } | null {
+  if (!contexto || data?.tipo !== TIPO_APOYO || data.destino !== contexto.usuarioId) return null;
+  const { avisoId, pacienteId } = data as { avisoId?: unknown; pacienteId?: unknown };
+  if (typeof avisoId !== 'string' || typeof pacienteId !== 'string') return null;
+  return contexto.pacientes.some((p) => p.pacienteId === pacienteId) ? { avisoId, pacienteId } : null;
+}
 
 /** Día de la dosis de un aviso. Si sonó a una hora menor que la suya, es que pasó la medianoche: era la de ayer. */
 export function fechaDeLaDosis(momento: Date, hora: string): string {

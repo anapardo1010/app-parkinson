@@ -28,6 +28,8 @@ export interface NubeDatos {
   bloqueada(): Promise<boolean>;
   cuenta(usuarioId: string): Promise<CuentaNube | null>;
   personas(pacienteId: string): Promise<{ id: string; nombre: string }[]>;
+  /** Teléfono que escribió la persona con Parkinson, para llamarle desde un aviso (spec 015). */
+  telefono(pacienteId: string): Promise<string | null>;
   /** Si el id ya existe no hace nada: reenviar no duplica. */
   insertar(tabla: string, fila: FilaNube): Promise<void>;
   /** Cuántas filas cambiaron. Sin permiso la base no da error: cambia 0. */
@@ -82,6 +84,7 @@ export function nubeSupabase(c: SupabaseClient): NubeDatos {
       }
     },
     personas: (pacienteId) => pedir(c.rpc('personas_de_paciente', { paciente_id: pacienteId })),
+    telefono: (pacienteId) => pedir<string | null>(c.rpc('telefono_de_paciente', { paciente_id: pacienteId })),
     async insertar(tabla, fila) {
       await pedir(c.from(tabla).upsert(fila, { onConflict: 'id', ignoreDuplicates: true }));
     },

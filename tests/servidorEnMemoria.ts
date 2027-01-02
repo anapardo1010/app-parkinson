@@ -24,7 +24,7 @@ export function crearServidor({ permisoLuis = 'ver_registrar', conLuis = true } 
     });
   }
   const s = {
-    tablas, poner, sinRed: false, perderRespuesta: false, bloqueadas: new Set<string>(), envios: [] as string[], alPedir: async (_que: string) => {},
+    tablas, poner, sinRed: false, sinTelefono: false, perderRespuesta: false, bloqueadas: new Set<string>(), envios: [] as string[], alPedir: async (_que: string) => {},
     cambiar(tabla: string, id: string, cambios: FilaNube) {
       const f = tablas[tabla]?.find((x) => x.id === id);
       if (f) Object.assign(f, cambios, { actualizado_en: marca() });
@@ -64,6 +64,12 @@ export function crearServidor({ permisoLuis = 'ver_registrar', conLuis = true } 
           await pedir('personas');
           return ver(p) ? tablas.usuario.filter((u) => !s.bloqueadas.has(String(u.id))).map((u) => ({ id: String(u.id), nombre: String(u.nombre) })) : [];
         },
+        async telefono(p) {
+          await pedir('telefono');
+          if (s.sinTelefono) throw new ErrorDatos('rechazo', 'PGRST202 no existe telefono_de_paciente');
+          const dueno = tablas.paciente.find((x) => x.id === p)?.usuario_id;
+          return ver(p) ? ((tablas.usuario.find((u) => u.id === dueno)?.telefono as string | null) ?? null) : null;
+        },
         async insertar(tabla, fila) {
           await pedir(`insertar ${tabla}`);
           s.envios.push(`insertar ${tabla}`);
@@ -79,7 +85,8 @@ export function crearServidor({ permisoLuis = 'ver_registrar', conLuis = true } 
           await pedir(`actualizar ${tabla}`);
           s.envios.push(`actualizar ${tabla}`);
           const f = tablas[tabla]?.find((x) => x.id === id);
-          if (!f || (tabla === 'reporte_contacto' ? f.usuario_id !== yo : !registrar(f.paciente_id))) return 0;
+          const propio = tabla === 'reporte_contacto' || tabla === 'usuario' ? (f?.usuario_id ?? f?.id) === yo : registrar(f?.paciente_id);
+          if (!f || !propio) return 0;
           s.cambiar(tabla, id, cambios);
           responder();
           return 1;

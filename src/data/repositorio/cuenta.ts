@@ -1,6 +1,8 @@
 import type { CuentaNube } from '../nube/cuenta';
 import type { Db } from '../db/tipos';
+import { limpiarTelefono } from '@/features/off/telefono';
 import { insertar } from '../semilla';
+import { cambiarFila } from './cola';
 import { AHORA_SQL } from './utilidades';
 
 /* ============ Copia local de la cuenta (spec 005b) ============ */
@@ -54,4 +56,16 @@ export async function guardarCuentaLocal(db: Db, cuenta: CuentaNube) {
       });
     }
   });
+}
+
+/* ============ Teléfono para los avisos (spec 015) ============ */
+
+/** La persona escribe su teléfono (opcional) para que quien la acompaña pueda llamarle desde un aviso. */
+export async function guardarTelefono(db: Db, usuarioId: string, texto: string) {
+  const telefono = limpiarTelefono(texto);
+  await db.transaccion(() => cambiarFila(db, usuarioId, 'usuario', usuarioId, { telefono }));
+}
+
+export async function telefonoPropio(db: Db, usuarioId: string): Promise<string | null> {
+  return (await db.primero<{ telefono: string | null }>('SELECT telefono FROM usuario WHERE id = ?', [usuarioId]))?.telefono ?? null;
 }

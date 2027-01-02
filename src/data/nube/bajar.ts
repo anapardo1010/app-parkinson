@@ -98,7 +98,26 @@ export async function bajarPaciente(db: Db, nube: NubeDatos, pacienteId: string,
     avanzar?.({ paso: i + 1, de: TABLAS_PACIENTE.length, nombre: t.nombre });
     filas += await bajarTabla(db, nube, t, pacienteId, seguir);
   }
+  await bajarTelefono(db, nube, pacienteId, seguir);
   return { filas };
+}
+
+/** El teléfono de la persona, para el botón "Llamar" de los avisos (spec 015). Va en su usuario, después de su paciente. */
+async function bajarTelefono(db: Db, nube: NubeDatos, pacienteId: string, seguir: Seguir) {
+  let telefono: string | null;
+  try {
+    telefono = await nube.telefono(pacienteId);
+  } catch (e) {
+    // La nube todavía no tiene la migración 0010: sin teléfono, lo demás sigue.
+    if (e instanceof ErrorDatos && e.tipo === 'rechazo') return;
+    throw e;
+  }
+  await enTransaccion(db, seguir, () => db.correr(
+    `UPDATE usuario SET telefono = ? WHERE id = (SELECT usuario_id FROM paciente WHERE id = ?)
+        AND telefono IS NOT ?
+        AND NOT EXISTS (SELECT 1 FROM cola_envio WHERE tabla = 'usuario' AND registro_id = usuario.id AND enviado_en IS NULL AND fallido_en IS NULL)`,
+    [telefono, pacienteId, telefono],
+  ));
 }
 
 /** Lo que publicó el equipo y esta versión de la app no trae: medicamentos, cuestionarios, contactos del directorio y contenido. */
