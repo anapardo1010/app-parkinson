@@ -45,7 +45,7 @@ export async function configurarNotificaciones() {
     name: 'Avisos de off', importance: ALTA(),
   });
   await Notifications.setNotificationChannelAsync(CANAL_APOYO, {
-    name: 'Avisos de su familiar', description: 'Cuando la persona que acompaña pide apoyo',
+    name: 'Avisos de su familiar', description: 'Para estar al pendiente de la persona que acompaña',
     importance: ALTA(), sound: SONIDO_APOYO, vibrationPattern: [0, 500, 250, 500],
   });
   // Abren la app: con la app cerrada, una acción que no la abre se pierde y la toma no queda registrada.

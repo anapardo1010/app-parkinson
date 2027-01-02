@@ -16,7 +16,9 @@ ve si abre la app. Este spec hace que le llegue una notificación.
    Function) llamada por un disparador o webhook de la base. La sesión elige y documenta; todo como migración y
    código en el repositorio, desplegado después del PR.
 3. **Qué dice** (se ve en la pantalla bloqueada):
-   - Título "Tulipán"; texto "María avisó que necesita apoyo." (nombre preferido de la persona).
+   - Título "Tulipán"; texto "María le mandó un aviso. Esté al pendiente." (nombre preferido de la persona). Cambiado
+     por la coordinadora el 1 de enero de 2027: no decir que la persona necesita ayuda. Dentro de la app: "María
+     registró que está en off".
    - **Nunca** el nombre de un medicamento, la palabra "Parkinson" ni "off".
    - Sonido propio del canal de avisos (018a), distinto del de los recordatorios.
    - Tocar abre la app en el aviso, con opción de **llamar** a la persona y **"Ya lo vi"** (marca `visto_en`).

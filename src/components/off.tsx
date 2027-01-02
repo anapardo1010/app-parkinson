@@ -148,13 +148,13 @@ export function TarjetaAvisoRecibido({ aviso, onEnterado }: { aviso: AvisoRecibi
     >
       <Etiqueta style={{ color: colores.coralTexto }}>Aviso</Etiqueta>
       <Text style={{ fontFamily: fuentes.tituloMedio, fontSize: 22, color: colores.texto, letterSpacing: -0.3 }}>
-        {`${aviso.paciente} avisó que necesita apoyo`}
+        {`${aviso.paciente} registró que está en off`}
       </Text>
       <Secundario style={{ fontSize: 16 }}>
-        {`Registró que está en off a las ${horaLegible(aviso.ocurridoEn)}${registro !== nombre ? ` · lo registró ${registro}` : ''}`}
+        {`A las ${horaLegible(aviso.ocurridoEn)}${registro !== nombre ? ` · lo registró ${registro}` : ''}`}
       </Secundario>
-      <Cuerpo style={{ fontSize: 17 }}>
-        {aviso.sigueEnOff ? 'Puede llamarle o acompañarle un rato.' : `${nombre} ya registró que se siente mejor.`}
+      <Cuerpo>
+        {aviso.sigueEnOff ? 'Esté al pendiente. Puede llamarle o acompañarle un rato.' : `${nombre} ya registró que se siente mejor.`}
       </Cuerpo>
       <View style={{ marginTop: 4, gap: 10 }}>
         <Boton

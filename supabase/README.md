@@ -200,7 +200,8 @@ npx jest tests/integracion
 ## Avisos al acompañante (015)
 
 Cuando la persona registra un *off*, el celular de quien eligió suena aunque esté bloqueado. El aviso dice solo
-"Tulipán · María avisó que necesita apoyo." (nunca "Parkinson", "off" ni medicamentos).
+"Tulipán · María le mandó un aviso. Esté al pendiente." (nunca "Parkinson", "off", "ayuda" ni medicamentos: se ve
+con el celular bloqueado). Dentro de la app, ya desbloqueado, dice "María registró que está en off".
 
 | Pieza | Qué hace |
 | --- | --- |

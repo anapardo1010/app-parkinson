@@ -23,7 +23,7 @@ const LOTE_RECIBOS = 1000;
  */
 export function textoAviso(nombre: string): { title: string; body: string } {
   const limpio = nombre.trim().slice(0, LARGO_NOMBRE).trim() || 'Su familiar';
-  return { title: 'Tulipán', body: `${limpio} avisó que necesita apoyo.` };
+  return { title: 'Tulipán', body: `${limpio} le mandó un aviso. Esté al pendiente.` };
 }
 
 export type AvisoPorEnviar = {

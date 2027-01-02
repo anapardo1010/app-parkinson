@@ -53,16 +53,16 @@ test('el mensaje usa el canal de avisos, prioridad alta y solo ids en los datos'
   const { e, lotes } = expo();
   await procesar({ base: b, expo: e });
   expect(lotes[0][0]).toEqual({
-    to: 'ExponentPushToken[1-0]', title: 'Tulipán', body: 'María avisó que necesita apoyo.',
+    to: 'ExponentPushToken[1-0]', title: 'Tulipán', body: 'María le mandó un aviso. Esté al pendiente.',
     data: { tipo: TIPO_APOYO, avisoId: 'aviso-1', pacienteId: 'pac-ana', destino: 'beto-1' },
     channelId: CANAL_APOYO, priority: 'high', sound: 'default', ttl: 7200,
   });
 });
 
-test('el texto no dice Parkinson, off ni el nombre de un medicamento', () => {
+test('el texto no dice Parkinson, off, ayuda ni el nombre de un medicamento', () => {
   const { title, body } = textoAviso('María');
   const texto = `${title} ${body}`.toLowerCase();
-  expect(texto).not.toMatch(/parkinson|\boff\b/);
+  expect(texto).not.toMatch(/parkinson|\boff\b|apoyo|ayuda|necesita/);
   for (const [, generico, comercial] of MEDICAMENTOS) {
     for (const palabra of [generico, comercial ?? ''].flatMap((n) => n.toLowerCase().split(/[\s/]+/)).filter((p) => p.length > 3)) {
       expect(texto).not.toContain(palabra);
@@ -71,9 +71,9 @@ test('el texto no dice Parkinson, off ni el nombre de un medicamento', () => {
 });
 
 test('nombre vacío o muy largo', () => {
-  expect(textoAviso('   ').body).toBe('Su familiar avisó que necesita apoyo.');
-  expect(textoAviso('M'.repeat(80)).body).toBe(`${'M'.repeat(40)} avisó que necesita apoyo.`);
-  expect(textoAviso('  Ana  ').body).toBe('Ana avisó que necesita apoyo.');
+  expect(textoAviso('   ').body).toBe('Su familiar le mandó un aviso. Esté al pendiente.');
+  expect(textoAviso('M'.repeat(80)).body).toBe(`${'M'.repeat(40)} le mandó un aviso. Esté al pendiente.`);
+  expect(textoAviso('  Ana  ').body).toBe('Ana le mandó un aviso. Esté al pendiente.');
 });
 
 test('un token que Expo ya no reconoce se desactiva; si todos fallan, el aviso queda fallido', async () => {

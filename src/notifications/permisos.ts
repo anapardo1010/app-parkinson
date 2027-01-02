@@ -39,7 +39,7 @@ export async function pedirAvisos(): Promise<boolean> {
 }
 
 /**
- * Para quien acompaña (spec 015): que el celular suene cuando la persona pida apoyo. Se pregunta una sola vez;
+ * Para quien acompaña (spec 015): que el celular suene cuando la persona registre un off. Se pregunta una sola vez;
  * devuelve si quedó concedido.
  */
 export async function pedirAvisosApoyo(nombre: string): Promise<boolean> {
@@ -49,7 +49,7 @@ export async function pedirAvisosApoyo(nombre: string): Promise<boolean> {
   if (!permiso.canAskAgain) return false;
   const acepta = await preguntar(
     `Avisos de ${nombre}`,
-    `Tulipán puede avisarle cuando ${nombre} necesite apoyo, aunque su celular esté bloqueado.\n\nSu celular le va a preguntar. Toque "Permitir".`,
+    `Tulipán puede avisarle cuando ${nombre} registre que está en off, para que esté al pendiente, aunque su celular esté bloqueado.\n\nSu celular le va a preguntar. Toque "Permitir".`,
     'Continuar', 'Ahora no',
   );
   return acepta && (await Notifications.requestPermissionsAsync()).granted;

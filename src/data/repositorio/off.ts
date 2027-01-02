@@ -200,7 +200,7 @@ export async function avisosSinSubir(db: Db, registroId: string): Promise<number
   return fila?.n ?? 0;
 }
 
-/** Personas que eligieron avisarle a este usuario cuando necesitan apoyo (para pedirle el permiso de notificaciones). */
+/** Personas que eligieron avisarle a este usuario cuando registran un off (para pedirle el permiso de notificaciones). */
 export async function avisosQueRecibe(db: Db, usuarioId: string) {
   return db.todos<{ pacienteId: string; nombre: string }>(
     `SELECT p.id AS pacienteId, p.nombre_preferido AS nombre FROM vinculo_acompanante v JOIN paciente p ON p.id = v.paciente_id

@@ -147,7 +147,7 @@ export default function Perfil() {
         {esPaciente && (
           <Fila
             titulo="Su teléfono"
-            detalle={datos?.telefono ? telefonoLegible(datos.telefono) : 'Para que le llamen si pide apoyo'}
+            detalle={datos?.telefono ? telefonoLegible(datos.telefono) : 'Para que sus acompañantes le puedan llamar'}
             onPress={() => router.push('/telefono')}
           />
         )}

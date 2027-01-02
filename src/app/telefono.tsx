@@ -45,7 +45,7 @@ export default function Telefono() {
       <View style={{ gap: espacio.s, marginTop: espacio.m, marginBottom: espacio.l }}>
         <Titulo>Su teléfono</Titulo>
         <Cuerpo style={{ color: colores.textoSecundario }}>
-          Si usted pide apoyo, sus acompañantes podrán llamarle con un toque desde el aviso.
+          Cuando registre que está en off, sus acompañantes podrán llamarle con un toque desde el aviso.
         </Cuerpo>
       </View>
       <Campo etiqueta="Teléfono" valor={texto} onCambio={setTexto} opcional teclado="phone-pad" />

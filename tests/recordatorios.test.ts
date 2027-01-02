@@ -59,7 +59,7 @@ describe('canales de Android (spec 018a)', () => {
     await configurarNotificaciones();
     const canal = N.setNotificationChannelAsync.mock.calls.find(([id]) => id === CANAL_APOYO)?.[1];
     expect(canal).toEqual(expect.objectContaining({ importance: 6, sound: 'apoyo.wav' }));
-    expect(`${canal?.name} ${canal?.description}`.toLowerCase()).not.toMatch(/\boff\b|parkinson/);
+    expect(`${canal?.name} ${canal?.description}`.toLowerCase()).not.toMatch(/\boff\b|parkinson|apoyo|ayuda/);
   });
 
   it('no muestra un aviso de apoyo de una cuenta que ya salió de este celular (spec 015)', async () => {
@@ -156,8 +156,9 @@ describe('permisos', () => {
     N.requestPermissionsAsync.mockResolvedValue(si);
     expect(await pedirAvisosApoyo('María')).toBe(true);
     const [titulo, texto] = pregunta.mock.calls[0];
-    expect(`${titulo} ${texto}`).toContain('María necesite apoyo');
-    expect(`${titulo} ${texto}`.toLowerCase()).not.toMatch(/medicamento|\boff\b|parkinson/);
+    expect(`${titulo} ${texto}`).toContain('María registre que está en off');
+    expect(`${titulo} ${texto}`).toContain('al pendiente');
+    expect(`${titulo} ${texto}`.toLowerCase()).not.toMatch(/medicamento|parkinson|necesit|ayuda/);
   });
 
   it('"Ahora no" al aviso de apoyo tampoco gasta el permiso', async () => {
