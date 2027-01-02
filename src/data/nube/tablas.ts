@@ -17,6 +17,7 @@ export const TABLAS_PACIENTE: TablaBajada[] = [
   t('dosis_programada', 'dosis', 'id, paciente_id, horario_toma_id, fecha_hora_programada'),
   t('registro_toma', 'tomas registradas', 'id, paciente_id, dosis_programada_id, estado_toma_codigo, hora_real, motivo_omision_codigo, registrado_por, fuente'),
   t('cita', 'citas', 'id, paciente_id, especialidad_codigo, especialidad_otra, medico, lugar, fecha_hora, recordatorio_minutos, notas, registrado_por'),
+  t('nota_consulta', 'notas para el médico', 'id, paciente_id, cita_id, texto, registrado_por'),
   t('registro_estado', 'momentos en off', 'id, paciente_id, estado_motor_codigo, ocurrido_en, registrado_por, fuente'),
   t('aviso_acompanante', 'avisos', 'id, paciente_id, usuario_id, registro_estado_id, enviado_en, visto_en'),
   t('aplicacion', 'cuestionarios', 'id, instrumento_id, paciente_id, registrado_por, fuente, completado_en, puntaje'),

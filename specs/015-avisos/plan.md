@@ -28,7 +28,7 @@ servidor resuelve el deshacer y el caso sin internet igual.
   sonido una vez creados: por eso es un canal nuevo y no `avisos-off`.
 - Texto en pantalla sin conexión: "Su acompañante recibirá el aviso cuando haya internet."
 - Accesibilidad de CLAUDE.md (16/18 px, 56 px, toques simples), español de México con "usted".
-- Migración nueva `0009_avisos_push.sql` (la siguiente libre; renumerar antes del PR si otra sesión la toma).
+- Migración nueva `0010_avisos_push.sql` (la siguiente libre; renumerar antes del PR si otra sesión la toma).
 - `google-services.json` y la llave de FCM nunca en el repositorio.
 
 ## Puntos de revisión (lo que el spec no dice y puede fallar)
@@ -44,9 +44,9 @@ servidor resuelve el deshacer y el caso sin internet igual.
 
 ---
 
-### Tarea 1: Migración 0009 y pruebas pgTAP
+### Tarea 1: Migración 0010 y pruebas pgTAP
 
-**Archivos:** crear `supabase/migrations/0009_avisos_push.sql`, `supabase/tests/13_avisos.test.sql`; modificar
+**Archivos:** crear `supabase/migrations/0010_avisos_push.sql`, `supabase/tests/14_avisos.test.sql`; modificar
 `supabase/tests/01_estructura.test.sql` (lista de tablas) y `supabase/config.jsonc` **no** (solo se agrega la función en la
 copia local; ver Tarea 3).
 
@@ -66,7 +66,7 @@ copia local; ver Tarea 3).
 - `interno.despachar_avisos()` (lee `avisos_url` y `avisos_secreto` de Vault; sin ellos no hace nada) y el trabajo de
   `pg_cron` `tulipan-avisos` cada `15 seconds`, más `tulipan-limpiar-cron` diario.
 
-- [ ] Escribir `13_avisos.test.sql`: Beto (activo, `avisar_off`) recibe; Carla (apagado), Dora (retirada), Beto bloqueado y
+- [ ] Escribir `14_avisos.test.sql`: Beto (activo, `avisar_off`) recibe; Carla (apagado), Dora (retirada), Beto bloqueado y
       Ana bloqueada no; deshecho antes de la espera → `deshecho`; antes de 60 s no se toma; dos avisos en 10 min → uno
       `limitado`; sin celular → `sin_dispositivo`; creado hace 13 h → `vencido`; `tomado` viejo se reintenta; el token pasa a
       la cuenta nueva; `soltar_dispositivo` solo suelta lo propio; `telefono_de_paciente` da el teléfono a Beto y null a Fabio;

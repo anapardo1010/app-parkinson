@@ -261,7 +261,7 @@ npx supabase@3.8.0 functions serve --no-verify-jwt --env-file /ruta/fuera/del/re
 ```
 
 La lógica de envío (`functions/_compartido/avisos.ts`) se prueba con Jest (`tests/avisosPush.test.ts`); la selección de
-destinatarios, con pgTAP (`tests/13_avisos.test.sql`).
+destinatarios, con pgTAP (`tests/14_avisos.test.sql`).
 
 ## Llaves
 

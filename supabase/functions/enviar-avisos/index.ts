@@ -1,5 +1,5 @@
 // Edge Function del spec 015: manda por Expo Push los avisos al acompañante.
-// La llama pg_cron (migración 0009, interno.despachar_avisos) con el encabezado x-tulipan-secreto.
+// La llama pg_cron (migración 0010, interno.despachar_avisos) con el encabezado x-tulipan-secreto.
 // Se despliega sin verificar JWT: la protege ese secreto. Ver supabase/README.md, "Avisos al acompañante".
 //
 // Secretos de la función: AVISOS_SECRETO (obligatorio), EXPO_ACCESS_TOKEN (opcional, si se activa la seguridad

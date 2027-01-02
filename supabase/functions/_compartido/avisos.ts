@@ -2,7 +2,7 @@
  * Envío de avisos al acompañante por Expo Push (spec 015). TypeScript sin imports: lo usan la Edge Function
  * (`enviar-avisos`, en Deno), la app (constantes) y las pruebas de Jest.
  *
- * La base ya decidió a quién mandar (`tomar_avisos`, migración 0009). Aquí solo se arma el mensaje, se manda y se anota
+ * La base ya decidió a quién mandar (`tomar_avisos`, migración 0010). Aquí solo se arma el mensaje, se manda y se anota
  * el resultado. Nunca se anota el texto ni el token: solo ids, estado y códigos de error de Expo.
  */
 

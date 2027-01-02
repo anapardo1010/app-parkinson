@@ -108,7 +108,7 @@ async function bajarTelefono(db: Db, nube: NubeDatos, pacienteId: string, seguir
   try {
     telefono = await nube.telefono(pacienteId);
   } catch (e) {
-    // La nube todavía no tiene la migración 0009: sin teléfono, lo demás sigue.
+    // La nube todavía no tiene la migración 0010: sin teléfono, lo demás sigue.
     if (e instanceof ErrorDatos && e.tipo === 'rechazo') return;
     throw e;
   }

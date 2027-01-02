@@ -6,7 +6,7 @@ import { TIPO_APOYO } from '../../supabase/functions/_compartido/avisos';
 
 /**
  * El celular como destino de los avisos al acompañante (spec 015). Su token de Expo Push se guarda en la nube con
- * `registrar_dispositivo` (migración 0009). Nunca pide permiso: eso lo hace `pedirAvisosApoyo`.
+ * `registrar_dispositivo` (migración 0010). Nunca pide permiso: eso lo hace `pedirAvisosApoyo`.
  */
 
 export type LlamarRpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: unknown }>;
@@ -70,7 +70,7 @@ export async function soltarDispositivo(rpc: LlamarRpc) {
 
 /**
  * Reintenta soltar el celular de una sesión que se cerró sin internet. Funciona sin sesión (`soltar_token`, migración
- * 0009). Se llama mientras nadie ha entrado y, con `anular: false`, después de registrar el celular de quien entró.
+ * 0010). Se llama mientras nadie ha entrado y, con `anular: false`, después de registrar el celular de quien entró.
  */
 export async function soltarPendiente(rpc: LlamarRpc, { anular = true }: { anular?: boolean } = {}) {
   const token = await almacenamiento.getItem(CLAVE_PENDIENTE);
